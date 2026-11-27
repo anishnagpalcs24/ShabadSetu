@@ -30,7 +30,7 @@ export const Navbar = () => {
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
           <Link to="/" className="navbar-brand">
             <div className="navbar-logo-badge">
-              <IconLotus size={22} />
+              <img src="/logo.png" alt="ShabadSetu Logo" className="navbar-logo-img" />
             </div>
             <div>
               <span className="navbar-brand-title">ShabadSetu</span>

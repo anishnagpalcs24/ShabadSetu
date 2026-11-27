@@ -44,8 +44,9 @@ export const ReaderPage = () => {
     setPunjabiTeeka,
     punjlish,
   } = useUserPreferences();
-  const [angData, setAngData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const cachedInitial = gurbaniApi.getCachedAng(page, source);
+  const [angData, setAngData] = useState(() => cachedInitial?.data || cachedInitial || null);
+  const [loading, setLoading] = useState(() => !cachedInitial);
   const [error, setError] = useState(null);
   const [copiedId, setCopiedId] = useState(null);
   const [bookmarkedIds, setBookmarkedIds] = useState(() => {
@@ -89,6 +90,18 @@ export const ReaderPage = () => {
 
   // Fetch Ang content from backend
   const fetchAng = async (p, s) => {
+    const cached = gurbaniApi.getCachedAng(p, s);
+    if (cached) {
+      setAngData(cached?.data || cached);
+      setLoading(false);
+      setError(null);
+      gurbaniApi.getAng(p, s).then((response) => {
+        const fresh = response?.data || response;
+        if (fresh) setAngData(fresh);
+      }).catch(() => {});
+      return;
+    }
+
     setLoading(true);
     setError(null);
     try {
@@ -419,13 +432,13 @@ export const ReaderPage = () => {
             <p className="state-message">Please check the Ang number or choose another page.</p>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', maxWidth: '780px', margin: '0 auto' }}>
             {verses.map((verse, index) => {
               const verseText = verse.verse;
               const englishText = verse.translation;
               const transliterationText = verse.transliteration;
               const teekaText = verse.teeka;
-              const isBookmarked = bookmarkedIds.has(verse.id);
+              const verseId = verse.id || verse.raw?.id || index;
 
               const isSearchMatch = Boolean(
                 matchedVerseId &&
@@ -434,31 +447,25 @@ export const ReaderPage = () => {
               );
 
               return (
-                <article
-                  key={verse.id || index}
-                  id={`verse-${verse.id || verse.raw?.id || index}`}
-                  className={`verse-row ${isSearchMatch ? 'search-matched-verse' : ''}`}
+                <div
+                  key={verseId}
+                  id={`verse-${verseId}`}
                   style={{
-                    position: 'relative',
-                    transition: 'border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease',
-                    ...(isSearchMatch
-                      ? {
-                          borderLeft: '4px solid var(--color-accent, #D4AF37)',
-                          backgroundColor: 'rgba(212, 175, 55, 0.08)',
-                          borderRadius: '12px',
-                          padding: '1.25rem 1.5rem',
-                          boxShadow: '0 4px 20px rgba(212, 175, 55, 0.12)',
-                        }
-                      : {}),
+                    textAlign: 'center',
+                    padding: isSearchMatch ? '0.75rem 1rem' : '0.25rem 0',
+                    borderRadius: isSearchMatch ? '12px' : '0',
+                    backgroundColor: isSearchMatch ? 'rgba(212, 175, 55, 0.1)' : 'transparent',
+                    borderLeft: isSearchMatch ? '4px solid var(--color-accent, #D4AF37)' : 'none',
+                    transition: 'background-color 0.25s ease, border-color 0.25s ease',
                   }}
                 >
-                  {/* Subtle, professional selected line pill */}
+                  {/* Subtle, professional selected line pill for search jumps */}
                   {isSearchMatch && (
                     <div
                       style={{
                         display: 'flex',
                         justifyContent: 'flex-end',
-                        marginBottom: '0.65rem',
+                        marginBottom: '0.5rem',
                       }}
                     >
                       <span
@@ -469,7 +476,7 @@ export const ReaderPage = () => {
                           backgroundColor: 'var(--color-surface, #FFFFFF)',
                           border: '1px solid rgba(212, 175, 55, 0.5)',
                           color: 'var(--color-accent, #D4AF37)',
-                          padding: '0.2rem 0.65rem',
+                          padding: '0.15rem 0.55rem',
                           borderRadius: '9999px',
                           fontSize: '0.72rem',
                           fontWeight: 700,
@@ -507,89 +514,70 @@ export const ReaderPage = () => {
                       </span>
                     </div>
                   )}
+
                   {/* Gurmukhi Line */}
                   <div
                     className={`gurbani-verse ${larivaar ? 'gurbani-larivaar' : ''}`}
-                    style={{ textAlign: 'center' }}
+                    style={{
+                      textAlign: 'center',
+                      fontSize: 'var(--gurbani-current-size, 1.85rem)',
+                      color: 'var(--color-primary, #1e3a30)',
+                      lineHeight: 1.85,
+                      fontWeight: 500,
+                    }}
                   >
                     {formatGurmukhi(verseText)}
                   </div>
 
                   {/* Punjlish (English Transliteration) - ONLY rendered if user enables it in Settings */}
-                  {punjlish && transliterationText && (
-                    <div className="gurbani-transliteration" style={{ textAlign: 'center' }}>
+                  {Boolean(punjlish) && transliterationText && (
+                    <div
+                      className="gurbani-transliteration"
+                      style={{
+                        textAlign: 'center',
+                        fontSize: '0.98rem',
+                        color: 'var(--color-text-secondary)',
+                        fontStyle: 'italic',
+                        marginTop: '0.3rem',
+                        lineHeight: 1.45,
+                      }}
+                    >
                       {transliterationText}
                     </div>
                   )}
 
                   {/* English Translation */}
-                  {englishTranslation && englishText && (
-                    <div className="gurbani-translation" style={{ textAlign: 'center' }}>
+                  {Boolean(englishTranslation) && englishText && (
+                    <div
+                      className="gurbani-translation"
+                      style={{
+                        textAlign: 'center',
+                        fontSize: '0.95rem',
+                        color: 'var(--color-text)',
+                        marginTop: '0.35rem',
+                        lineHeight: 1.5,
+                      }}
+                    >
                       {englishText}
                     </div>
                   )}
 
                   {/* Punjabi Teeka */}
-                  {punjabiTeeka && teekaText && (
-                    <div className="gurbani-punjabi-teeka" style={{ textAlign: 'center' }}>
+                  {Boolean(punjabiTeeka) && teekaText && (
+                    <div
+                      className="gurbani-punjabi-teeka gurbani-text"
+                      style={{
+                        textAlign: 'center',
+                        fontSize: '0.92rem',
+                        color: '#4B6350',
+                        marginTop: '0.35rem',
+                        lineHeight: 1.6,
+                      }}
+                    >
                       {teekaText}
                     </div>
                   )}
-
-                  {/* Verse Hover Actions */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'flex-end',
-                      alignItems: 'center',
-                      gap: '0.35rem',
-                      marginTop: 'var(--space-3)',
-                      paddingTop: 'var(--space-2)',
-                      borderTop: '1px dashed var(--color-border-subtle)',
-                      opacity: 0.85,
-                    }}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => handleCopyVerse(verse)}
-                      className="btn btn-ghost btn-icon btn-sm"
-                      title="Copy verse and citation"
-                      aria-label="Copy verse"
-                    >
-                      {copiedId === verse.id ? (
-                        <span style={{ color: 'var(--color-success)', display: 'flex', alignItems: 'center', gap: '0.2rem', fontSize: '0.72rem' }}>
-                          <IconCheck size={14} /> Copied
-                        </span>
-                      ) : (
-                        <IconCopy size={15} />
-                      )}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleBookmarkVerse(verse)}
-                      className="btn btn-ghost btn-icon btn-sm"
-                      style={{ color: isBookmarked ? 'var(--color-accent)' : 'inherit' }}
-                      title={isBookmarked ? 'Bookmarked' : 'Bookmark this verse'}
-                      aria-label="Bookmark verse"
-                    >
-                      <IconBookmark size={15} filled={isBookmarked} />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setNoteModalVerse(verse);
-                        setNoteContent('');
-                      }}
-                      className="btn btn-ghost btn-icon btn-sm"
-                      title="Add reflection note"
-                      aria-label="Add reflection note"
-                    >
-                      <IconNote size={15} />
-                    </button>
-                  </div>
-                </article>
+                </div>
               );
             })}
           </div>

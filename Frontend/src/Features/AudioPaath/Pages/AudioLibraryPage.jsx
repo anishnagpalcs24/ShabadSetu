@@ -272,7 +272,7 @@ export const AudioLibraryPage = () => {
                           {isCurrentPlaying ? (
                             <IconPause size={17} />
                           ) : (
-                            <IconPlay size={17} style={{ marginLeft: '2px' }} />
+                            <IconPlay size={17} />
                           )}
                         </button>
                       )}

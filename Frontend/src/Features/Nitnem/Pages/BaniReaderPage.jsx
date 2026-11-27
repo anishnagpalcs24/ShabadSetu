@@ -11,6 +11,7 @@ import { useScrollDirection } from '../../../Shared/Hooks/useScrollDirection';
 import '../../Gurbani/Styles/gurbani.scss';
 import {
   IconArrowLeft,
+  IconArrowRight,
   IconCopy,
   IconCheck,
   IconSettings,
@@ -76,8 +77,9 @@ export const BaniReaderPage = () => {
     punjlish,
   } = useUserPreferences();
 
-  const [baniData, setBaniData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const cachedInitial = nitnemApi.getCachedBani(id);
+  const [baniData, setBaniData] = useState(() => (cachedInitial?.data || cachedInitial || null));
+  const [loading, setLoading] = useState(() => !cachedInitial);
   const [error, setError] = useState(null);
   const [copiedId, setCopiedId] = useState(null);
   const [showSettingsDrawer, setShowSettingsDrawer] = useState(false);
@@ -87,9 +89,20 @@ export const BaniReaderPage = () => {
   const isFromSundarGutka = location.pathname.includes('/sundargutka') || searchParams.get('from') === 'sundargutka';
 
   const fetchBani = async (baniId) => {
+    const cached = nitnemApi.getCachedBani(baniId);
+    if (cached) {
+      setBaniData(cached?.data || cached);
+      setLoading(false);
+      setError(null);
+      nitnemApi.getBaniById(baniId).then((response) => {
+        const fresh = response?.data || response;
+        if (fresh) setBaniData(fresh);
+      }).catch(() => {});
+      return;
+    }
+
     setLoading(true);
     setError(null);
-    setBaniData(null); // Clear stale previous Bani data immediately
     try {
       const response = await nitnemApi.getBaniById(baniId);
       const data = response?.data || response;

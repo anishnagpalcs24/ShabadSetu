@@ -149,7 +149,7 @@ export const MiniPlayer = () => {
               title={isPlaying ? 'Pause' : 'Play'}
               aria-label={isPlaying ? 'Pause' : 'Play'}
             >
-              {isPlaying ? <IconPause size={18} /> : <IconPlay size={18} style={{ marginLeft: '2px' }} />}
+              {isPlaying ? <IconPause size={18} /> : <IconPlay size={18} />}
             </button>
 
             <button

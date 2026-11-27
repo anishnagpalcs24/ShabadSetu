@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import useNitnem from '../hooks/useNitnem';
+import nitnemApi from '../services/nitnem.api';
 import LoadingState from '../../../Shared/Components/LoadingState';
 import ErrorState from '../../../Shared/Components/ErrorState';
 import { IconLotus, IconBook, IconArrowRight, IconPrayingHands } from '../../../Shared/Components/Icons';
@@ -7,6 +9,11 @@ import '../Styles/nitnem.scss';
 
 export const NitnemPage = () => {
   const { loading, error } = useNitnem();
+
+  // Prefetch core Banis in background for instant (0ms) clicks
+  useEffect(() => {
+    nitnemApi.prefetchCoreBanis();
+  }, []);
 
   // Known Nitnem Banis with order and timing
   const coreNitnem = [

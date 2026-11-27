@@ -269,8 +269,9 @@ export const SundarGutkaPage = () => {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
-  const [baniData, setBaniData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const cachedInitial = nitnemApi.getCachedBani(activeBaniId);
+  const [baniData, setBaniData] = useState(() => (cachedInitial?.data || cachedInitial || null));
+  const [loading, setLoading] = useState(() => !cachedInitial);
   const [error, setError] = useState(null);
   const [showSettingsDrawer, setShowSettingsDrawer] = useState(false);
   const [displayOptionsOpen, setDisplayOptionsOpen] = useState(true);
@@ -282,9 +283,23 @@ export const SundarGutkaPage = () => {
   useEffect(() => {
     let isCancelled = false;
     const fetchBaniData = async () => {
+      const cached = nitnemApi.getCachedBani(activeBaniId);
+      if (cached) {
+        if (!isCancelled) {
+          setBaniData(cached?.data || cached);
+          setLoading(false);
+          setError(null);
+        }
+        nitnemApi.getBaniById(activeBaniId).then((response) => {
+          if (!isCancelled && response) {
+            setBaniData(response?.data || response);
+          }
+        }).catch(() => {});
+        return;
+      }
+
       setLoading(true);
       setError(null);
-      setBaniData(null); // Clear previous content to avoid stale display
 
       try {
         const response = await nitnemApi.getBaniById(activeBaniId);

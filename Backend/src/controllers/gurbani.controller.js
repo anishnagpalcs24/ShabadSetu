@@ -8,6 +8,7 @@ export class GurbaniController {
       const userId = req.user?.id || null;
 
       const data = await gurbaniService.getAng(page, source, userId);
+      res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400");
       return sendSuccess(res, {
         statusCode: 200,
         data,
@@ -23,6 +24,7 @@ export class GurbaniController {
       const userId = req.user?.id || null;
 
       const data = await gurbaniService.getShabad(id, userId);
+      res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400");
       return sendSuccess(res, {
         statusCode: 200,
         data,
@@ -36,6 +38,7 @@ export class GurbaniController {
     try {
       const { id } = req.params;
       const data = await gurbaniService.getLine(id);
+      res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400");
       return sendSuccess(res, {
         statusCode: 200,
         data,

@@ -49,7 +49,7 @@ export const BaniAudioOption = ({ bani, compact = false, className = '' }) => {
         {isThisPlaying ? (
           <IconPause size={12} />
         ) : (
-          <IconPlay size={12} style={{ marginLeft: '1px' }} />
+          <IconPlay size={12} />
         )}
       </span>
       <span className="bani-audio-btn-label">

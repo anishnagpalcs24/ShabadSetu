@@ -411,7 +411,7 @@ export const AudioPlayerPage = () => {
                   ) : isCurrentTrackPlaying ? (
                     <IconPause size={24} />
                   ) : (
-                    <IconPlay size={24} style={{ marginLeft: '3px' }} />
+                    <IconPlay size={24} />
                   )}
                 </button>
 

@@ -7,6 +7,7 @@ import logger from "../utils/logger.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const NITNEM_DATA_DIR = path.resolve(__dirname, "../data/nitnem");
+const baniCache = new Map();
 
 // Full 17 Banis Metadata
 export const ALL_BANIS = [
@@ -113,12 +114,18 @@ export class NitnemService {
   async getBaniById(id, options = {}) {
     const numId = parseInt(id, 10);
 
+    // 0. Check in-memory RAM cache first for 0ms response
+    if (baniCache.has(numId)) {
+      return baniCache.get(numId);
+    }
+
     // 1. Check local on-disk fallback file first if available
     const fallbackFile = path.join(NITNEM_DATA_DIR, `bani_${id}.json`);
     if (fs.existsSync(fallbackFile)) {
       try {
         const raw = fs.readFileSync(fallbackFile, "utf-8");
         const parsed = JSON.parse(raw);
+        baniCache.set(numId, parsed);
         logger.info(`Serving resilient local scripture for Bani #${id}`);
         return parsed;
       } catch (readErr) {

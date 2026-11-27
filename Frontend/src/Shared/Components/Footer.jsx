@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { IconLotus } from './Icons';
 
 const CURRENT_YEAR = new Date().getFullYear();
 
@@ -11,8 +10,8 @@ export const Footer = () => {
           {/* Brand Column */}
           <div className="footer-brand-col">
             <div className="footer-logo-row">
-              <div className="footer-logo-box">
-                <IconLotus size={18} />
+              <div className="footer-logo-box" style={{ overflow: 'hidden', padding: 0 }}>
+                <img src="/logo.png" alt="ShabadSetu Logo" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
               </div>
               <div>
                 <span className="footer-brand-title">ShabadSetu</span>

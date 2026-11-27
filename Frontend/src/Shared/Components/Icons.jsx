@@ -143,9 +143,9 @@ export const IconPlus = ({ size = 18, className = '' }) => (
   </svg>
 );
 
-export const IconPlay = ({ size = 18, className = '' }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" stroke="none" className={className}>
-    <polygon points="5 3 19 12 5 21 5 3" />
+export const IconPlay = ({ size = 18, className = '', style = {} }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" stroke="none" className={className} style={{ display: 'block', ...style }}>
+    <path d="M8 5v14l11-7z" />
   </svg>
 );
 
