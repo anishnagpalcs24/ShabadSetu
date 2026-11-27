@@ -8,13 +8,17 @@
   font-size: var(--font-size-sm);
   font-weight: 500;
   padding: 0.625rem 1.25rem;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md, 8px);
   border: 1px solid transparent;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
   text-decoration: none;
   line-height: 1.4;
   white-space: nowrap;
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
 
   &:disabled {
     opacity: 0.55;

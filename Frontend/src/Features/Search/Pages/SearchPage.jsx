@@ -86,10 +86,10 @@ export const SearchPage = () => {
         {/* Page Header */}
         <div className="search-header">
           <h1 className="search-title">
-            Gurbani Search Engine
+            Search Gurbani
           </h1>
           <p className="search-subtitle">
-            Explore the vast wisdom of Gurbani with first-letter indexing, exact Gurmukhi words, English keywords, and scripture filters.
+            Search by first letters in Gurmukhi, full words, English keywords, or scripture sources.
           </p>
         </div>
 
@@ -313,7 +313,7 @@ export const SearchPage = () => {
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         gap: '1rem',
-                        transition: 'transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast)',
+                        transition: 'border-color var(--transition-fast), background-color var(--transition-fast)',
                       }}
                       title={`Click to read on Ang ${pageNumber || '—'}`}
                     >

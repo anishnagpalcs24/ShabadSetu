@@ -91,8 +91,8 @@ export const AudioLibraryPage = () => {
               gap: '0.4rem',
               backgroundColor: 'var(--color-surface-hover, #FAF8F2)',
               color: 'var(--color-primary, #24483D)',
-              padding: '0.3rem 0.85rem',
-              borderRadius: '9999px',
+              padding: '0.25rem 0.65rem',
+              borderRadius: 'var(--radius-sm, 6px)',
               fontSize: '0.78rem',
               fontWeight: 600,
               border: '1px solid var(--color-border, #E7E0D2)',
@@ -106,7 +106,7 @@ export const AudioLibraryPage = () => {
             style={{
               fontFamily: "var(--font-editorial, 'Lora', Georgia, serif)",
               fontSize: '2.4rem',
-              fontWeight: 700,
+              fontWeight: 600,
               color: 'var(--color-primary, #24483D)',
               margin: '0 0 0.4rem 0',
               letterSpacing: '-0.01em',
@@ -129,7 +129,7 @@ export const AudioLibraryPage = () => {
           </p>
         </div>
 
-        {/* Top Control Bar: Search Input on Left, Category Filter Pills on Right */}
+        {/* Top Control Bar: Search Input on Left, Category Filter Buttons on Right */}
         <div
           style={{
             display: 'flex',
@@ -140,7 +140,7 @@ export const AudioLibraryPage = () => {
             marginBottom: 'var(--space-8)',
           }}
         >
-          {/* Rounded Pill Search Input */}
+          {/* Rounded Input */}
           <div style={{ position: 'relative', flex: '1 1 340px', maxWidth: '520px' }}>
             <div
               style={{
@@ -164,7 +164,7 @@ export const AudioLibraryPage = () => {
               style={{
                 width: '100%',
                 padding: '0.65rem 1rem 0.65rem 42px',
-                borderRadius: '9999px',
+                borderRadius: 'var(--radius-md, 8px)',
                 border: '1px solid var(--color-border)',
                 backgroundColor: 'var(--color-surface)',
                 color: 'var(--color-text)',
@@ -175,7 +175,7 @@ export const AudioLibraryPage = () => {
             />
           </div>
 
-          {/* Category Filter Pills */}
+          {/* Category Filter Buttons */}
           <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
             {categories.map((cat) => {
               const isActive = selectedCategory === cat;
@@ -185,16 +185,16 @@ export const AudioLibraryPage = () => {
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
                   style={{
-                    padding: '0.55rem 1.35rem',
-                    borderRadius: '9999px',
-                    fontSize: '0.88rem',
+                    padding: '0.45rem 1rem',
+                    borderRadius: 'var(--radius-md, 8px)',
+                    fontSize: '0.85rem',
                     fontWeight: isActive ? 600 : 500,
                     cursor: 'pointer',
-                    border: 'none',
-                    transition: 'all var(--transition-fast)',
-                    backgroundColor: isActive ? 'var(--color-primary, #24483D)' : 'var(--color-surface-hover)',
+                    border: '1px solid',
+                    borderColor: isActive ? 'var(--color-primary)' : 'var(--color-border)',
+                    transition: 'background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast)',
+                    backgroundColor: isActive ? 'var(--color-primary, #24483D)' : 'var(--color-surface)',
                     color: isActive ? '#ffffff' : 'var(--color-text)',
-                    boxShadow: isActive ? '0 2px 8px rgba(36, 72, 61, 0.25)' : 'none',
                   }}
                 >
                   {cat}

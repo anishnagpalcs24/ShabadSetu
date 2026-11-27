@@ -61,11 +61,11 @@ export const LibraryPage = () => {
           <div className="badge badge-gold" style={{ marginBottom: 'var(--space-2)' }}>
             ਮੇਰੀ ਲਾਇਬ੍ਰੇਰੀ
           </div>
-          <h1 style={{ fontSize: 'var(--font-size-3xl)', marginBottom: 'var(--space-2)' }}>
-            Personal Gurbani Library
+          <h1 style={{ fontSize: 'var(--font-size-3xl)', marginBottom: 'var(--space-2)', fontWeight: 600 }}>
+            My Library
           </h1>
           <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.95rem' }}>
-            Your sacred space for saved verses, study collections, personal reflection notes, and reading progress. Stored securely on your device.
+            Saved verses, custom study collections, and personal notes stored locally on your device.
           </p>
         </div>
 

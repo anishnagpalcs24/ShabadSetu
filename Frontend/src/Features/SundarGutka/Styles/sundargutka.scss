@@ -95,14 +95,14 @@
 .sundar-gutka-header-card {
   background-color: #1B3B32;
   color: #FFFFFF;
-  border-radius: 12px;
-  padding: 1.2rem 1.6rem;
+  border-radius: var(--radius-lg, 14px);
+  padding: 1.25rem 1.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1.25rem;
   flex-wrap: wrap;
-  box-shadow: 0 4px 14px rgba(27, 59, 50, 0.12);
+  box-shadow: var(--shadow-sm);
   width: 100%;
   box-sizing: border-box;
 

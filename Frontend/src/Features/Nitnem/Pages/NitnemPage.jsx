@@ -4,7 +4,7 @@ import useNitnem from '../hooks/useNitnem';
 import nitnemApi from '../services/nitnem.api';
 import LoadingState from '../../../Shared/Components/LoadingState';
 import ErrorState from '../../../Shared/Components/ErrorState';
-import { IconLotus, IconBook, IconArrowRight, IconPrayingHands } from '../../../Shared/Components/Icons';
+import { IconLotus, IconBook, IconPrayingHands } from '../../../Shared/Components/Icons';
 import '../Styles/nitnem.scss';
 
 export const NitnemPage = () => {
@@ -76,10 +76,6 @@ export const NitnemPage = () => {
                       <span className="nitnem-card-time-pill">
                         {bani.time}
                       </span>
-                    </div>
-
-                    <div className="nitnem-card-arrow">
-                      <IconArrowRight size={16} />
                     </div>
                   </Link>
                 ))}

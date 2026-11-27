@@ -51,8 +51,9 @@
 .search-main-input {
   padding-left: 3rem;
   padding-right: 3.4rem;
-  height: 52px;
-  font-size: 1.05rem;
+  height: 48px;
+  font-size: 1rem;
+  border-radius: var(--radius-md, 8px);
 
   &.has-query {
     padding-right: 5.6rem;
@@ -179,10 +180,15 @@
 }
 
 .search-result-item {
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+
   &:hover {
     border-color: var(--color-accent);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 14px rgba(212, 175, 55, 0.12);
+    background-color: var(--color-surface-hover);
+  }
+
+  &:active {
+    transform: scale(0.99);
   }
 }
 

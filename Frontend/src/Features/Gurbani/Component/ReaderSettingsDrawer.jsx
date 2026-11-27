@@ -106,15 +106,13 @@ export const ReaderSettingsDrawer = ({ isOpen, onClose }) => {
           <div>
             <h3
               style={{
-                fontSize: '0.78rem',
-                textTransform: 'uppercase',
-                letterSpacing: '0.06em',
+                fontSize: '0.82rem',
                 color: 'var(--color-muted)',
                 marginBottom: 'var(--space-3)',
-                fontWeight: 700,
+                fontWeight: 600,
               }}
             >
-              Typography & Appearance
+              Typography & appearance
             </h3>
 
             {/* Font Size Selector */}
@@ -163,15 +161,13 @@ export const ReaderSettingsDrawer = ({ isOpen, onClose }) => {
           <div>
             <h3
               style={{
-                fontSize: '0.78rem',
-                textTransform: 'uppercase',
-                letterSpacing: '0.06em',
+                fontSize: '0.82rem',
                 color: 'var(--color-muted)',
                 marginBottom: 'var(--space-3)',
-                fontWeight: 700,
+                fontWeight: 600,
               }}
             >
-              Scripture Display Options
+              Scripture display options
             </h3>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>

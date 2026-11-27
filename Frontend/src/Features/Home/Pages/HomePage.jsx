@@ -68,7 +68,7 @@ export const HomePage = () => {
           <div className="home-hero-content">
             {/* Eyebrow Label with Gold Rule */}
             <div className="home-hero-eyebrow">
-              <span className="home-hero-eyebrow-text">A DIGITAL SANCTUARY OF GURBANI</span>
+              <span className="home-hero-eyebrow-text">Digital Gurbani Sanctuary</span>
               <span className="home-hero-eyebrow-line" aria-hidden="true" />
             </div>
 
@@ -140,9 +140,6 @@ export const HomePage = () => {
                   <p className="home-feature-card-desc">
                     {card.desc}
                   </p>
-                  <div className="home-feature-card-arrow">
-                    <IconArrowRight size={16} />
-                  </div>
                 </Link>
               );
             })}

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useUserPreferences } from '../../Features/Settings/hooks/useUserPreferences';
 import {
-  IconLotus,
   IconSun,
   IconMoon,
   IconMenu,

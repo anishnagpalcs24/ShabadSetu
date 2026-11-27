@@ -34,7 +34,7 @@ export const Footer = () => {
               </li>
               <li>
                 <Link to="/search" className="footer-nav-link">
-                  Gurbani Search Engine
+                  Search Gurbani
                 </Link>
               </li>
               <li>
@@ -49,7 +49,7 @@ export const Footer = () => {
               </li>
               <li>
                 <Link to="/audio" className="footer-nav-link">
-                  Audio Paath (Listen Gurbani)
+                  Audio Paath
                 </Link>
               </li>
               <li>
