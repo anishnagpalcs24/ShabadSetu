@@ -78,7 +78,7 @@ const corsOptions = {
   exposedHeaders: ["Set-Cookie"]
 };
 
-app.use(cors(corsOptions));
+app.use(cors(corsOptions));// Enable pre-flight requests for all routes
 
 // Body parsing and cookies
 app.use(express.json({ limit: "1mb" }));

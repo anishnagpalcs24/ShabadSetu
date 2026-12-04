@@ -4,7 +4,7 @@ import useNitnem from '../hooks/useNitnem';
 import nitnemApi from '../services/nitnem.api';
 import LoadingState from '../../../Shared/Components/LoadingState';
 import ErrorState from '../../../Shared/Components/ErrorState';
-import { IconLotus, IconBook, IconPrayingHands } from '../../../Shared/Components/Icons';
+import { IconLotus,Layers, IconBook,BookOpen, IconPrayingHands } from '../../../Shared/Components/Icons';
 import '../Styles/nitnem.scss';
 
 export const NitnemPage = () => {
@@ -51,7 +51,7 @@ export const NitnemPage = () => {
             {/* Core Nitnem Section */}
             <section style={{ marginBottom: 'var(--space-10)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: 'var(--space-6)' }}>
-                <IconLotus size={22} style={{ color: 'var(--color-accent)' }} />
+                <Layers  size={22} style={{ color: 'var(--color-accent)' }} />
                 <h2 style={{ fontSize: '1.45rem', margin: 0 }}>Essential Daily Nitnem</h2>
               </div>
 
@@ -63,7 +63,7 @@ export const NitnemPage = () => {
                     className="nitnem-card"
                   >
                     <div className="nitnem-card-icon">
-                      <IconPrayingHands size={24} />
+                      <BookOpen size={24} />
                     </div>
 
                     <div className="nitnem-card-content">

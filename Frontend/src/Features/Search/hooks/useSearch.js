@@ -7,7 +7,7 @@ export const useSearch = (initialQuery = '', initialType = 0) => {
   const [searchType, setSearchType] = useState(initialType);
   const [source, setSource] = useState('G');
   const [ang, setAng] = useState('');
-  const [resultsLimit, setResultsLimit] = useState(50);
+  const resultsLimit = 25;
   const [skip, setSkip] = useState(0);
 
   const [results, setResults] = useState([]);
@@ -112,7 +112,6 @@ export const useSearch = (initialQuery = '', initialType = 0) => {
     ang,
     setAng,
     resultsLimit,
-    setResultsLimit,
     skip,
     setSkip,
     results,

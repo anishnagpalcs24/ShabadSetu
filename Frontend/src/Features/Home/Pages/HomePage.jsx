@@ -2,12 +2,12 @@ import { Link } from 'react-router-dom';
 import goldenTempleImg from '../../../Assets/golden-temple.jpg';
 import {
   IconBook,
+  BookOpen,
   IconSearch,
   IconBookmark,
   IconArrowRight,
   IconHeadphones,
   IconLayers,
-  IconPrayingHands,
 } from '../../../Shared/Components/Icons';
 import '../Styles/home.scss';
 
@@ -24,7 +24,7 @@ export const HomePage = () => {
       id: 'nitnem',
       title: 'Nitnem',
       desc: 'Daily prayers for a disciplined life',
-      icon: IconPrayingHands,
+      icon: BookOpen,
       to: '/nitnem',
     },
     {
@@ -86,7 +86,7 @@ export const HomePage = () => {
             {/* CTA Buttons Row */}
             <div className="home-hero-cta-group">
               <Link to="/reader" className="btn-hero-primary">
-                <IconBook size={19} />
+                {/* <IconBook size={19} /> */}
                 <span>Open Gurbani Reader</span>
                 <IconArrowRight size={16} />
               </Link>

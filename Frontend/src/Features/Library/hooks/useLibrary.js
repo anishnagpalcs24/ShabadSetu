@@ -83,6 +83,24 @@ export const useLibrary = () => {
     setCollections(updated);
   };
 
+  const removeCollectionItem = async (collectionId, lineId, route = '') => {
+    const updated = collections.map((col) => {
+      if (col.id !== collectionId) return col;
+      const items = Array.isArray(col.items) ? col.items : [];
+      const nextItems = items.filter(
+        (item) => !(String(item.lineId) === String(lineId) && (item.route || '') === (route || ''))
+      );
+      return {
+        ...col,
+        items: nextItems,
+        items_count: nextItems.length,
+        itemCount: nextItems.length,
+      };
+    });
+    setLocalItem(STORAGE_KEYS.COLLECTIONS, updated);
+    setCollections(updated);
+  };
+
   const deleteNote = async (id) => {
     const updated = notes.filter((n) => n.id !== id);
     setLocalItem(STORAGE_KEYS.NOTES, updated);
@@ -106,6 +124,7 @@ export const useLibrary = () => {
     deleteBookmark,
     createCollection,
     deleteCollection,
+    removeCollectionItem,
     deleteNote,
     clearHistory,
     refetch: () => {

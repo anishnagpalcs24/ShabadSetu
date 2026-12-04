@@ -7,6 +7,8 @@ import BaniAudioOption from '../../AudioPaath/Component/BaniAudioOption';
 import { normalizeVerse } from '../../../Shared/Utils/gurbani';
 import LoadingState from '../../../Shared/Components/LoadingState';
 import ErrorState from '../../../Shared/Components/ErrorState';
+import VerseLibraryModal from '../../../Shared/Components/VerseLibraryModal';
+import { useDoubleTap } from '../../../Shared/Hooks/useDoubleTap';
 import {
   IconSearch,
   IconBook,
@@ -17,6 +19,7 @@ import {
   IconLayers,
   IconMenu,
   IconClose,
+  BookOpen,
 } from '../../../Shared/Components/Icons';
 import '../Styles/sundargutka.scss';
 
@@ -265,6 +268,8 @@ export const SundarGutkaPage = () => {
     setPunjabiTeeka,
     punjlish,
     setPunjlish,
+    hindiTransliteration,
+    setHindiTransliteration,
   } = useUserPreferences();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -273,6 +278,8 @@ export const SundarGutkaPage = () => {
   const [baniData, setBaniData] = useState(() => (cachedInitial?.data || cachedInitial || null));
   const [loading, setLoading] = useState(() => !cachedInitial);
   const [error, setError] = useState(null);
+  const [selectedLibraryVerse, setSelectedLibraryVerse] = useState(null);
+  const { getDoubleTapHandlers } = useDoubleTap();
   const [showSettingsDrawer, setShowSettingsDrawer] = useState(false);
   const [displayOptionsOpen, setDisplayOptionsOpen] = useState(true);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -608,7 +615,7 @@ export const SundarGutkaPage = () => {
                         flexShrink: 0,
                       }}
                     >
-                      <IconBook size={20} />
+                      <BookOpen size={20} />
                     </div>
                     <div style={{ minWidth: 0 }}>
                       <div
@@ -768,7 +775,7 @@ export const SundarGutkaPage = () => {
             {/* Left section: Icon + Bani Titles */}
             <div className="sundar-gutka-header-title-box">
               <div style={{ color: '#C49A55', display: 'flex', alignItems: 'center' }}>
-                <IconBook size={34} />
+                <BookOpen size={34} />
               </div>
               <div style={{ minWidth: 0, flex: 1 }}>
                 <h1
@@ -923,15 +930,28 @@ export const SundarGutkaPage = () => {
                     {displayVerses.map((verse, idx) => {
                       const gurmukhi = verse.verse || '';
                       const formattedGurmukhi = larivaar ? gurmukhi.replace(/\s+/g, '') : gurmukhi;
+                      const verseId = verse.id || idx;
 
                       return (
                         <div
-                          key={verse.id || idx}
+                          key={verseId}
                           id={`verse-${idx}`}
+                          {...getDoubleTapHandlers(verseId, () =>
+                            setSelectedLibraryVerse({
+                              ...verse,
+                              id: verseId,
+                              source: 'SUNDARGUTKA',
+                              baniId: activeBaniId,
+                              baniTitle: currentBaniMeta.name,
+                              pageNumber: verse.pageNumber || '',
+                              route: `/sundargutka/${activeBaniId}`,
+                            })
+                          )}
                           style={{
                             textAlign: 'center',
                             padding: '0.2rem 0',
                             transition: 'color 0.2s ease',
+                            touchAction: 'manipulation',
                           }}
                         >
                           {/* 1. Gurmukhi Line (Always rendered with pure sacred styling) */}
@@ -961,6 +981,21 @@ export const SundarGutkaPage = () => {
                               }}
                             >
                               {verse.transliteration}
+                            </div>
+                          )}
+
+                          {/* 2b. Hindi Transliteration (Devanagari) - ONLY rendered when user toggles ON */}
+                          {Boolean(hindiTransliteration) && verse.hindiTransliteration && (
+                            <div
+                              className="gurbani-hindi-transliteration"
+                              style={{
+                                fontSize: '1.05rem',
+                                color: 'var(--color-text-secondary, #586358)',
+                                marginTop: '0.3rem',
+                                lineHeight: 1.55,
+                              }}
+                            >
+                              {verse.hindiTransliteration}
                             </div>
                           )}
 
@@ -1203,6 +1238,62 @@ export const SundarGutkaPage = () => {
                     />
                   </div>
 
+                  {/* Row 1b: Hindi Transliteration (Devanagari) */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '0.85rem 1.15rem',
+                      borderBottom: '1px solid #F0EBE0',
+                      gap: '0.75rem',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', minWidth: 0 }}>
+                      <span
+                        style={{
+                          fontSize: '1.1rem',
+                          fontWeight: 600,
+                          color: 'var(--color-primary, #24483D)',
+                          width: '22px',
+                          textAlign: 'center',
+                          display: 'inline-block',
+                          flexShrink: 0,
+                        }}
+                      >
+                        अ
+                      </span>
+                      <span
+                        style={{
+                          width: '1px',
+                          height: '18px',
+                          backgroundColor: '#E2DBCF',
+                          margin: '0 0.1rem',
+                          flexShrink: 0,
+                        }}
+                      />
+                      <span
+                        style={{
+                          fontSize: '0.86rem',
+                          fontWeight: 500,
+                          color: 'var(--color-text, #343A32)',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}
+                      >
+                        Hindi Transliteration (हिंदी)
+                      </span>
+                    </div>
+
+                    <ToggleSwitch
+                      id="toggle-hindi-transliteration"
+                      checked={hindiTransliteration}
+                      onChange={() => setHindiTransliteration(!hindiTransliteration)}
+                      ariaLabel="Toggle Hindi Transliteration"
+                    />
+                  </div>
+
                   {/* Row 2: English Translation (Meaning) */}
                   <div
                     style={{
@@ -1317,6 +1408,13 @@ export const SundarGutkaPage = () => {
           </div>
         </div>
       </div>
+
+      {/* Double-Tap Verse Library Actions Modal */}
+      <VerseLibraryModal
+        verse={selectedLibraryVerse}
+        contextLabel={`${currentBaniMeta.name} • ${currentBaniMeta.english}`}
+        onClose={() => setSelectedLibraryVerse(null)}
+      />
 
       {/* Reader Settings Drawer (Accessible via Gear icon) */}
       <ReaderSettingsDrawer

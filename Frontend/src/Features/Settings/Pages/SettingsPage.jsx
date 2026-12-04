@@ -13,10 +13,10 @@ export const SettingsPage = () => {
     setEnglishTranslation,
     punjabiTeeka,
     setPunjabiTeeka,
-    spanishTranslation,
-    setSpanishTranslation,
     punjlish,
     setPunjlish,
+    hindiTransliteration,
+    setHindiTransliteration,
   } = useUserPreferences();
 
   return (
@@ -170,13 +170,13 @@ export const SettingsPage = () => {
                 <input
                   type="checkbox"
                   style={{ marginTop: '0.25rem' }}
-                  checked={spanishTranslation}
-                  onChange={(e) => setSpanishTranslation(e.target.checked)}
+                  checked={hindiTransliteration}
+                  onChange={(e) => setHindiTransliteration(e.target.checked)}
                 />
                 <div>
-                  <strong>Spanish Translation</strong>
+                  <strong>Hindi Transliteration (हिंदी / देवनागरी)</strong>
                   <p style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>
-                    Display Spanish translation where available in the iGranth corpus.
+                    Show Devanagari (Hindi) phonetic transliteration underneath Gurmukhi verses where available.
                   </p>
                 </div>
               </label>

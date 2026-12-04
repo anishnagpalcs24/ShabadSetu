@@ -7,13 +7,13 @@ import BaniAudioOption from '../../AudioPaath/Component/BaniAudioOption';
 import { normalizeVerse } from '../../../Shared/Utils/gurbani';
 import LoadingState from '../../../Shared/Components/LoadingState';
 import ErrorState from '../../../Shared/Components/ErrorState';
+import VerseLibraryModal from '../../../Shared/Components/VerseLibraryModal';
+import { useDoubleTap } from '../../../Shared/Hooks/useDoubleTap';
 import { useScrollDirection } from '../../../Shared/Hooks/useScrollDirection';
 import '../../Gurbani/Styles/gurbani.scss';
 import {
   IconArrowLeft,
   IconArrowRight,
-  IconCopy,
-  IconCheck,
   IconSettings,
 } from '../../../Shared/Components/Icons';
 
@@ -75,13 +75,15 @@ export const BaniReaderPage = () => {
     englishTranslation,
     punjabiTeeka,
     punjlish,
+    hindiTransliteration,
   } = useUserPreferences();
 
   const cachedInitial = nitnemApi.getCachedBani(id);
   const [baniData, setBaniData] = useState(() => (cachedInitial?.data || cachedInitial || null));
   const [loading, setLoading] = useState(() => !cachedInitial);
   const [error, setError] = useState(null);
-  const [copiedId, setCopiedId] = useState(null);
+  const [selectedLibraryVerse, setSelectedLibraryVerse] = useState(null);
+  const { getDoubleTapHandlers } = useDoubleTap();
   const [showSettingsDrawer, setShowSettingsDrawer] = useState(false);
   const isToolbarVisible = useScrollDirection();
   const topAnchorRef = useRef(null);
@@ -172,13 +174,6 @@ export const BaniReaderPage = () => {
     if (topAnchorRef.current) {
       topAnchorRef.current.scrollIntoView({ behavior: 'smooth' });
     }
-  };
-
-  const handleCopy = (verse, idx) => {
-    const text = `${verse.verse || ''}\n${verse.translation || ''}`;
-    navigator.clipboard.writeText(text);
-    setCopiedId(verse.id || idx);
-    setTimeout(() => setCopiedId(null), 2000);
   };
 
   const baniTitle =
@@ -348,7 +343,18 @@ export const BaniReaderPage = () => {
                 <div
                   key={verseId}
                   id={`verse-row-${idx}`}
-                  style={{ textAlign: 'center', padding: '0.25rem 0' }}
+                  {...getDoubleTapHandlers(verseId, () =>
+                    setSelectedLibraryVerse({
+                      ...verse,
+                      id: verseId,
+                      source: 'NITNEM',
+                      baniId: id,
+                      baniTitle,
+                      pageNumber: verse.pageNumber || '',
+                      route: location.pathname + location.search,
+                    })
+                  )}
+                  style={{ textAlign: 'center', padding: '0.25rem 0', touchAction: 'manipulation' }}
                 >
                   {/* Gurmukhi Line */}
                   <div
@@ -378,6 +384,22 @@ export const BaniReaderPage = () => {
                       }}
                     >
                       {verse.transliteration}
+                    </div>
+                  )}
+
+                  {/* Hindi Transliteration (Devanagari) - ONLY rendered when toggled ON */}
+                  {Boolean(hindiTransliteration) && verse.hindiTransliteration && (
+                    <div
+                      className="gurbani-hindi-transliteration"
+                      style={{
+                        textAlign: 'center',
+                        fontSize: '1.05rem',
+                        color: 'var(--color-text-secondary)',
+                        marginTop: '0.3rem',
+                        lineHeight: 1.55,
+                      }}
+                    >
+                      {verse.hindiTransliteration}
                     </div>
                   )}
 
@@ -475,6 +497,13 @@ export const BaniReaderPage = () => {
           </div>
         )}
       </main>
+
+      {/* Double-Tap Verse Library Actions Modal */}
+      <VerseLibraryModal
+        verse={selectedLibraryVerse}
+        contextLabel={`${baniTitle}${baniEnglish ? ` • ${baniEnglish}` : ''}`}
+        onClose={() => setSelectedLibraryVerse(null)}
+      />
 
       {/* Reader Settings Drawer Sidebar */}
       <ReaderSettingsDrawer

@@ -28,7 +28,6 @@ export const SearchPage = () => {
     ang,
     setAng,
     resultsLimit,
-    setResultsLimit,
     skip,
     setSkip,
     results,
@@ -44,6 +43,7 @@ export const SearchPage = () => {
   // Initially opened as requested by the user
   const [showKeyboard, setShowKeyboard] = useState(true);
   const resultsRef = useRef(null);
+  const searchInputRef = useRef(null);
 
   // When results load, ensure smooth positioning from top (header to footer)
   useEffect(() => {
@@ -101,7 +101,10 @@ export const SearchPage = () => {
               <IconSearch size={22} />
             </span>
             <input
+              ref={searchInputRef}
               type="text"
+              inputMode={showKeyboard ? 'none' : 'search'}
+              readOnly={showKeyboard}
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
@@ -114,7 +117,15 @@ export const SearchPage = () => {
             {/* Gurmukhi Keyboard Toggle Button */}
             <button
               type="button"
-              onClick={() => setShowKeyboard((prev) => !prev)}
+              onClick={() => {
+                setShowKeyboard((prev) => {
+                  const next = !prev;
+                  if (!next) {
+                    setTimeout(() => searchInputRef.current?.focus(), 0);
+                  }
+                  return next;
+                });
+              }}
               className={`btn btn-icon ${showKeyboard ? 'btn-primary' : 'btn-ghost'} search-keyboard-toggle-btn ${query ? 'has-query' : ''}`}
               title={showKeyboard ? 'ਕੀਬੋਰਡ ਬੰਦ ਕਰੋ (Close Punjabi Keyboard)' : 'ਪੰਜਾਬੀ ਕੀਬੋਰਡ (Open Gurmukhi Keyboard)'}
               aria-label="Toggle Gurmukhi Keyboard"
@@ -158,6 +169,9 @@ export const SearchPage = () => {
                   onClick={() => {
                     setSearchType(t.id);
                     setSkip(0);
+                    if ([3, 5, 7].includes(t.id)) {
+                      setShowKeyboard(false);
+                    }
                   }}
                   className={`btn btn-sm ${searchType === t.id ? 'btn-primary' : 'btn-secondary'}`}
                   style={{ fontSize: '0.75rem', padding: '0.3rem 0.65rem' }}
@@ -211,23 +225,6 @@ export const SearchPage = () => {
                 className="input-field"
                 style={{ width: '80px', padding: '0.25rem 0.4rem', fontSize: '0.8rem' }}
               />
-            </div>
-
-            {/* Results Limit */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <label style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)', whiteSpace: 'nowrap' }}>
-                Results limit:
-              </label>
-              <select
-                value={resultsLimit}
-                onChange={(e) => setResultsLimit(parseInt(e.target.value, 10))}
-                className="select-field"
-                style={{ padding: '0.25rem 0.5rem', fontSize: '0.8rem', width: 'auto' }}
-              >
-                <option value={25}>25 per page</option>
-                <option value={50}>50 per page</option>
-                <option value={100}>100 (Max)</option>
-              </select>
             </div>
 
             {/* Reset Filters */}

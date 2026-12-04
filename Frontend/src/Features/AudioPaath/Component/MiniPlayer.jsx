@@ -37,6 +37,7 @@ export const MiniPlayer = () => {
     toggleRepeat,
     playNext,
     playPrevious,
+    isMiniPlayerVisible,
     closeMiniPlayer,
   } = useAudioPlayer();
 
@@ -44,8 +45,8 @@ export const MiniPlayer = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // If no track is actively playing or selected, do not render
-  if (!currentTrack) {
+  // If no track is actively playing/selected or player was dismissed, do not render
+  if (!currentTrack || !isMiniPlayerVisible) {
     return null;
   }
 

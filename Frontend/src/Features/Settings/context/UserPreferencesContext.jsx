@@ -10,8 +10,8 @@ const DEFAULT_PREFS = {
   larivaar: false,
   englishTranslation: true,
   punjabiTeeka: true,
-  spanishTranslation: false,
   punjlish: false,
+  hindiTransliteration: false,
 };
 
 export const UserPreferencesProvider = ({ children }) => {
@@ -64,15 +64,15 @@ export const UserPreferencesProvider = ({ children }) => {
     larivaar: prefs.larivaar,
     englishTranslation: prefs.englishTranslation,
     punjabiTeeka: prefs.punjabiTeeka,
-    spanishTranslation: prefs.spanishTranslation,
     punjlish: prefs.punjlish,
+    hindiTransliteration: prefs.hindiTransliteration,
     toggleTheme,
     setFontSize: (size) => updatePreference('fontSize', size),
     setLarivaar: (val) => updatePreference('larivaar', val),
     setEnglishTranslation: (val) => updatePreference('englishTranslation', val),
     setPunjabiTeeka: (val) => updatePreference('punjabiTeeka', val),
-    setSpanishTranslation: (val) => updatePreference('spanishTranslation', val),
     setPunjlish: (val) => updatePreference('punjlish', val),
+    setHindiTransliteration: (val) => updatePreference('hindiTransliteration', val),
   };
 
   return <UserPreferencesContext.Provider value={value}>{children}</UserPreferencesContext.Provider>;

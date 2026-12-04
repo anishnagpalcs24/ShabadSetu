@@ -27,6 +27,7 @@ export const LibraryPage = () => {
     deleteBookmark,
     createCollection,
     deleteCollection,
+    removeCollectionItem,
     deleteNote,
     clearHistory,
   } = useLibrary();
@@ -35,8 +36,26 @@ export const LibraryPage = () => {
   const navigate = useNavigate();
 
   const [showCreateColModal, setShowCreateColModal] = useState(false);
+  const [expandedCollectionId, setExpandedCollectionId] = useState(null);
   const [colTitle, setColTitle] = useState('');
   const [colDesc, setColDesc] = useState('');
+
+  const handleOpenSavedVerse = (item) => {
+    if (item?.route) {
+      navigate(item.route);
+      return;
+    }
+    const sourceCode = item?.source || 'G';
+    const pageNumber = item?.page_number || item?.pageNumber;
+    const lineId = item?.lineId || item?.line_id;
+    if (sourceCode) setSource(sourceCode);
+    if (pageNumber) setPage(parseInt(pageNumber, 10));
+    const params = new URLSearchParams();
+    if (pageNumber) params.set('ang', pageNumber);
+    if (sourceCode) params.set('source', sourceCode);
+    if (lineId) params.set('highlight', lineId);
+    navigate(`/reader${params.toString() ? `?${params.toString()}` : ''}`);
+  };
 
   const handleNavigateToAng = (pageNumber, sourceCode = 'G') => {
     if (sourceCode) setSource(sourceCode);
@@ -145,7 +164,7 @@ export const LibraryPage = () => {
                   >
                     <div style={{ maxWidth: '75%' }}>
                       <span className="badge badge-primary" style={{ marginBottom: '0.25rem' }}>
-                        Ang {b.page_number || b.pageNumber || '—'}
+                        {b.baniTitle ? b.baniTitle : `Ang ${b.page_number || b.pageNumber || '—'}`}
                       </span>
                       <p className="gurbani-text" style={{ fontSize: '1.25rem', color: 'var(--color-primary)' }}>
                         {b.title || b.verse || 'Sacred Verse'}
@@ -155,7 +174,7 @@ export const LibraryPage = () => {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                       <button
                         type="button"
-                        onClick={() => handleNavigateToAng(b.page_number || b.pageNumber, b.source)}
+                        onClick={() => handleOpenSavedVerse(b)}
                         className="btn btn-secondary btn-sm"
                       >
                         Read <IconArrowRight size={14} />
@@ -207,30 +226,107 @@ export const LibraryPage = () => {
               />
             ) : (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 'var(--space-4)' }}>
-                {collections.map((c) => (
-                  <div key={c.id} className="panel" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                    <div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                        <h3 style={{ fontSize: '1.25rem', marginBottom: '0.35rem' }}>{c.title}</h3>
-                        <button
-                          type="button"
-                          onClick={() => deleteCollection(c.id)}
-                          className="btn btn-ghost btn-icon btn-sm"
-                          style={{ color: 'var(--color-error)' }}
-                          title="Delete collection"
-                        >
-                          <IconTrash size={15} />
-                        </button>
+                {collections.map((c) => {
+                  const items = Array.isArray(c.items) ? c.items : [];
+                  const itemCount = items.length || c.items_count || c.itemCount || 0;
+                  const isExpanded = expandedCollectionId === c.id;
+                  return (
+                    <div key={c.id} className="panel" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                      <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                          <h3 style={{ fontSize: '1.25rem', marginBottom: '0.35rem' }}>{c.title}</h3>
+                          <button
+                            type="button"
+                            onClick={() => deleteCollection(c.id)}
+                            className="btn btn-ghost btn-icon btn-sm"
+                            style={{ color: 'var(--color-error)' }}
+                            title="Delete collection"
+                          >
+                            <IconTrash size={15} />
+                          </button>
+                        </div>
+                        {c.description && (
+                          <p style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>{c.description}</p>
+                        )}
+
+                        {isExpanded && items.length > 0 && (
+                          <div style={{ marginTop: '0.75rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                            {items.map((item, idx) => (
+                              <div
+                                key={`${item.lineId}_${idx}`}
+                                style={{
+                                  padding: '0.55rem 0.7rem',
+                                  borderRadius: 'var(--radius-sm)',
+                                  backgroundColor: 'var(--color-surface-hover)',
+                                  border: '1px solid var(--color-border-subtle)',
+                                  display: 'flex',
+                                  justifyContent: 'space-between',
+                                  alignItems: 'center',
+                                  gap: '0.5rem',
+                                }}
+                              >
+                                <div
+                                  onClick={() => handleOpenSavedVerse(item)}
+                                  style={{ cursor: 'pointer', flex: 1, minWidth: 0 }}
+                                >
+                                  <p
+                                    className="gurbani-text"
+                                    style={{
+                                      fontSize: '0.98rem',
+                                      color: 'var(--color-primary)',
+                                      margin: 0,
+                                      overflow: 'hidden',
+                                      textOverflow: 'ellipsis',
+                                      whiteSpace: 'nowrap',
+                                    }}
+                                  >
+                                    {item.verse}
+                                  </p>
+                                  <span style={{ fontSize: '0.72rem', color: 'var(--color-muted)' }}>
+                                    {item.baniTitle || (item.pageNumber ? `Ang ${item.pageNumber}` : 'Gurbani')}
+                                  </span>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => removeCollectionItem(c.id, item.lineId, item.route)}
+                                  className="btn btn-ghost btn-icon btn-sm"
+                                  style={{ color: 'var(--color-error)' }}
+                                  title="Remove from collection"
+                                >
+                                  <IconTrash size={13} />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                      {c.description && (
-                        <p style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>{c.description}</p>
-                      )}
+                      <div
+                        style={{
+                          marginTop: '1rem',
+                          borderTop: '1px solid var(--color-border-subtle)',
+                          paddingTop: '0.6rem',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          fontSize: '0.8rem',
+                          color: 'var(--color-muted)',
+                        }}
+                      >
+                        <span>{itemCount} {itemCount === 1 ? 'Verse' : 'Verses'} saved</span>
+                        {items.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setExpandedCollectionId(isExpanded ? null : c.id)}
+                            className="btn btn-ghost btn-sm"
+                            style={{ fontSize: '0.78rem', padding: '0.2rem 0.5rem' }}
+                          >
+                            {isExpanded ? 'Hide' : 'View'}
+                          </button>
+                        )}
+                      </div>
                     </div>
-                    <div style={{ marginTop: '1rem', borderTop: '1px solid var(--color-border-subtle)', paddingTop: '0.5rem', fontSize: '0.8rem', color: 'var(--color-muted)' }}>
-                      {c.items_count || 0} Shabads saved
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
@@ -253,30 +349,65 @@ export const LibraryPage = () => {
               />
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-                {notes.map((n) => (
-                  <div key={n.id} className="panel">
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem' }}>
-                      <span className="badge badge-gold">
-                        Shabad #{n.shabad_id || 'Verse Note'}
+                {notes.map((n) => {
+                  const dateVal = n.createdAt || n.created_at;
+                  const formattedDate = dateVal ? new Date(dateVal).toLocaleDateString() : 'Recently';
+                  return (
+                    <div key={n.id} className="panel">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem', gap: '0.5rem' }}>
+                        <span className="badge badge-gold">
+                          {n.baniTitle
+                            ? n.baniTitle
+                            : n.pageNumber
+                            ? `Ang ${n.pageNumber}`
+                            : `Shabad #${n.shabadId || n.shabad_id || 'Verse Note'}`}
+                        </span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                          {(n.route || n.pageNumber) && (
+                            <button
+                              type="button"
+                              onClick={() => handleOpenSavedVerse(n)}
+                              className="btn btn-secondary btn-sm"
+                              style={{ fontSize: '0.75rem', padding: '0.2rem 0.55rem' }}
+                            >
+                              Read <IconArrowRight size={12} />
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => deleteNote(n.id)}
+                            className="btn btn-ghost btn-icon btn-sm"
+                            style={{ color: 'var(--color-error)' }}
+                            title="Delete note"
+                          >
+                            <IconTrash size={15} />
+                          </button>
+                        </div>
+                      </div>
+                      {n.verseText && (
+                        <p
+                          className="gurbani-text"
+                          style={{
+                            fontSize: '1.05rem',
+                            color: 'var(--color-primary)',
+                            marginBottom: '0.5rem',
+                            padding: '0.45rem 0.65rem',
+                            borderRadius: 'var(--radius-sm)',
+                            backgroundColor: 'var(--color-surface-hover)',
+                          }}
+                        >
+                          {n.verseText}
+                        </p>
+                      )}
+                      <p style={{ fontSize: '0.95rem', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
+                        {n.content}
+                      </p>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--color-muted)', display: 'block', marginTop: '0.5rem' }}>
+                        Saved on {formattedDate}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => deleteNote(n.id)}
-                        className="btn btn-ghost btn-icon btn-sm"
-                        style={{ color: 'var(--color-error)' }}
-                        title="Delete note"
-                      >
-                        <IconTrash size={15} />
-                      </button>
                     </div>
-                    <p style={{ fontSize: '0.95rem', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
-                      {n.content}
-                    </p>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--color-muted)', display: 'block', marginTop: '0.5rem' }}>
-                      Saved on {new Date(n.created_at).toLocaleDateString()}
-                    </span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

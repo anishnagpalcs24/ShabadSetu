@@ -2,15 +2,11 @@ import { useEffect } from 'react';
 import { useUserPreferences } from '../../Settings/hooks/useUserPreferences';
 import {
   IconClose,
-  IconSun,
-  IconMoon,
   IconSettings,
 } from '../../../Shared/Components/Icons';
 
 export const ReaderSettingsDrawer = ({ isOpen, onClose }) => {
   const {
-    theme,
-    toggleTheme,
     fontSize,
     setFontSize,
     larivaar,
@@ -21,6 +17,8 @@ export const ReaderSettingsDrawer = ({ isOpen, onClose }) => {
     setPunjabiTeeka,
     punjlish,
     setPunjlish,
+    hindiTransliteration,
+    setHindiTransliteration,
   } = useUserPreferences();
 
   // Handle ESC key to close drawer
@@ -199,6 +197,33 @@ export const ReaderSettingsDrawer = ({ isOpen, onClose }) => {
                 </div>
               </label>
 
+              {/* Hindi Transliteration */}
+              <label
+                style={{
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: '0.75rem',
+                  padding: 'var(--space-3)',
+                  borderRadius: 'var(--radius-sm)',
+                  border: '1px solid var(--color-border)',
+                  backgroundColor: hindiTransliteration ? 'var(--color-accent-soft)' : 'var(--color-surface)',
+                  cursor: 'pointer',
+                  transition: 'background-color var(--transition-fast)',
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={hindiTransliteration}
+                  onChange={(e) => setHindiTransliteration(e.target.checked)}
+                  style={{ marginTop: '0.2rem', accentColor: 'var(--color-accent)' }}
+                />
+                <div>
+                  <div style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--color-text)' }}>
+                    Hindi Transliteration (हिंदी / देवनागरी)
+                  </div>
+                </div>
+              </label>
+
               {/* English Translation */}
               <label
                 style={{
@@ -225,7 +250,31 @@ export const ReaderSettingsDrawer = ({ isOpen, onClose }) => {
                 </div>
               </label>
 
-              
+              {/* Punjabi Teeka */}
+              <label
+                style={{
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: '0.75rem',
+                  padding: 'var(--space-3)',
+                  borderRadius: 'var(--radius-sm)',
+                  border: '1px solid var(--color-border)',
+                  backgroundColor: punjabiTeeka ? 'var(--color-surface-hover)' : 'var(--color-surface)',
+                  cursor: 'pointer',
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={punjabiTeeka}
+                  onChange={(e) => setPunjabiTeeka(e.target.checked)}
+                  style={{ marginTop: '0.2rem', accentColor: 'var(--color-primary)' }}
+                />
+                <div>
+                  <div style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--color-text)' }}>
+                    Punjabi Teeka (ਪੰਜਾਬੀ ਟੀਕਾ)
+                  </div>
+                </div>
+              </label>
 
               {/* Larivaar Continuous Script */}
               <label

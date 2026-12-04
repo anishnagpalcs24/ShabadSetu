@@ -10,6 +10,7 @@ export const normalizeVerse = (rawItem) => {
       verse: '',
       translation: '',
       transliteration: '',
+      hindiTransliteration: '',
       teeka: '',
       writer: '',
       raag: '',
@@ -71,8 +72,9 @@ export const normalizeVerse = (rawItem) => {
     translationText = line.english;
   }
 
-  // Extract Transliteration (Pronunciation)
+  // Extract Transliteration (Roman & Hindi/Devanagari Pronunciation)
   let transliterationText = '';
+  let hindiTransliterationText = '';
   if (line.transliteration && typeof line.transliteration === 'object') {
     if (line.transliteration.english && typeof line.transliteration.english === 'object') {
       transliterationText = line.transliteration.english.text || '';
@@ -81,8 +83,19 @@ export const normalizeVerse = (rawItem) => {
     } else if (typeof line.transliteration.en === 'string') {
       transliterationText = line.transliteration.en;
     }
+
+    const dev = line.transliteration.devanagari || line.transliteration.hindi || line.transliteration.hi;
+    if (dev && typeof dev === 'object') {
+      hindiTransliterationText = dev.text || dev.unicode || '';
+    } else if (typeof dev === 'string') {
+      hindiTransliterationText = dev;
+    }
   } else if (typeof line.transliteration === 'string') {
     transliterationText = line.transliteration;
+  }
+
+  if (!hindiTransliterationText && typeof line.hindiTransliteration === 'string') {
+    hindiTransliterationText = line.hindiTransliteration;
   }
 
   // Extract Punjabi Teeka
@@ -152,6 +165,7 @@ export const normalizeVerse = (rawItem) => {
     verse: typeof verseText === 'string' ? verseText : '',
     translation: typeof translationText === 'string' ? translationText : '',
     transliteration: typeof transliterationText === 'string' ? transliterationText : '',
+    hindiTransliteration: typeof hindiTransliterationText === 'string' ? hindiTransliterationText : '',
     teeka: typeof teekaText === 'string' ? teekaText : '',
     writer: typeof writerName === 'string' ? writerName : '',
     raag: typeof raagName === 'string' ? raagName : '',

@@ -9,18 +9,14 @@ import { GRANTH_SOURCES } from '../../../Shared/Utils/sources';
 import { normalizeVerse } from '../../../Shared/Utils/gurbani';
 import LoadingState from '../../../Shared/Components/LoadingState';
 import ErrorState from '../../../Shared/Components/ErrorState';
+import VerseLibraryModal from '../../../Shared/Components/VerseLibraryModal';
+import { useDoubleTap } from '../../../Shared/Hooks/useDoubleTap';
 import { useScrollDirection } from '../../../Shared/Hooks/useScrollDirection';
 import '../Styles/gurbani.scss';
 import {
   IconArrowLeft,
   IconArrowRight,
-  IconBookmark,
-  IconCopy,
-  IconCheck,
-  IconNote,
   IconSettings,
-  IconSun,
-  IconMoon,
 } from '../../../Shared/Components/Icons';
 
 export const ReaderPage = () => {
@@ -32,36 +28,23 @@ export const ReaderPage = () => {
 
   const { source, sourceInfo, page, maxPage, setSource, setPage, nextPage, prevPage } = useReader();
   const {
-    theme,
-    toggleTheme,
     fontSize,
     setFontSize,
     larivaar,
     setLarivaar,
     englishTranslation,
-    setEnglishTranslation,
     punjabiTeeka,
-    setPunjabiTeeka,
     punjlish,
+    hindiTransliteration,
   } = useUserPreferences();
   const cachedInitial = gurbaniApi.getCachedAng(page, source);
   const [angData, setAngData] = useState(() => cachedInitial?.data || cachedInitial || null);
   const [loading, setLoading] = useState(() => !cachedInitial);
   const [error, setError] = useState(null);
-  const [copiedId, setCopiedId] = useState(null);
-  const [bookmarkedIds, setBookmarkedIds] = useState(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem('shabadsetu_guest_bookmarks') || '[]');
-      return new Set(saved.map((b) => b.lineId || b.id));
-    } catch {
-      return new Set();
-    }
-  });
+  const [selectedLibraryVerse, setSelectedLibraryVerse] = useState(null);
+  const { getDoubleTapHandlers } = useDoubleTap();
   const [pageInput, setPageInput] = useState(page);
   const [showSettingsDrawer, setShowSettingsDrawer] = useState(false);
-  const [noteModalVerse, setNoteModalVerse] = useState(null);
-  const [noteContent, setNoteContent] = useState('');
-  const [noteStatus, setNoteStatus] = useState('');
   const [activeHighlight, setActiveHighlight] = useState(highlightId || highlightLineNo || null);
   const isToolbarVisible = useScrollDirection();
 
@@ -150,70 +133,6 @@ export const ReaderPage = () => {
       setPage(p);
     } else {
       setPageInput(page);
-    }
-  };
-
-  const handleCopyVerse = (verse) => {
-    const textToCopy = `${verse.verse}\n${verse.translation?.en || ''}\n— Ang ${page}, ${sourceInfo.name}`;
-    navigator.clipboard.writeText(textToCopy);
-    setCopiedId(verse.id);
-    setTimeout(() => setCopiedId(null), 2000);
-  };
-
-  const handleBookmarkVerse = (verse) => {
-    try {
-      const guestBookmarks = JSON.parse(localStorage.getItem('shabadsetu_guest_bookmarks') || '[]');
-      const exists = guestBookmarks.some((b) => (b.lineId || b.id) === verse.id);
-      if (exists) {
-        const filtered = guestBookmarks.filter((b) => (b.lineId || b.id) !== verse.id);
-        localStorage.setItem('shabadsetu_guest_bookmarks', JSON.stringify(filtered));
-        setBookmarkedIds((prev) => {
-          const next = new Set(prev);
-          next.delete(verse.id);
-          return next;
-        });
-      } else {
-        guestBookmarks.push({
-          type: 'line',
-          source,
-          pageNumber: page,
-          lineId: verse.id,
-          shabadId: verse.shabad_id,
-          title: verse.verse,
-          createdAt: new Date().toISOString(),
-        });
-        localStorage.setItem('shabadsetu_guest_bookmarks', JSON.stringify(guestBookmarks));
-        setBookmarkedIds((prev) => new Set([...prev, verse.id]));
-      }
-    } catch {
-      // Storage fallback
-    }
-  };
-
-  const handleSaveNote = () => {
-    if (!noteContent.trim() || !noteModalVerse) return;
-    setNoteStatus('Saving note...');
-    try {
-      const guestNotes = JSON.parse(localStorage.getItem('shabadsetu_guest_notes') || '[]');
-      guestNotes.unshift({
-        id: 'note_' + Date.now(),
-        content: noteContent.trim(),
-        source,
-        pageNumber: page,
-        shabadId: noteModalVerse.shabad_id,
-        lineId: noteModalVerse.id,
-        verseText: noteModalVerse.verse,
-        createdAt: new Date().toISOString(),
-      });
-      localStorage.setItem('shabadsetu_guest_notes', JSON.stringify(guestNotes));
-      setNoteStatus('Note saved successfully!');
-      setTimeout(() => {
-        setNoteModalVerse(null);
-        setNoteContent('');
-        setNoteStatus('');
-      }, 1000);
-    } catch {
-      setNoteStatus('Failed to save note. Please try again.');
     }
   };
 
@@ -450,6 +369,15 @@ export const ReaderPage = () => {
                 <div
                   key={verseId}
                   id={`verse-${verseId}`}
+                  {...getDoubleTapHandlers(verseId, () =>
+                    setSelectedLibraryVerse({
+                      ...verse,
+                      id: verseId,
+                      source,
+                      pageNumber: page,
+                      route: `/reader?ang=${page}&source=${source}&highlight=${verseId}`,
+                    })
+                  )}
                   style={{
                     textAlign: 'center',
                     padding: isSearchMatch ? '0.75rem 1rem' : '0.25rem 0',
@@ -457,6 +385,7 @@ export const ReaderPage = () => {
                     backgroundColor: isSearchMatch ? 'rgba(212, 175, 55, 0.1)' : 'transparent',
                     borderLeft: isSearchMatch ? '4px solid var(--color-accent, #D4AF37)' : 'none',
                     transition: 'background-color 0.25s ease, border-color 0.25s ease',
+                    touchAction: 'manipulation',
                   }}
                 >
                   {/* Subtle, professional selected line pill for search jumps */}
@@ -546,6 +475,22 @@ export const ReaderPage = () => {
                     </div>
                   )}
 
+                  {/* Hindi Transliteration (Devanagari) - ONLY rendered if user enables it in Settings */}
+                  {Boolean(hindiTransliteration) && verse.hindiTransliteration && (
+                    <div
+                      className="gurbani-hindi-transliteration"
+                      style={{
+                        textAlign: 'center',
+                        fontSize: '1.05rem',
+                        color: 'var(--color-text-secondary)',
+                        marginTop: '0.3rem',
+                        lineHeight: 1.55,
+                      }}
+                    >
+                      {verse.hindiTransliteration}
+                    </div>
+                  )}
+
                   {/* English Translation */}
                   {Boolean(englishTranslation) && englishText && (
                     <div
@@ -618,74 +563,13 @@ export const ReaderPage = () => {
         </div>
       </main>
 
-      {/* Note Reflection Modal */}
-      {noteModalVerse && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.55)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1000,
-            padding: '1rem',
-          }}
-        >
-          <div className="panel" style={{ width: '100%', maxWidth: '520px', boxShadow: 'var(--shadow-lg)' }}>
-            <h3 style={{ fontSize: '1.25rem', marginBottom: '0.5rem' }}>
-              Add Personal Reflection Note
-            </h3>
-            <p
-              className="gurbani-text"
-              style={{
-                fontSize: '1.1rem',
-                backgroundColor: 'var(--color-surface-hover)',
-                padding: '0.65rem',
-                borderRadius: 'var(--radius-sm)',
-                marginBottom: '1rem',
-              }}
-            >
-              {noteModalVerse.verse}
-            </p>
+      {/* Double-Tap Verse Library Actions Modal */}
+      <VerseLibraryModal
+        verse={selectedLibraryVerse}
+        contextLabel={`Ang ${page} • ${sourceInfo.name}`}
+        onClose={() => setSelectedLibraryVerse(null)}
+      />
 
-            <div className="form-group">
-              <label className="form-label">Your Note / Contemplation</label>
-              <textarea
-                rows="4"
-                className="textarea-field"
-                placeholder="Write your spiritual reflections, meanings, or personal contemplation..."
-                value={noteContent}
-                onChange={(e) => setNoteContent(e.target.value)}
-              />
-            </div>
-
-            {noteStatus && (
-              <p style={{ fontSize: '0.85rem', color: 'var(--color-accent)', marginBottom: '0.75rem' }}>
-                {noteStatus}
-              </p>
-            )}
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => setNoteModalVerse(null)}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                onClick={handleSaveNote}
-                disabled={!noteContent.trim()}
-              >
-                Save Note
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
       {/* Reader Settings Drawer Sidebar */}
       <ReaderSettingsDrawer
         isOpen={showSettingsDrawer}
