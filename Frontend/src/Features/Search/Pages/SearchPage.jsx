@@ -11,7 +11,6 @@ import PunjabiKeyboard from '../Component/PunjabiKeyboard';
 import '../Styles/search.scss';
 import {
   IconSearch,
-  IconBook,
   IconArrowRight,
   IconClose,
   IconKeyboard,
@@ -40,10 +39,11 @@ export const SearchPage = () => {
   const { setPage, setSource: setReaderSource } = useReader();
   const navigate = useNavigate();
 
-  // Initially opened as requested by the user
-  const [showKeyboard, setShowKeyboard] = useState(true);
+  // Initially closed; opens when user taps search icon / Gurmukhi search bar
+  const [showKeyboard, setShowKeyboard] = useState(false);
   const resultsRef = useRef(null);
   const searchInputRef = useRef(null);
+  const isEnglishSearch = [3, 5, 7].includes(searchType);
 
   // When results load, ensure smooth positioning from top (header to footer)
   useEffect(() => {
@@ -97,15 +97,27 @@ export const SearchPage = () => {
         <div className="panel search-box-panel">
           {/* Main Search Input */}
           <div className={`search-input-wrapper ${showKeyboard ? 'keyboard-open' : ''}`}>
-            <span className="search-icon-adornment">
+            <button
+              type="button"
+              onClick={() => setShowKeyboard((prev) => !prev)}
+              className="search-icon-adornment"
+              style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
+              title={showKeyboard ? 'Close Punjabi Keyboard' : 'Open Punjabi Keyboard'}
+              aria-label="Toggle Punjabi Keyboard"
+            >
               <IconSearch size={22} />
-            </span>
+            </button>
             <input
               ref={searchInputRef}
               type="text"
-              inputMode={showKeyboard ? 'none' : 'search'}
-              readOnly={showKeyboard}
+              inputMode={isEnglishSearch && !showKeyboard ? 'search' : 'none'}
+              readOnly={!isEnglishSearch || showKeyboard}
               value={query}
+              onClick={() => {
+                if (!isEnglishSearch) {
+                  setShowKeyboard((prev) => !prev);
+                }
+              }}
               onChange={(e) => {
                 setQuery(e.target.value);
                 setSkip(0);
@@ -120,7 +132,7 @@ export const SearchPage = () => {
               onClick={() => {
                 setShowKeyboard((prev) => {
                   const next = !prev;
-                  if (!next) {
+                  if (!next && isEnglishSearch) {
                     setTimeout(() => searchInputRef.current?.focus(), 0);
                   }
                   return next;
@@ -167,10 +179,14 @@ export const SearchPage = () => {
                   key={t.id}
                   type="button"
                   onClick={() => {
+                    const nextIsEnglish = [3, 5, 7].includes(t.id);
                     setSearchType(t.id);
                     setSkip(0);
-                    if ([3, 5, 7].includes(t.id)) {
+                    if (nextIsEnglish) {
                       setShowKeyboard(false);
+                      setTimeout(() => searchInputRef.current?.focus(), 0);
+                    } else {
+                      searchInputRef.current?.blur();
                     }
                   }}
                   className={`btn btn-sm ${searchType === t.id ? 'btn-primary' : 'btn-secondary'}`}
@@ -314,19 +330,34 @@ export const SearchPage = () => {
                       }}
                       title={`Click to read on Ang ${pageNumber || '—'}`}
                     >
-                      {/* Only Main Punjabi Headline */}
-                      <p
-                        className="gurbani-verse"
-                        style={{
-                          fontSize: '1.4rem',
-                          lineHeight: 1.6,
-                          margin: 0,
-                          color: 'var(--color-primary)',
-                          flex: 1,
-                        }}
-                      >
-                        {verseText}
-                      </p>
+                      {/* Main Punjabi Line & English Transliteration (for English word searches) */}
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <p
+                          className="gurbani-verse"
+                          style={{
+                            fontSize: '1.35rem',
+                            lineHeight: 1.6,
+                            margin: 0,
+                            color: 'var(--color-scripture, var(--color-primary))',
+                          }}
+                        >
+                          {verseText}
+                        </p>
+                        {isEnglishSearch && verse.transliteration && (
+                          <p
+                            className="gurbani-transliteration"
+                            style={{
+                              fontSize: '0.9rem',
+                              fontStyle: 'italic',
+                              color: 'var(--color-text-secondary)',
+                              margin: '0.25rem 0 0 0',
+                              lineHeight: 1.45,
+                            }}
+                          >
+                            {verse.transliteration}
+                          </p>
+                        )}
+                      </div>
 
                       {/* Right metadata & arrow indicator */}
                       <div

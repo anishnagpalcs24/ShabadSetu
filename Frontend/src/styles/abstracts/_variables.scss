@@ -3,6 +3,10 @@
   --color-primary: #24483D;
   --color-primary-hover: #1b382f;
   --color-primary-light: #2e594c;
+  --color-on-primary: #FFFFFF;
+  --color-scripture: #1E3A30;
+  --color-teeka: #4B6350;
+  --color-selected-bg: #EEF5F1;
   --color-accent: #C49A55;
   --color-accent-hover: #b08745;
   --color-accent-soft: rgba(196, 154, 85, 0.12);
@@ -85,39 +89,48 @@
   --navbar-height: 72px;
 }
 
-/* Professional Dark Theme: Deep Charcoal / Forest-Green with Teal Accents & Warm Gold */
+/* Professional Dark Theme: Calm Deep Forest Charcoal with Soft Antique Gold (Zero Eye Strain) */
 [data-theme='dark'] {
-  --color-primary: #D4AF37;
-  --color-primary-hover: #E5C384;
-  --color-primary-light: #1D342A;
+  --color-primary: #C4A259;
+  --color-primary-hover: #D2B26B;
+  --color-primary-light: #1A2B24;
+  --color-on-primary: #101A16;
+  --color-scripture: #E6E1D3;
+  --color-teeka: #9CB4A6;
+  --color-selected-bg: #1B2E26;
 
   /* Subtle Teal Accents */
-  --color-teal: #3AAFA9;
-  --color-teal-soft: rgba(58, 175, 169, 0.16);
-  --color-teal-hover: #48C4BD;
+  --color-teal: #4AAFA7;
+  --color-teal-soft: rgba(74, 175, 167, 0.14);
+  --color-teal-hover: #5CC2BA;
 
-  /* Warm Gold Highlights */
-  --color-accent: #D4AF37;
-  --color-accent-hover: #E5C384;
-  --color-accent-soft: rgba(212, 175, 55, 0.16);
+  /* Calm Muted Antique Gold Highlights */
+  --color-accent: #C4A259;
+  --color-accent-hover: #D2B26B;
+  --color-accent-soft: rgba(196, 162, 89, 0.14);
 
-  /* Deep Charcoal / Forest-Green Sanctuary Background & Surfaces */
-  --color-background: #0B1310;
-  --color-surface: #13221C;
-  --color-surface-hover: #1A2D25;
-  --color-surface-active: #21382F;
+  /* Deep Pine Charcoal Sanctuary Background & Surfaces */
+  --color-background: #0D1512;
+  --color-surface: #13201B;
+  --color-surface-hover: #1A2B24;
+  --color-surface-active: #22362E;
 
-  /* Restrained, Elegant Borders */
-  --color-border: #20352D;
-  --color-border-subtle: #172821;
+  /* Restrained, Quiet Hairline Borders */
+  --color-border: #253A31;
+  --color-border-subtle: #1A2B24;
 
-  /* Crisp, Readable Off-White Typography */
-  --color-text: #F3F5F2;
-  --color-text-secondary: #B6C5BD;
-  --color-muted: #7E9287;
+  /* Soft, Comfortable Off-White Parchment Typography (No Glare) */
+  --color-text: #E5E9E2;
+  --color-text-secondary: #A9BBB1;
+  --color-muted: #7C9186;
+
+  /* Semantic Colors tuned for Dark Theme */
+  --color-success: #4AA87C;
+  --color-error: #D46A64;
+  --color-error-soft: rgba(212, 106, 100, 0.14);
 
   /* Shadows tuned for Dark Forest Surfaces */
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
-  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.55);
-  --shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.65);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.55);
 }

@@ -139,7 +139,7 @@ export const ReaderSettingsDrawer = ({ isOpen, onClose }) => {
                     onClick={() => setFontSize(sz.id)}
                     style={{
                       backgroundColor: fontSize === sz.id ? 'var(--color-primary)' : 'var(--color-surface)',
-                      color: fontSize === sz.id ? '#FFFFFF' : 'var(--color-text)',
+                      color: fontSize === sz.id ? 'var(--color-on-primary, #FFFFFF)' : 'var(--color-text)',
                       border: 'none',
                       padding: '0.45rem 0',
                       fontSize: '0.78rem',

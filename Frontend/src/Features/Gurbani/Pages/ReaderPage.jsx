@@ -450,7 +450,7 @@ export const ReaderPage = () => {
                     style={{
                       textAlign: 'center',
                       fontSize: 'var(--gurbani-current-size, 1.85rem)',
-                      color: 'var(--color-primary, #1e3a30)',
+                      color: 'var(--color-scripture, #1e3a30)',
                       lineHeight: 1.85,
                       fontWeight: 500,
                     }}
@@ -514,7 +514,7 @@ export const ReaderPage = () => {
                       style={{
                         textAlign: 'center',
                         fontSize: '0.92rem',
-                        color: '#4B6350',
+                        color: 'var(--color-teeka, #4B6350)',
                         marginTop: '0.35rem',
                         lineHeight: 1.6,
                       }}

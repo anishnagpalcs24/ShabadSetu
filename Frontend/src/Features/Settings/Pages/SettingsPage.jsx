@@ -76,7 +76,7 @@ export const SettingsPage = () => {
                     onClick={() => setFontSize(sz.id)}
                     style={{
                       backgroundColor: fontSize === sz.id ? 'var(--color-primary)' : 'var(--color-surface)',
-                      color: fontSize === sz.id ? '#fff' : 'var(--color-text)',
+                      color: fontSize === sz.id ? 'var(--color-on-primary, #FFFFFF)' : 'var(--color-text)',
                       border: 'none',
                       padding: '0.35rem 0.75rem',
                       fontSize: '0.8rem',

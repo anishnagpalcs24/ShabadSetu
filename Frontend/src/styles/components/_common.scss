@@ -40,9 +40,9 @@
 }
 
 [data-theme='dark'] .badge-gold {
-  background-color: rgba(212, 175, 55, 0.14);
-  color: #D4AF37;
-  border-color: rgba(212, 175, 55, 0.35);
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent);
+  border-color: rgba(196, 162, 89, 0.28);
 }
 
 /* Panels & Cards */

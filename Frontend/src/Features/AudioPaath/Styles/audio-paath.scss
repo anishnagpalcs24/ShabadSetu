@@ -264,9 +264,9 @@
   left: 0;
   right: 0;
   z-index: 350;
-  background-color: #132c23 !important;
-  color: #ffffff !important;
-  border-top: 1px solid rgba(212, 163, 89, 0.4) !important;
+  background-color: #152B23 !important;
+  color: #EAEAE2 !important;
+  border-top: 1px solid rgba(196, 162, 89, 0.35) !important;
   box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.45) !important;
   padding: 0.65rem 1.25rem;
   padding-bottom: calc(0.65rem + env(safe-area-inset-bottom, 0px));
@@ -653,12 +653,22 @@
   [data-theme='dark'] & {
     background-color: var(--color-surface);
     color: var(--color-text);
-    border-color: var(--color-accent);
+    border-color: var(--color-border);
+
+    .bani-audio-play-indicator {
+      background-color: var(--color-primary);
+      color: var(--color-on-primary, #101A16);
+    }
+
+    &:hover {
+      background-color: var(--color-surface-hover);
+      border-color: var(--color-accent);
+    }
 
     &.is-playing {
-      background-color: #1a382e;
+      background-color: var(--color-surface-hover);
       border-color: var(--color-accent);
-      color: #ffffff;
+      color: var(--color-text);
     }
   }
 

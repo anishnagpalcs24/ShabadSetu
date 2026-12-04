@@ -194,7 +194,7 @@ export const AudioLibraryPage = () => {
                     borderColor: isActive ? 'var(--color-primary)' : 'var(--color-border)',
                     transition: 'background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast)',
                     backgroundColor: isActive ? 'var(--color-primary, #24483D)' : 'var(--color-surface)',
-                    color: isActive ? '#ffffff' : 'var(--color-text)',
+                    color: isActive ? 'var(--color-on-primary, #ffffff)' : 'var(--color-text)',
                   }}
                 >
                   {cat}

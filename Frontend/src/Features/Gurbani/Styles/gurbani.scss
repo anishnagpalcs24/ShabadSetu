@@ -135,7 +135,7 @@
 
   &.is-active {
     background-color: var(--color-primary);
-    color: #FFFFFF;
+    color: var(--color-on-primary, #FFFFFF);
     font-weight: 700;
   }
 

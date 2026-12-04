@@ -1,13 +1,12 @@
 import { Link } from 'react-router-dom';
 import goldenTempleImg from '../../../Assets/golden-temple.jpg';
 import {
-  IconBook,
   BookOpen,
+  Layers,
   IconSearch,
   IconBookmark,
   IconArrowRight,
   IconHeadphones,
-  IconLayers,
 } from '../../../Shared/Components/Icons';
 import '../Styles/home.scss';
 
@@ -17,7 +16,7 @@ export const HomePage = () => {
       id: 'gurbani',
       title: 'Gurbani',
       desc: 'Read Sri Guru Granth Sahib Ji',
-      icon: IconBook,
+      icon: Layers,
       to: '/reader',
     },
     {
@@ -31,7 +30,7 @@ export const HomePage = () => {
       id: 'sundargutka',
       title: 'Sundar Gutka',
       desc: 'Essential bani collection in one place',
-      icon: IconLayers,
+      icon: Layers,
       to: '/sundargutka',
     },
     {

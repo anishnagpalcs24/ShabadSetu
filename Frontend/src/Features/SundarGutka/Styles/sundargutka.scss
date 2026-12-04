@@ -95,6 +95,7 @@
 .sundar-gutka-header-card {
   background-color: #1B3B32;
   color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-lg, 14px);
   padding: 1.25rem 1.5rem;
   display: flex;
@@ -106,12 +107,29 @@
   width: 100%;
   box-sizing: border-box;
 
+  [data-theme='dark'] & {
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+  }
+
   @media (max-width: 768px) {
     padding: 1rem 1rem !important;
     flex-direction: column !important;
     align-items: stretch !important;
     gap: 0.75rem !important;
   }
+}
+
+.sundar-gutka-ashtpadi-select {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 0.38rem 0.85rem;
+  border-radius: 6px;
+  cursor: pointer;
+  outline: none;
 }
 
 .sundar-gutka-header-title-box {
@@ -152,24 +170,10 @@
   border-radius: 6px;
   border: 1px solid var(--color-border);
   background: var(--color-surface);
+  color: var(--color-text);
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
-}
-
-.sundar-gutka-display-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  border: 1px solid #DED7C8;
-  border-radius: 20px;
-  background-color: var(--color-surface, #FFFFFF);
-  padding: 0.35rem 0.85rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--color-primary, #24483D);
-  cursor: pointer;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.04);
 }
 
 .sundar-gutka-fontsize-pill {
@@ -191,12 +195,6 @@
   justify-content: center;
   cursor: pointer;
   color: var(--color-text);
-}
-
-@media (max-width: 1040px) {
-  .sundar-gutka-display-options {
-    width: 280px !important;
-  }
 }
 
 @media (max-width: 960px) {
@@ -222,17 +220,6 @@
   .sundar-gutka-mobile-menu-btn {
     display: inline-flex !important;
   }
-
-  .sundar-gutka-display-options {
-    position: fixed !important;
-    right: 1rem !important;
-    bottom: 1.5rem !important;
-    top: auto !important;
-    z-index: 990 !important;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2) !important;
-    max-width: calc(100vw - 2rem) !important;
-    width: 320px !important;
-  }
 }
 
 @media (max-width: 480px) {
@@ -250,13 +237,5 @@
       flex: 0 0 auto !important;
       padding: 0.32rem 0.65rem !important;
     }
-  }
-
-  .sundar-gutka-display-options {
-    left: 0.75rem !important;
-    right: 0.75rem !important;
-    bottom: 0.75rem !important;
-    width: auto !important;
-    max-width: none !important;
   }
 }

@@ -167,10 +167,10 @@
 
   [data-theme='dark'] & {
     background-color: var(--color-accent);
-    color: #0b1310 !important;
+    color: var(--color-on-primary, #101A16) !important;
 
     &:hover {
-      background-color: #e5bd47;
+      background-color: var(--color-accent-hover);
     }
   }
 
