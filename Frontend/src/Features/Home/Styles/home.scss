@@ -97,6 +97,19 @@
   letter-spacing: -0.01em;
 }
 
+.home-hero-description-1 {
+  font-size: 1.05rem;
+  font-weight: Bold;
+  line-height: 1.6;
+    color: var(--color-primary, #1B3B32);
+  margin: 0 0 1.5rem 0;
+  max-width: 540px;
+
+  @media (max-width: 640px) {
+    font-size: 0.95rem;
+    margin-bottom: 1rem;
+  }
+}
 /* Subtitle Description */
 .home-hero-description {
   font-size: 1.05rem;

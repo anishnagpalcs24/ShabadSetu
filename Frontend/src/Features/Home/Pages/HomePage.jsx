@@ -67,19 +67,21 @@ export const HomePage = () => {
           <div className="home-hero-content">
             {/* Eyebrow Label with Gold Rule */}
             <div className="home-hero-eyebrow">
-              <span className="home-hero-eyebrow-text">Digital Gurbani Sanctuary</span>
+              <span className="home-hero-eyebrow-text">Digital Gurbani</span>
               <span className="home-hero-eyebrow-line" aria-hidden="true" />
             </div>
 
             {/* Editorial Headline */}
             <h1 className="home-hero-headline">
-              <span className="home-hero-headline-primary">The Sacred Living Word,</span>
-              <span className="home-hero-headline-accent">Preserved for Contemplation.</span>
+              <span className="home-hero-headline-primary">A Complete Digital Home for,</span>
+              <span className="home-hero-headline-accent">Sri Guru Granth Sahib Ji.</span>
             </h1>
+
+            <p className="home-hero-description-1">Read · Search · Listen · Learn</p>
 
             {/* Subtitle */}
             <p className="home-hero-description">
-              Read, search, and contemplate Sri Guru Granth Sahib Ji, Nitnem, and historical Sikh scriptures with authentic typography and scholarly accuracy.
+             Explore Sri Guru Granth Sahib Ji, daily Nitnem, Sundar Gutka, audio paath and more — with authentic text, a clean reader, and a focused, ad-free experience.
             </p>
 
             {/* CTA Buttons Row */}
