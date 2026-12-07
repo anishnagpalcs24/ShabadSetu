@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import useSearch from '../hooks/useSearch';
 import { useReader } from '../../Gurbani/hooks/useReader';
 import { SEARCH_TYPES, GRANTH_SOURCES } from '../../../Shared/Utils/sources';
@@ -17,6 +17,17 @@ import {
 } from '../../../Shared/Components/Icons';
 
 export const SearchPage = () => {
+  const [searchParams] = useSearchParams();
+  const initialQuery = searchParams.get('q') || '';
+  const urlType = searchParams.get('type');
+  const parsedUrlType = urlType !== null && !Number.isNaN(Number(urlType)) ? Number(urlType) : null;
+  const initialType =
+    parsedUrlType !== null
+      ? parsedUrlType
+      : initialQuery && /[a-zA-Z]/.test(initialQuery)
+        ? 3
+        : 0;
+
   const {
     query,
     setQuery,
@@ -34,7 +45,7 @@ export const SearchPage = () => {
     loading,
     error,
     clearFilters,
-  } = useSearch();
+  } = useSearch(initialQuery, initialType);
 
   const { setPage, setSource: setReaderSource } = useReader();
   const navigate = useNavigate();
