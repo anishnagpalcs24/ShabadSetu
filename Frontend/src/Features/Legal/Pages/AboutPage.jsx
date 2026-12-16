@@ -1,0 +1,64 @@
+import { Link } from 'react-router-dom';
+import InfoPageShell from '../Component/InfoPageShell';
+
+const sectionHeadingStyle = {
+  fontSize: '1.2rem',
+  marginBottom: '0.65rem',
+  color: 'var(--color-primary)',
+};
+
+const bodyStyle = {
+  color: 'var(--color-text-secondary)',
+  fontSize: '0.95rem',
+  lineHeight: 1.7,
+};
+
+export const AboutPage = () => {
+  return (
+    <InfoPageShell
+      title="About ShabadSetu"
+      punjabiTitle="ਸ਼ਬਦ ਸੇਤੁ ਬਾਰੇ"
+      subtitle="A peaceful, distraction-free digital Gurbani sanctuary for reading Sikh scriptures, daily Nitnem, Gurbani search, and Audio Paath on web and Android."
+    >
+      <section className="panel">
+        <h2 style={sectionHeadingStyle}>Our Purpose</h2>
+        <p style={bodyStyle}>
+          <strong>ShabadSetu (ਸ਼ਬਦ ਸੇਤੁ)</strong> is an independent spiritual and educational project built and maintained by <strong>Anish Nagpal (ShabadSetu Project)</strong>. Our goal is to make Gurbani reading, search, and devotional listening accessible cleanly across desktop browsers and mobile devices without account sign-up barriers.
+        </p>
+      </section>
+
+      <section className="panel">
+        <h2 style={sectionHeadingStyle}>Core Features (Web &amp; Android)</h2>
+        <ul style={{ ...bodyStyle, paddingLeft: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+          <li><strong>Gurbani Reader:</strong> Ang-by-Ang reading of Sri Guru Granth Sahib Ji (1,430 Angs) and related scriptures with Pad Chhed / Larivaar toggle, English translation, Punjabi Teeka, and transliteration.</li>
+          <li><strong>Gurbani Search:</strong> Multi-mode scripture search (first-letter start, anywhere, phrase, keyword, and Raag) with an integrated Gurmukhi virtual keyboard.</li>
+          <li><strong>Daily Nitnem &amp; Sundar Gutka:</strong> Curated daily Banis including Japji Sahib, Jaap Sahib, Tav-Prasad Savaiye, Chaupai Sahib, Anand Sahib, Rehras Sahib, Kirtan Sohila, and Sukhmani Sahib.</li>
+          <li><strong>Audio Paath:</strong> Devotional Bani recordings streamed via ImageKit with persistent playback controls.</li>
+          <li><strong>Sehaj Paath Tracker &amp; Personal Library:</strong> Local device progress tracking, bookmarks, collections, and personal reflection notes.</li>
+        </ul>
+      </section>
+
+      <section className="panel">
+        <h2 style={sectionHeadingStyle}>Data Sources &amp; Attribution</h2>
+        <p style={bodyStyle}>
+          We gratefully acknowledge publicly available Gurbani APIs and open Sikh digital resources that make sacred texts accessible online, including <strong>iGranth</strong>, <strong>BaniDB</strong>, and <strong>GurbaniNow v2</strong> (for live Hukamnama and scripture metadata lookups), along with <strong>ImageKit</strong> for audio delivery. ShabadSetu does not claim authorship or ownership over sacred Gurbani scriptures or third-party upstream datasets.
+        </p>
+      </section>
+
+      <section className="panel">
+        <h2 style={sectionHeadingStyle}>Developer &amp; Contact</h2>
+        <p style={bodyStyle}>
+          Developer / Publisher: <strong>Anish Nagpal / ShabadSetu Project</strong> (Individual Developer).
+          <br />
+          For support, scripture text feedback, privacy questions, or mobile Seva payment assistance, please email{' '}
+          <a href="mailto:anishnagpal37@gmail.com" style={{ color: 'var(--color-primary)', fontWeight: 600 }}>
+            anishnagpal37@gmail.com
+          </a>{' '}
+          or visit our <Link to="/contact" style={{ color: 'var(--color-primary)', fontWeight: 600 }}>Contact page</Link>.
+        </p>
+      </section>
+    </InfoPageShell>
+  );
+};
+
+export default AboutPage;

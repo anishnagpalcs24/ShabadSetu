@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { createBrowserRouter } from 'react-router-dom';
 import MainLayout from './Layouts/MainLayout';
 import LoadingState from './Shared/Components/LoadingState';
 import { RouteError } from './Shared/Components/ErrorBoundary';
@@ -16,6 +16,12 @@ const AudioPlayerPage = lazy(() => import('./Features/AudioPaath/Pages/AudioPlay
 const LibraryPage = lazy(() => import('./Features/Library/Pages/LibraryPage'));
 const ProgressPage = lazy(() => import('./Features/Progress/Pages/ProgressPage'));
 const SettingsPage = lazy(() => import('./Features/Settings/Pages/SettingsPage'));
+const AboutPage = lazy(() => import('./Features/Legal/Pages/AboutPage'));
+const PrivacyPolicyPage = lazy(() => import('./Features/Legal/Pages/PrivacyPolicyPage'));
+const TermsPage = lazy(() => import('./Features/Legal/Pages/TermsPage'));
+const RefundPolicyPage = lazy(() => import('./Features/Legal/Pages/RefundPolicyPage'));
+const ContactPage = lazy(() => import('./Features/Legal/Pages/ContactPage'));
+const NotFoundPage = lazy(() => import('./Features/Legal/Pages/NotFoundPage'));
 
 // Pre-warm primary chunks during idle browser cycles for instant transitions
 if (typeof window !== 'undefined') {
@@ -155,8 +161,52 @@ export const routes = [
         ),
       },
       {
+        path: 'about',
+        element: (
+          <SuspenseWrapper>
+            <AboutPage />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: 'privacy',
+        element: (
+          <SuspenseWrapper>
+            <PrivacyPolicyPage />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: 'terms',
+        element: (
+          <SuspenseWrapper>
+            <TermsPage />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: 'refund-policy',
+        element: (
+          <SuspenseWrapper>
+            <RefundPolicyPage />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: 'contact',
+        element: (
+          <SuspenseWrapper>
+            <ContactPage />
+          </SuspenseWrapper>
+        ),
+      },
+      {
         path: '*',
-        element: <Navigate to="/" replace />,
+        element: (
+          <SuspenseWrapper>
+            <NotFoundPage />
+          </SuspenseWrapper>
+        ),
       },
     ],
   },

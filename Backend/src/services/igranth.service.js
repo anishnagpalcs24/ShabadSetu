@@ -95,6 +95,18 @@ export class IgranthService {
 
       const data = await response.json();
 
+      if (
+        data &&
+        typeof data === "object" &&
+        !Array.isArray(data) &&
+        typeof data.error === "string"
+      ) {
+        throw new AppError(
+          data.error || "Invalid response from Gurbani data provider",
+          502
+        );
+      }
+
       if (useCache) {
         this.cache.set(cacheKey, data, cacheTtlMs);
       }

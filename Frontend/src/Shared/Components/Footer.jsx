@@ -71,7 +71,39 @@ export const Footer = () => {
               </li>
               <li>
                 <Link to="/settings" className="footer-nav-link">
-                  Reader & Typography Settings
+                  Reader &amp; Typography Settings
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Information & Policies */}
+          <div>
+            <h4 className="footer-section-title">About &amp; Policies</h4>
+            <ul className="footer-nav-list">
+              <li>
+                <Link to="/about" className="footer-nav-link">
+                  About ShabadSetu
+                </Link>
+              </li>
+              <li>
+                <Link to="/privacy" className="footer-nav-link">
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link to="/terms" className="footer-nav-link">
+                  Terms &amp; Conditions
+                </Link>
+              </li>
+              <li>
+                <Link to="/refund-policy" className="footer-nav-link">
+                  Refund &amp; Cancellation Policy
+                </Link>
+              </li>
+              <li>
+                <Link to="/contact" className="footer-nav-link">
+                  Contact &amp; Support
                 </Link>
               </li>
             </ul>
@@ -80,9 +112,9 @@ export const Footer = () => {
 
         {/* Bottom Bar */}
         <div className="footer-bottom-bar">
-          <p>© {CURRENT_YEAR} ShabadSetu. Dedicated to the worldwide Sangat for seva and contemplation.</p>
+          <p>© {CURRENT_YEAR} Anish Nagpal · ShabadSetu. Dedicated to the worldwide Sangat for seva and contemplation.</p>
           <p className="footer-badges-row">
-            <span>Powered by ShabadSetu</span>
+            <span>Individual Project</span>
             <span>•</span>
             <span>Unicode Verified</span>
           </p>

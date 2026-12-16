@@ -39,7 +39,7 @@ if (env.NODE_ENV === "production" || process.env.VERCEL) {
   if (!process.env.DATABASE_URL) {
     throw new Error("CRITICAL: Environment variable DATABASE_URL is required in production!");
   }
-  if (!process.env.JWT_ACCESS_SECRET && !env.JWT_ACCESS_SECRET) {
+  if (!process.env.JWT_ACCESS_SECRET) {
     throw new Error("CRITICAL: Environment variable JWT_ACCESS_SECRET is required in production!");
   }
 }
