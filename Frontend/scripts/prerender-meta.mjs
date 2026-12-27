@@ -21,7 +21,17 @@ function resolveHeroPreloadTag() {
   if (mobileHero) srcSetParts.push(`/assets/${mobileHero} 800w`);
   if (desktopHero) srcSetParts.push(`/assets/${desktopHero} 1280w`);
   const href = `/assets/${desktopHero || mobileHero}`;
-  return `<link rel="preload" as="image" type="image/webp" href="${href}" imagesrcset="${srcSetParts.join(', ')}" imagesizes="(max-width: 768px) 100vw, 64vw" />`;
+  return `<link rel="preload" as="image" type="image/webp" fetchpriority="high" href="${href}" imagesrcset="${srcSetParts.join(', ')}" imagesizes="(max-width: 768px) 100vw, 64vw" />`;
+}
+
+function inlineEntryCss(html) {
+  const linkMatch = html.match(/<link\s+rel="stylesheet"[^>]*href="(\/assets\/index-[^"]+\.css)"[^>]*>/i);
+  if (!linkMatch) return html;
+  const cssRelPath = linkMatch[1].replace(/^\//, '');
+  const cssFullPath = path.join(DIST_DIR, cssRelPath);
+  if (!fs.existsSync(cssFullPath)) return html;
+  const cssContent = fs.readFileSync(cssFullPath, 'utf8');
+  return html.replace(linkMatch[0], `<style>${cssContent}</style>`);
 }
 
 function escapeAttr(str) {
@@ -120,7 +130,7 @@ function renderHtmlForRoute(baseHtml, routePath) {
 }
 
 const baseHtmlPath = path.join(DIST_DIR, 'index.html');
-const baseHtml = fs.readFileSync(baseHtmlPath, 'utf8');
+const baseHtml = inlineEntryCss(fs.readFileSync(baseHtmlPath, 'utf8'));
 const sitemapXml = fs.readFileSync(SITEMAP_PATH, 'utf8');
 const locs = [...sitemapXml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
 

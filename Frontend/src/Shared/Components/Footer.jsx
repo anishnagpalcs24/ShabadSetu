@@ -11,7 +11,7 @@ export const Footer = () => {
           <div className="footer-brand-col">
             <div className="footer-logo-row">
               <div className="footer-logo-box" style={{ overflow: 'hidden', padding: 0 }}>
-                <img src="/logo.png" alt="ShabadSetu Logo" width="40" height="40" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                <img src="/logo-96.webp" alt="ShabadSetu Logo" width="40" height="40" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
               </div>
               <div>
                 <span className="footer-brand-title">ShabadSetu</span>

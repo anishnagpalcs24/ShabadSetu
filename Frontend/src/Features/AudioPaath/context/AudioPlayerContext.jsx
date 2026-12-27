@@ -1,5 +1,4 @@
 import { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
-import audioApi from '../services/audio.api';
 import AUDIO_CATALOG_FALLBACK from '../config/audioCatalogFallback';
 
 const AudioPlayerContext = createContext(null);
@@ -85,21 +84,6 @@ export const AudioPlayerProvider = ({ children }) => {
     audio.addEventListener('pause', onPause);
     audio.addEventListener('ended', onEnded);
     audio.addEventListener('error', onError);
-
-    // Initial playlist load
-    audioApi
-      .getCatalog({ available: true })
-      .then((data) => {
-        const availableBanis = data?.data?.banis || data?.banis || [];
-        if (Array.isArray(availableBanis) && availableBanis.length > 0) {
-          setPlaylist(availableBanis);
-        } else {
-          setPlaylist(AUDIO_CATALOG_FALLBACK.filter((b) => b.is_available));
-        }
-      })
-      .catch(() => {
-        setPlaylist(AUDIO_CATALOG_FALLBACK.filter((b) => b.is_available));
-      });
 
     return () => {
       audio.pause();

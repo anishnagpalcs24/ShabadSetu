@@ -53,7 +53,11 @@
 .footer-brand-subtitle {
   font-family: var(--font-gurbani);
   font-size: 0.7rem;
-  color: var(--color-accent);
+  color: #7D5B20;
+
+  [data-theme='dark'] & {
+    color: var(--color-accent);
+  }
 }
 
 .footer-desc {

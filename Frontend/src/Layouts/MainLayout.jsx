@@ -1,10 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, lazy, Suspense } from 'react';
 import { Outlet, useLocation, ScrollRestoration } from 'react-router-dom';
 import Navbar from '../Shared/Components/Navbar';
 import Footer from '../Shared/Components/Footer';
-import MiniPlayer from '../Features/AudioPaath/Component/MiniPlayer';
 import { useAudioPlayer } from '../Features/AudioPaath/hooks/useAudioPlayer';
 import { applyRouteSeo } from '../Shared/Utils/seo';
+
+const MiniPlayer = lazy(() => import('../Features/AudioPaath/Component/MiniPlayer'));
 
 export const MainLayout = () => {
   const location = useLocation();
@@ -33,7 +34,11 @@ export const MainLayout = () => {
         <Outlet />
       </main>
       <Footer />
-      <MiniPlayer />
+      {currentTrack ? (
+        <Suspense fallback={null}>
+          <MiniPlayer />
+        </Suspense>
+      ) : null}
     </div>
   );
 };

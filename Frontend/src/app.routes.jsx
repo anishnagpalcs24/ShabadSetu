@@ -1,11 +1,11 @@
 import { lazy, Suspense } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import MainLayout from './Layouts/MainLayout';
+import HomePage from './Features/Home/Pages/HomePage';
 import LoadingState from './Shared/Components/LoadingState';
 import { RouteError } from './Shared/Components/ErrorBoundary';
 
 // Lazy-loaded feature page components for high-performance chunking
-const HomePage = lazy(() => import('./Features/Home/Pages/HomePage'));
 const ReaderPage = lazy(() => import('./Features/Gurbani/Pages/ReaderPage'));
 const SearchPage = lazy(() => import('./Features/Search/Pages/SearchPage'));
 const NitnemPage = lazy(() => import('./Features/Nitnem/Pages/NitnemPage'));
@@ -41,11 +41,7 @@ export const routes = [
     children: [
       {
         index: true,
-        element: (
-          <SuspenseWrapper>
-            <HomePage />
-          </SuspenseWrapper>
-        ),
+        element: <HomePage />,
       },
       {
         path: 'reader',

@@ -65,9 +65,13 @@
 .navbar-brand-subtitle {
   font-family: var(--font-gurbani);
   font-size: 0.72rem;
-  color: var(--color-accent);
+  color: #7D5B20;
   letter-spacing: 0.04em;
   display: block;
+
+  [data-theme='dark'] & {
+    color: var(--color-accent);
+  }
 }
 
 .navbar-tagline-divider {
