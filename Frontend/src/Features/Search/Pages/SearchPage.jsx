@@ -53,6 +53,7 @@ export const SearchPage = () => {
     searchType,
     setSearchType,
     source,
+    resultsLimit,
     skip,
     setSkip,
     results,
