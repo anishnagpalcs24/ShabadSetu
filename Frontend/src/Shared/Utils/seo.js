@@ -158,9 +158,9 @@ const AUDIO_SEO_DATA = {
 
 const ROUTE_SEO = {
   '/': {
-    title: 'ShabadSetu — Digital Gurbani Sanctuary | Gurbani Online, Nitnem & Audio Paath',
+    title: 'ShabadSetu — Read Gurbani, Nitnem & Audio Paath Online',
     description:
-      'ShabadSetu (Shabad Setu) is a peaceful digital Gurbani sanctuary to read Sri Guru Granth Sahib Ji online, search Gurbani, recite Daily Nitnem (Japji Sahib, Sukhmani Sahib), explore Sundar Gutka, and listen to Audio Paath.',
+      'ShabadSetu (Shabad Setu): read Sri Guru Granth Sahib Ji, Daily Nitnem, Sundar Gutka, search Gurbani in Punjabi, Hindi & English, and listen to Audio Paath.',
     breadcrumbs: [{ name: 'Home', path: '/' }],
   },
   '/reader': {

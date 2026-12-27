@@ -99,7 +99,7 @@ export const HomePage = () => {
             />
             <img
               src={heroSanctuaryImg}
-              alt=""
+              alt="Sri Harmandir Sahib ambient sanctuary backdrop"
               width="1280"
               height="714"
               className="home-hero-backdrop-img"
