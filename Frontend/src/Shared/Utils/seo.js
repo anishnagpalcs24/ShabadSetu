@@ -374,7 +374,14 @@ export function resolveRouteSeo(pathname = '/') {
     const isCoreNitnem = numId >= 1 && numId <= 7;
     const canonicalPath = isCoreNitnem ? `/nitnem/bani/${id}` : `/sundargutka/bani/${id}`;
     const name = info?.name || `Bani ${id}`;
-    const title = `${name} Online (${info?.gurmukhi ? `${info.gurmukhi} · ` : ''}Gurmukhi & Meaning) — ShabadSetu`;
+    let title;
+    if (numId >= 3) {
+      const baseTitle = info?.gurmukhi ? `${name} (${info.gurmukhi})` : name;
+      const withSection = `${baseTitle} | Gurbani — ShabadSetu`;
+      title = withSection.length <= 60 ? withSection : `${baseTitle} — ShabadSetu`;
+    } else {
+      title = `${name} Online (${info?.gurmukhi ? `${info.gurmukhi} · ` : ''}Gurmukhi & Meaning) — ShabadSetu`;
+    }
     const description =
       info?.desc ||
       `Read ${name} online with Gurmukhi, transliteration, and translation on ShabadSetu.`;
