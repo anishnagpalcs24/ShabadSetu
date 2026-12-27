@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import heroSanctuaryWebp from '../../../Assets/hero-sanctuary.webp';
+import heroSanctuaryMobileWebp from '../../../Assets/hero-sanctuary-mobile.webp';
 import heroSanctuaryImg from '../../../Assets/hero-sanctuary.jpg';
 import {
   BookOpen,
@@ -87,14 +89,23 @@ export const HomePage = () => {
       <section className="home-hero-stage" aria-label="Introduction">
         {/* Blended Sri Harmandir Sahib Ambient Photography */}
         <div className="home-hero-backdrop" aria-hidden="true">
-          <img
-            src={heroSanctuaryImg}
-            alt=""
-            className="home-hero-backdrop-img"
-            loading="eager"
-            decoding="async"
-            fetchPriority="high"
-          />
+          <picture>
+            <source
+              srcSet={`${heroSanctuaryMobileWebp} 800w, ${heroSanctuaryWebp} 1280w`}
+              sizes="(max-width: 768px) 100vw, 64vw"
+              type="image/webp"
+            />
+            <img
+              src={heroSanctuaryImg}
+              alt=""
+              width="1280"
+              height="714"
+              className="home-hero-backdrop-img"
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
+            />
+          </picture>
           <div className="home-hero-backdrop-veil" />
         </div>
 

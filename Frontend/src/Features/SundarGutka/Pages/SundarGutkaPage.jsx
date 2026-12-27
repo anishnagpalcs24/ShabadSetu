@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from "react";
-import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useParams, useNavigate, useSearchParams } from "react-router-dom";
 import nitnemApi from "../../Nitnem/services/nitnem.api";
 import { useUserPreferences } from "../../Settings/hooks/useUserPreferences";
 import ReaderSettingsDrawer from "../../Gurbani/Component/ReaderSettingsDrawer";
@@ -19,6 +19,7 @@ import {
   IconClose,
   BookOpen,
 } from "../../../Shared/Components/Icons";
+import "../../Nitnem/Styles/nitnem.scss";
 import "../Styles/sundargutka.scss";
 
 export const SUNDAR_GUTKA_BANIS = [
@@ -298,8 +299,12 @@ export const SundarGutkaPage = () => {
 
   const topScrollRef = useRef(null);
 
-  // Fetch Bani verses whenever activeBaniId changes
+  // Fetch Bani verses whenever activeBaniId changes (reader mode only)
   useEffect(() => {
+    if (!id) {
+      setLoading(false);
+      return undefined;
+    }
     let isCancelled = false;
     const fetchBaniData = async () => {
       const cached = nitnemApi.getCachedBani(activeBaniId);
@@ -345,7 +350,7 @@ export const SundarGutkaPage = () => {
     return () => {
       isCancelled = true;
     };
-  }, [activeBaniId]);
+  }, [activeBaniId, id]);
 
   // Current Bani Info
   const currentBaniMeta = useMemo(() => {
@@ -447,6 +452,92 @@ export const SundarGutkaPage = () => {
     setMobileSidebarOpen(false);
     navigate(`/sundargutka/bani/${baniId}`);
   };
+
+  if (!id) {
+    return (
+      <div style={{ padding: "var(--space-10) 0" }}>
+        <div className="container" style={{ maxWidth: "1120px" }}>
+          <div style={{ textAlign: "center", marginBottom: "var(--space-8)" }}>
+            <div className="badge badge-gold" style={{ marginBottom: "var(--space-2)" }}>
+              ਸੁੰਦਰ ਗੁਟਕਾ ਸਾਹਿਬ • Sundar Gutka
+            </div>
+            <h1 style={{ fontSize: "var(--font-size-3xl)", marginBottom: "var(--space-2)" }}>
+              Sundar Gutka Banis
+            </h1>
+            <p
+              style={{
+                color: "var(--color-text-secondary)",
+                fontSize: "0.95rem",
+                maxWidth: "620px",
+                margin: "0 auto",
+              }}
+            >
+              Choose any of the 17 sacred Sikh Banis including Sukhmani Sahib, Asa Ki Vaar, Salok Mahalla 9, Dukh Bhanjani Sahib, Ardaas, and Daily Nitnem.
+            </p>
+          </div>
+
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "0.85rem",
+              marginBottom: "var(--space-6)",
+            }}
+          >
+            <div className="sundar-gutka-search-box" style={{ flex: "1 1 260px", maxWidth: "360px", marginBottom: 0 }}>
+              <IconSearch size={16} className="sundar-gutka-search-icon" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Filter Banis (e.g. Sukhmani, Ardaas)..."
+                aria-label="Filter Sundar Gutka Banis"
+                className="sundar-gutka-search-input"
+              />
+            </div>
+
+            <div className="sundar-gutka-categories" style={{ marginBottom: 0 }}>
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setActiveCategory(cat)}
+                  className={`sundar-gutka-category-pill ${activeCategory === cat ? "is-active" : ""}`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="nitnem-grid">
+            {filteredBanis.map((bani) => (
+              <Link
+                key={bani.id}
+                to={`/sundargutka/bani/${bani.id}`}
+                className="nitnem-card"
+              >
+                <div className="nitnem-card-icon">
+                  <BookOpen size={24} />
+                </div>
+                <div className="nitnem-card-content">
+                  <h2 className="gurbani-text nitnem-card-title-punjabi" style={{ fontSize: "1.2rem" }}>
+                    {bani.name}
+                  </h2>
+                  <p className="nitnem-card-title-english">{bani.english}</p>
+                  {bani.author && (
+                    <span className="nitnem-card-time-pill">{bani.author}</span>
+                  )}
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="sundar-gutka-page-root">

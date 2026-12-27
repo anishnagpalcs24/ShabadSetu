@@ -1,0 +1,49 @@
+# ShabadSetu
+
+> Digital Gurbani Sanctuary for reading Sri Guru Granth Sahib Ji, searching Gurbani, reciting Daily Nitnem, exploring Sundar Gutka, and listening to Audio Paath.
+
+- Canonical Website: https://www.shabadsetu.in
+- Sitemap: https://www.shabadsetu.in/sitemap.xml
+
+## Public Features & Pages
+
+- [Home](https://www.shabadsetu.in/): Main sanctuary with quick Gurbani search and links to all public sections.
+- [Gurbani Reader](https://www.shabadsetu.in/reader): Read Sri Guru Granth Sahib Ji online by Ang (1–1430) with Gurmukhi, transliteration, and English/Punjabi translations.
+- [Gurbani Search](https://www.shabadsetu.in/search): Search Gurbani in Punjabi (Gurmukhi), Hindi (Devanagari), or English by first letters, full words, or Ang number.
+- [Daily Nitnem](https://www.shabadsetu.in/nitnem): Core daily Sikh prayers.
+  - [Japji Sahib](https://www.shabadsetu.in/nitnem/bani/1)
+  - [Jaap Sahib](https://www.shabadsetu.in/nitnem/bani/2)
+  - [Tav-Prasad Savaiye](https://www.shabadsetu.in/nitnem/bani/3)
+  - [Chaupai Sahib](https://www.shabadsetu.in/nitnem/bani/4)
+  - [Anand Sahib](https://www.shabadsetu.in/nitnem/bani/5)
+  - [Rehras Sahib](https://www.shabadsetu.in/nitnem/bani/6)
+  - [Kirtan Sohila](https://www.shabadsetu.in/nitnem/bani/7)
+- [Sundar Gutka](https://www.shabadsetu.in/sundargutka): Collection of 17 sacred Sikh Banis including Sukhmani Sahib, Asa Ki Vaar, Salok Mahalla 9, Dukh Bhanjani Sahib, and Ardaas.
+  - [Sukhmani Sahib](https://www.shabadsetu.in/sundargutka/bani/8)
+  - [Asa Ki Vaar](https://www.shabadsetu.in/sundargutka/bani/9)
+  - [Shabad Hazare](https://www.shabadsetu.in/sundargutka/bani/10)
+  - [Basant Ki Vaar](https://www.shabadsetu.in/sundargutka/bani/11)
+  - [Salok Mahalla 9](https://www.shabadsetu.in/sundargutka/bani/12)
+  - [Dukh Bhanjani Sahib](https://www.shabadsetu.in/sundargutka/bani/13)
+  - [Aarti](https://www.shabadsetu.in/sundargutka/bani/14)
+  - [Ardaas](https://www.shabadsetu.in/sundargutka/bani/15)
+  - [Barah Maha](https://www.shabadsetu.in/sundargutka/bani/16)
+  - [Sidh Gosht](https://www.shabadsetu.in/sundargutka/bani/17)
+- [Audio Paath](https://www.shabadsetu.in/audio): Listen to Audio Paath recitations online.
+  - [Japji Sahib Audio Paath](https://www.shabadsetu.in/audio/japji-sahib)
+  - [Jaap Sahib Audio Paath](https://www.shabadsetu.in/audio/jaap-sahib)
+  - [Tav-Prasad Savaiye Audio Paath](https://www.shabadsetu.in/audio/tav-prasad-savaiye)
+  - [Chaupai Sahib Audio Paath](https://www.shabadsetu.in/audio/chaupai-sahib)
+  - [Anand Sahib Audio Paath](https://www.shabadsetu.in/audio/anand-sahib)
+  - [Rehras Sahib Audio Paath](https://www.shabadsetu.in/audio/rehras-sahib)
+  - [Kirtan Sohila Audio Paath](https://www.shabadsetu.in/audio/kirtan-sohila)
+  - [Sukhmani Sahib Audio Paath](https://www.shabadsetu.in/audio/sukhmani-sahib)
+  - [Mool Mantar Audio Paath](https://www.shabadsetu.in/audio/mool-mantar)
+
+## Public Information & Policies
+
+- [About ShabadSetu](https://www.shabadsetu.in/about)
+- [Contact](https://www.shabadsetu.in/contact)
+- [Privacy Policy](https://www.shabadsetu.in/privacy)
+- [Terms of Service](https://www.shabadsetu.in/terms)
+- [Refund Policy](https://www.shabadsetu.in/refund-policy)

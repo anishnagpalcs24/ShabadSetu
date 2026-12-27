@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import searchApi from '../services/search.api';
 import useDebounce from '../../../Shared/Hooks/useDebounce';
+import { devanagariToGurmukhiInitials } from '../utils/transliterationSearch';
 
-export const useSearch = (initialQuery = '', initialType = 0) => {
+export const useSearch = (initialQuery = '', initialType = 0, language = 'punjabi') => {
   const [query, setQuery] = useState(initialQuery);
   const [searchType, setSearchType] = useState(initialType);
   const [source, setSource] = useState('G');
@@ -44,6 +45,11 @@ export const useSearch = (initialQuery = '', initialType = 0) => {
     setLoading(true);
     setError(null);
 
+    const apiQuery =
+      language === 'hindi' && /[\u0900-\u097F]/.test(trimmed)
+        ? devanagariToGurmukhiInitials(trimmed) || trimmed
+        : trimmed;
+
     const params = {
       type: searchType,
       results: resultsLimit,
@@ -53,7 +59,7 @@ export const useSearch = (initialQuery = '', initialType = 0) => {
     if (ang) params.ang = ang;
 
     try {
-      const response = await searchApi.search(trimmed, params, {
+      const response = await searchApi.search(apiQuery, params, {
         signal: controller.signal,
       });
 
@@ -83,7 +89,7 @@ export const useSearch = (initialQuery = '', initialType = 0) => {
         setLoading(false);
       }
     }
-  }, [debouncedQuery, searchType, source, ang, resultsLimit, skip]);
+  }, [debouncedQuery, searchType, source, ang, resultsLimit, skip, language]);
 
   useEffect(() => {
     executeSearch();

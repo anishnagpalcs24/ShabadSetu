@@ -7,8 +7,22 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const FRONTEND_ROOT = path.resolve(__dirname, '..');
 const DIST_DIR = path.join(FRONTEND_ROOT, 'dist');
+const ASSETS_DIR = path.join(DIST_DIR, 'assets');
 const SITEMAP_PATH = path.join(FRONTEND_ROOT, 'public', 'sitemap.xml');
 const SITE_ORIGIN = 'https://www.shabadsetu.in';
+
+function resolveHeroPreloadTag() {
+  if (!fs.existsSync(ASSETS_DIR)) return '';
+  const files = fs.readdirSync(ASSETS_DIR);
+  const mobileHero = files.find((f) => /^hero-sanctuary-mobile-.*\.webp$/i.test(f));
+  const desktopHero = files.find((f) => /^hero-sanctuary-(?!mobile).*\.webp$/i.test(f));
+  if (!mobileHero && !desktopHero) return '';
+  const srcSetParts = [];
+  if (mobileHero) srcSetParts.push(`/assets/${mobileHero} 800w`);
+  if (desktopHero) srcSetParts.push(`/assets/${desktopHero} 1280w`);
+  const href = `/assets/${desktopHero || mobileHero}`;
+  return `<link rel="preload" as="image" type="image/webp" href="${href}" imagesrcset="${srcSetParts.join(', ')}" imagesizes="(max-width: 768px) 100vw, 64vw" />`;
+}
 
 function escapeAttr(str) {
   return String(str || '')
@@ -90,13 +104,16 @@ function renderHtmlForRoute(baseHtml, routePath) {
   );
 
   const routeScriptTag = `<script type="application/ld+json" id="shabadsetu-route-jsonld">${routeJsonLd}</script>`;
+  const heroPreloadTag = routePath === '/' ? resolveHeroPreloadTag() : '';
+  const headAdditions = [heroPreloadTag, routeScriptTag].filter(Boolean).join('\n    ');
+
   if (/<script[^>]*id="shabadsetu-route-jsonld"[^>]*>[\s\S]*?<\/script>/i.test(out)) {
     out = out.replace(
       /<script[^>]*id="shabadsetu-route-jsonld"[^>]*>[\s\S]*?<\/script>/i,
-      routeScriptTag
+      headAdditions
     );
   } else {
-    out = out.replace('</head>', `    ${routeScriptTag}\n  </head>`);
+    out = out.replace('</head>', `    ${headAdditions}\n  </head>`);
   }
 
   return out;
