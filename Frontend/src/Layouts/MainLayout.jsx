@@ -4,6 +4,7 @@ import Navbar from '../Shared/Components/Navbar';
 import Footer from '../Shared/Components/Footer';
 import { useAudioPlayer } from '../Features/AudioPaath/hooks/useAudioPlayer';
 import { applyRouteSeo } from '../Shared/Utils/seo';
+import { trackPageView } from '../Shared/Utils/analytics';
 
 const MiniPlayer = lazy(() => import('../Features/AudioPaath/Component/MiniPlayer'));
 
@@ -13,6 +14,7 @@ export const MainLayout = () => {
 
   useEffect(() => {
     applyRouteSeo(location.pathname);
+    trackPageView(location.pathname);
   }, [location.pathname]);
 
   // Scroll to top on every fresh section navigation (excluding in-page hash anchors)

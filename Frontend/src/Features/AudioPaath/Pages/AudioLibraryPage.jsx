@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import useAudioCatalog from '../hooks/useAudioCatalog';
 import { useAudioPlayer } from '../hooks/useAudioPlayer';
 import { formatAudioTime } from '../utils/audioFormatters';
+import { trackEvent } from '../../../Shared/Utils/analytics';
 import LoadingState from '../../../Shared/Components/LoadingState';
 import ErrorState from '../../../Shared/Components/ErrorState';
 import {
@@ -183,7 +184,13 @@ export const AudioLibraryPage = () => {
                 <button
                   key={cat}
                   type="button"
-                  onClick={() => setSelectedCategory(cat)}
+                  onClick={() => {
+                    setSelectedCategory(cat);
+                    trackEvent('category_filter_used', {
+                      section: 'audio_paath',
+                      category: cat,
+                    });
+                  }}
                   style={{
                     padding: '0.45rem 1rem',
                     borderRadius: 'var(--radius-md, 8px)',

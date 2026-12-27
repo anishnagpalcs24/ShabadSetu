@@ -11,6 +11,7 @@ import ErrorState from '../../../Shared/Components/ErrorState';
 import VerseLibraryModal from '../../../Shared/Components/VerseLibraryModal';
 import { useDoubleTap } from '../../../Shared/Hooks/useDoubleTap';
 import { useScrollDirection } from '../../../Shared/Hooks/useScrollDirection';
+import { trackEvent } from '../../../Shared/Utils/analytics';
 import '../../Gurbani/Styles/gurbani.scss';
 import {
   IconArrowLeft,
@@ -117,9 +118,20 @@ export const BaniReaderPage = () => {
     }
   };
 
+  const lastTrackedBaniRef = useRef(null);
+
   useEffect(() => {
     fetchBani(id);
-  }, [id]);
+    if (id && lastTrackedBaniRef.current !== String(id)) {
+      lastTrackedBaniRef.current = String(id);
+      const seoInfo = BANI_SEO_DATA[String(id)];
+      trackEvent('bani_opened', {
+        bani_id: String(id),
+        bani_name: seoInfo?.english || `Bani ${id}`,
+        source: isFromSundarGutka ? 'sundar_gutka' : 'nitnem',
+      });
+    }
+  }, [id, isFromSundarGutka]);
 
   const rawVerses = useMemo(() => {
     if (!baniData) return [];

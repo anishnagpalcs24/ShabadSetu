@@ -9,6 +9,7 @@ import LoadingState from "../../../Shared/Components/LoadingState";
 import ErrorState from "../../../Shared/Components/ErrorState";
 import VerseLibraryModal from "../../../Shared/Components/VerseLibraryModal";
 import { useDoubleTap } from "../../../Shared/Hooks/useDoubleTap";
+import { trackEvent } from "../../../Shared/Utils/analytics";
 import {
   IconSearch,
   IconSettings,
@@ -298,12 +299,30 @@ export const SundarGutkaPage = () => {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   const topScrollRef = useRef(null);
+  const lastTrackedBaniRef = useRef(null);
+
+  const handleCategorySelect = (cat) => {
+    setActiveCategory(cat);
+    trackEvent("category_filter_used", {
+      section: "sundar_gutka",
+      category: cat,
+    });
+  };
 
   // Fetch Bani verses whenever activeBaniId changes (reader mode only)
   useEffect(() => {
     if (!id) {
       setLoading(false);
       return undefined;
+    }
+    if (lastTrackedBaniRef.current !== String(activeBaniId)) {
+      lastTrackedBaniRef.current = String(activeBaniId);
+      const matched = SUNDAR_GUTKA_BANIS.find((b) => String(b.id) === String(activeBaniId));
+      trackEvent("bani_opened", {
+        bani_id: String(activeBaniId),
+        bani_name: matched?.english || `Bani ${activeBaniId}`,
+        source: "sundar_gutka",
+      });
     }
     let isCancelled = false;
     const fetchBaniData = async () => {
@@ -513,7 +532,7 @@ export const SundarGutkaPage = () => {
                 <button
                   key={cat}
                   type="button"
-                  onClick={() => setActiveCategory(cat)}
+                  onClick={() => handleCategorySelect(cat)}
                   className={`sundar-gutka-category-pill ${activeCategory === cat ? "is-active" : ""}`}
                 >
                   {cat}
@@ -711,7 +730,7 @@ export const SundarGutkaPage = () => {
                 <button
                   key={cat}
                   type="button"
-                  onClick={() => setActiveCategory(cat)}
+                  onClick={() => handleCategorySelect(cat)}
                   style={{
                     border: isActive ? "1px solid transparent" : "1px solid var(--color-border)",
                     borderRadius: "9999px",

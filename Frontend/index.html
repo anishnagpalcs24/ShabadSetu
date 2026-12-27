@@ -66,6 +66,36 @@
       }
     </script>
 
+    <!-- Google tag (gtag.js) - GA4 (manual SPA page_view, deferred script load for zero TBT impact) -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('js', new Date());
+      gtag('config', 'G-NX6XRBM8QD', {
+        send_page_view: false,
+        allow_google_signals: false,
+        allow_ad_personalization_signals: false,
+      });
+      (function () {
+        var loaded = false;
+        function loadGtag() {
+          if (loaded) return;
+          loaded = true;
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=G-NX6XRBM8QD';
+          document.head.appendChild(s);
+        }
+        window.addEventListener('pointerdown', loadGtag, { once: true, passive: true });
+        window.addEventListener('keydown', loadGtag, { once: true, passive: true });
+        window.addEventListener('load', function () {
+          setTimeout(loadGtag, 2500);
+        });
+      })();
+    </script>
+
     <!-- Google Fonts for Gurmukhi, UI, and Editorial Headings (non-blocking) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

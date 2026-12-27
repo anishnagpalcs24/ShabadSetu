@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import AUDIO_CATALOG_FALLBACK from '../config/audioCatalogFallback';
+import { trackEvent } from '../../../Shared/Utils/analytics';
 
 const AudioPlayerContext = createContext(null);
 
@@ -11,6 +12,10 @@ export const AudioPlayerProvider = ({ children }) => {
     AUDIO_CATALOG_FALLBACK.filter((b) => b.is_available)
   );
   const [currentTrack, setCurrentTrack] = useState(null);
+  const currentTrackRef = useRef(null);
+  useEffect(() => {
+    currentTrackRef.current = currentTrack;
+  }, [currentTrack]);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -51,16 +56,39 @@ export const AudioPlayerProvider = ({ children }) => {
       setIsPlaying(true);
       setIsLoading(false);
       setIsMiniPlayerVisible(true);
+      const t = currentTrackRef.current;
+      if (t) {
+        trackEvent('audio_play', {
+          bani_slug: t.slug || '',
+          bani_name: t.english_name || t.title || '',
+        });
+      }
     };
 
     const onPause = () => {
       setIsPlaying(false);
       setIsLoading(false);
+      if (!audio.ended) {
+        const t = currentTrackRef.current;
+        if (t) {
+          trackEvent('audio_pause', {
+            bani_slug: t.slug || '',
+            bani_name: t.english_name || t.title || '',
+          });
+        }
+      }
     };
 
     const onEnded = () => {
       setIsPlaying(false);
       setCurrentTime(0);
+      const t = currentTrackRef.current;
+      if (t) {
+        trackEvent('audio_completed', {
+          bani_slug: t.slug || '',
+          bani_name: t.english_name || t.title || '',
+        });
+      }
     };
 
     const onError = () => {

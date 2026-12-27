@@ -4,6 +4,7 @@ import useSearch from '../hooks/useSearch';
 import { useReader } from '../../Gurbani/hooks/useReader';
 import { SEARCH_TYPES } from '../../../Shared/Utils/sources';
 import { normalizeVerse } from '../../../Shared/Utils/gurbani';
+import { trackEvent } from '../../../Shared/Utils/analytics';
 import LoadingState from '../../../Shared/Components/LoadingState';
 import EmptyState from '../../../Shared/Components/EmptyState';
 import ErrorState from '../../../Shared/Components/ErrorState';
@@ -102,12 +103,26 @@ export const SearchPage = () => {
     setSearchParams(next, { replace: true });
   }, [query, searchType, language, setSearchParams]);
 
-  // When results load, ensure smooth positioning from top (header to footer)
+  const lastTrackedSearchRef = useRef('');
+
+  // When results load, ensure smooth positioning from top (header to footer) and track search_used safely
   useEffect(() => {
+    const trimmed = query.trim();
+    if (!loading && trimmed) {
+      const searchKey = `${trimmed}|${searchType}|${language}`;
+      if (lastTrackedSearchRef.current !== searchKey) {
+        lastTrackedSearchRef.current = searchKey;
+        trackEvent('search_used', {
+          search_language: language,
+          search_type_id: Number(searchType),
+          results_count: Number(totalCount || results.length || 0),
+        });
+      }
+    }
     if (results.length > 0 && resultsRef.current) {
       resultsRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
-  }, [results]);
+  }, [results, loading, query, searchType, language, totalCount]);
 
   const angJumpMatch = query.trim().match(/^(?:ang\s*)?(\d{1,4})$/i);
   const parsedAngJump = angJumpMatch ? parseInt(angJumpMatch[1], 10) : null;
