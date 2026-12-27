@@ -15,7 +15,7 @@ import '../Styles/audio-paath.scss';
 
 export const AudioLibraryPage = () => {
   const { banis, loading, error } = useAudioCatalog();
-  const { currentTrack, isPlaying, duration, playTrack, togglePlayPause } = useAudioPlayer();
+  const { currentTrack, isPlaying, isLoading, duration, playTrack, togglePlayPause } = useAudioPlayer();
   const navigate = useNavigate();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -242,11 +242,14 @@ export const AudioLibraryPage = () => {
                         <div className="audio-card-duration">
                           <IconHeadphones size={15} />
                           <span>
-                            {currentTrack?.slug === bani.slug && duration > 0
+                            {currentTrack?.slug === bani.slug && isLoading
+                              ? 'Buffering...'
+                              : currentTrack?.slug === bani.slug && duration > 0
                               ? formatAudioTime(duration)
                               : bani.duration_seconds > 0
                               ? formatAudioTime(bani.duration_seconds)
                               : 'Ready'}
+                            {bani.author ? ` · ${bani.author}` : ''}
                           </span>
                         </div>
                       )}

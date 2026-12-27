@@ -35,12 +35,15 @@ export const ReaderPage = () => {
     englishTranslation,
     punjabiTeeka,
     punjlish,
+    setPunjlish,
     hindiTransliteration,
   } = useUserPreferences();
   const cachedInitial = gurbaniApi.getCachedAng(page, source);
   const [angData, setAngData] = useState(() => cachedInitial?.data || cachedInitial || null);
   const [loading, setLoading] = useState(() => !cachedInitial);
   const [error, setError] = useState(null);
+  const [angError, setAngError] = useState('');
+  const [copiedLink, setCopiedLink] = useState(false);
   const [selectedLibraryVerse, setSelectedLibraryVerse] = useState(null);
   const { getDoubleTapHandlers } = useDoubleTap();
   const [pageInput, setPageInput] = useState(page);
@@ -66,10 +69,18 @@ export const ReaderPage = () => {
     }
   }, [urlAng, urlSource, highlightId, highlightLineNo]);
 
-  // Sync page input with page change
+  // Sync page input with page change & update URL + document title
   useEffect(() => {
     setPageInput(page);
-  }, [page]);
+    setAngError('');
+    if (typeof document !== 'undefined') {
+      document.title = `Ang ${page} — ${sourceInfo.name} — ShabadSetu`;
+    }
+    const next = new URLSearchParams(searchParams);
+    next.set('ang', String(page));
+    next.set('source', source);
+    setSearchParams(next, { replace: true });
+  }, [page, source, sourceInfo.name]);
 
   // Fetch Ang content from backend
   const fetchAng = async (p, s) => {
@@ -129,10 +140,20 @@ export const ReaderPage = () => {
   const handlePageSubmit = (e) => {
     e.preventDefault();
     const p = parseInt(pageInput, 10);
-    if (p >= 1 && p <= maxPage) {
+    if (!Number.isNaN(p) && p >= 1 && p <= maxPage) {
+      setAngError('');
       setPage(p);
     } else {
-      setPageInput(page);
+      setAngError(`Ang must be between 1 and ${maxPage}`);
+    }
+  };
+
+  const handleCopyAngLink = () => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        setCopiedLink(true);
+        setTimeout(() => setCopiedLink(false), 2000);
+      }).catch(() => {});
     }
   };
 
@@ -254,10 +275,13 @@ export const ReaderPage = () => {
                   min="1"
                   max={maxPage}
                   value={pageInput}
-                  onChange={(e) => setPageInput(e.target.value)}
-                  onBlur={handlePageSubmit}
+                  onChange={(e) => {
+                    setPageInput(e.target.value);
+                    if (angError) setAngError('');
+                  }}
                   className="reader-ang-input"
                   aria-label="Current Ang Number"
+                  aria-invalid={Boolean(angError)}
                 />
                 <span className="reader-ang-max">of {maxPage}</span>
               </div>
@@ -302,6 +326,28 @@ export const ReaderPage = () => {
               ਲੜੀਵਾਰ {larivaar ? 'On' : 'Off'}
             </button>
 
+            {/* One-Tap Transliteration Toggle */}
+            <button
+              type="button"
+              onClick={() => setPunjlish(!punjlish)}
+              className={`btn btn-sm ${punjlish ? 'btn-primary' : 'btn-secondary'}`}
+              title="Toggle Roman transliteration"
+              aria-pressed={punjlish}
+            >
+              Transliteration {punjlish ? 'On' : 'Off'}
+            </button>
+
+            {/* Share / Copy Link Button */}
+            <button
+              type="button"
+              onClick={handleCopyAngLink}
+              className="btn btn-sm btn-secondary"
+              title="Copy shareable link to this Ang"
+              aria-label="Copy link to current Ang"
+            >
+              {copiedLink ? 'Copied!' : 'Share'}
+            </button>
+
             {/* Audio Paath Option (Strictly rendered ONLY if audio is available in our library) */}
             {currentAngAudioBani && (
               <BaniAudioOption
@@ -325,8 +371,26 @@ export const ReaderPage = () => {
         </div>
       </section>
 
+      {angError && (
+        <div
+          role="alert"
+          style={{
+            maxWidth: '780px',
+            margin: '0.75rem auto 0',
+            padding: '0.55rem 1rem',
+            borderRadius: 'var(--radius-md)',
+            backgroundColor: 'rgba(185, 28, 28, 0.1)',
+            color: 'var(--color-error, #b91c1c)',
+            fontSize: '0.88rem',
+            textAlign: 'center',
+          }}
+        >
+          {angError}
+        </div>
+      )}
+
       {/* Main Scripture Text Body */}
-      <main className="reader-container" style={{ paddingTop: '1.25rem' }}>
+      <div className="reader-container" style={{ paddingTop: '1.25rem' }}>
         {/* Ang Title Header */}
         <header style={{ textAlign: 'center', marginBottom: 'var(--space-8)' }}>
           <div className="badge badge-gold" style={{ marginBottom: 'var(--space-2)' }}>
@@ -561,7 +625,7 @@ export const ReaderPage = () => {
             Next Ang ({page < maxPage ? page + 1 : maxPage}) <IconArrowRight size={16} />
           </button>
         </div>
-      </main>
+      </div>
 
       {/* Double-Tap Verse Library Actions Modal */}
       <VerseLibraryModal

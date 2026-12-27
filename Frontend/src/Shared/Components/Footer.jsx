@@ -54,7 +54,7 @@ export const Footer = () => {
               </li>
               <li>
                 <Link to="/progress" className="footer-nav-link">
-                  Sehaj Paath Tracker <span style={{ fontSize: '0.68rem', padding: '0.1rem 0.45rem', borderRadius: '4px', backgroundColor: 'rgba(212, 175, 55, 0.18)', color: 'var(--color-accent)', marginLeft: '0.35rem', fontWeight: 600 }}>Soon</span>
+                  Sehaj Paath Tracker
                 </Link>
               </li>
             </ul>
@@ -98,7 +98,7 @@ export const Footer = () => {
               </li>
               <li>
                 <Link to="/refund-policy" className="footer-nav-link">
-                  Refund &amp; Cancellation Policy
+                  Refund &amp; Cancellation Policy (Free Platform)
                 </Link>
               </li>
               <li>

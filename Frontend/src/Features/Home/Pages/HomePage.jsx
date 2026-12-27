@@ -137,7 +137,7 @@ export const HomePage = () => {
                   type="search"
                   value={quickQuery}
                   onChange={(e) => setQuickQuery(e.target.value)}
-                  placeholder="Search Shabad, keyword, or Ang (1–1430)..."
+                  placeholder="Search Shabad or keyword..."
                   aria-label="Search Shabad, keyword, or Ang number"
                   className="home-hero-search-input"
                 />
@@ -146,6 +146,9 @@ export const HomePage = () => {
                   <IconArrowRight size={15} />
                 </button>
               </div>
+              <p style={{ fontSize: '0.78rem', color: 'rgba(243, 239, 228, 0.8)', margin: '0.4rem 0 0 0.25rem' }}>
+                Tip: Enter an Ang number (1–1430) or any Shabad word
+              </p>
             </form>
 
             {/* Primary Reader & Sanctuary Actions */}

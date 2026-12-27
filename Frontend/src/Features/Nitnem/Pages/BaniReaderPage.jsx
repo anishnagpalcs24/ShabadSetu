@@ -289,7 +289,7 @@ export const BaniReaderPage = () => {
       </div>
 
       {/* Main Scripture Container */}
-      <main className="reader-container" style={{ paddingTop: 'var(--space-8)' }}>
+      <div className="reader-container" style={{ paddingTop: 'var(--space-8)' }}>
         <header style={{ textAlign: 'center', marginBottom: 'var(--space-8)' }}>
           <div className="badge badge-gold" style={{ marginBottom: 'var(--space-2)' }}>
             {isFromSundarGutka ? 'ਸੁੰਦਰ ਗੁਟਕਾ ਬਾਣੀ' : 'ਨਿਤਨੇਮ ਬਾਣੀ'}
@@ -524,7 +524,7 @@ export const BaniReaderPage = () => {
             </nav>
           </div>
         )}
-      </main>
+      </div>
 
       {/* Double-Tap Verse Library Actions Modal */}
       <VerseLibraryModal

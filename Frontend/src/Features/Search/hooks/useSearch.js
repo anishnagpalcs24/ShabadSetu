@@ -124,6 +124,7 @@ export const useSearch = (initialQuery = '', initialType = 0, language = 'punjab
     totalCount,
     loading,
     error,
+    retry: executeSearch,
     clearFilters,
     executeSearch,
   };

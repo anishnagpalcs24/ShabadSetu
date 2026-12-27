@@ -8,7 +8,7 @@ import '../Styles/audio-paath.scss';
  * Strictly renders NOTHING if no audio recording is available in our library.
  */
 export const BaniAudioOption = ({ bani, compact = false, className = '' }) => {
-  const { currentTrack, isPlaying, playTrack, togglePlayPause, playlist } = useAudioPlayer();
+  const { currentTrack, isPlaying, isLoading, error, playTrack, togglePlayPause, playlist } = useAudioPlayer();
 
   const track = findBaniAudio(bani, playlist);
 
@@ -19,16 +19,28 @@ export const BaniAudioOption = ({ bani, compact = false, className = '' }) => {
 
   const isCurrentTrack = currentTrack?.slug === track.slug;
   const isThisPlaying = isCurrentTrack && isPlaying;
+  const isThisBuffering = isCurrentTrack && isLoading;
+  const isThisError = isCurrentTrack && Boolean(error);
 
   const handleClick = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (isCurrentTrack) {
+    if (isCurrentTrack && !isThisError) {
       togglePlayPause();
     } else {
       playTrack(track);
     }
   };
+
+  const buttonLabel = isThisBuffering
+    ? 'Buffering...'
+    : isThisError
+    ? 'Retry Audio'
+    : isThisPlaying
+    ? 'Pause Audio'
+    : compact
+    ? 'Listen'
+    : 'Listen Paath';
 
   return (
     <button
@@ -40,7 +52,7 @@ export const BaniAudioOption = ({ bani, compact = false, className = '' }) => {
           ? 'Pause Audio Paath'
           : `Listen to ${track.english_name || 'Bani'} Audio Paath while reading`
       }
-      aria-label={isThisPlaying ? 'Pause Audio Paath' : 'Listen to Audio Paath'}
+      aria-label={buttonLabel}
     >
       <span className="bani-audio-icon-wrap" aria-hidden="true">
         <IconHeadphones size={15} />
@@ -53,7 +65,7 @@ export const BaniAudioOption = ({ bani, compact = false, className = '' }) => {
         )}
       </span>
       <span className="bani-audio-btn-label">
-        {isThisPlaying ? 'Pause Audio' : (compact ? 'Listen' : 'Listen Paath')}
+        {buttonLabel}
       </span>
     </button>
   );

@@ -486,7 +486,7 @@ export const SundarGutkaPage = () => {
               marginBottom: "var(--space-6)",
             }}
           >
-            <div className="sundar-gutka-search-box" style={{ flex: "1 1 260px", maxWidth: "360px", marginBottom: 0 }}>
+            <div className="sundar-gutka-search-box" style={{ flex: "1 1 260px", maxWidth: "380px", marginBottom: 0 }}>
               <IconSearch size={16} className="sundar-gutka-search-icon" />
               <input
                 type="text"
@@ -496,6 +496,16 @@ export const SundarGutkaPage = () => {
                 aria-label="Filter Sundar Gutka Banis"
                 className="sundar-gutka-search-input"
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="sundar-gutka-search-clear"
+                  aria-label="Clear filter"
+                >
+                  <IconClose size={14} />
+                </button>
+              )}
             </div>
 
             <div className="sundar-gutka-categories" style={{ marginBottom: 0 }}>
@@ -512,28 +522,46 @@ export const SundarGutkaPage = () => {
             </div>
           </div>
 
-          <div className="nitnem-grid">
-            {filteredBanis.map((bani) => (
-              <Link
-                key={bani.id}
-                to={`/sundargutka/bani/${bani.id}`}
-                className="nitnem-card"
+          {filteredBanis.length === 0 ? (
+            <div className="panel" style={{ textAlign: "center", padding: "var(--space-10) var(--space-4)" }}>
+              <p style={{ color: "var(--color-text-secondary)", marginBottom: "0.75rem" }}>
+                No Banis found matching &ldquo;{searchQuery}&rdquo;.
+              </p>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => {
+                  setSearchQuery("");
+                  setActiveCategory("All");
+                }}
               >
-                <div className="nitnem-card-icon">
-                  <BookOpen size={24} />
-                </div>
-                <div className="nitnem-card-content">
-                  <h2 className="gurbani-text nitnem-card-title-punjabi" style={{ fontSize: "1.2rem" }}>
-                    {bani.name}
-                  </h2>
-                  <p className="nitnem-card-title-english">{bani.english}</p>
-                  {bani.author && (
-                    <span className="nitnem-card-time-pill">{bani.author}</span>
-                  )}
-                </div>
-              </Link>
-            ))}
-          </div>
+                Clear Filter
+              </button>
+            </div>
+          ) : (
+            <div className="nitnem-grid">
+              {filteredBanis.map((bani) => (
+                <Link
+                  key={bani.id}
+                  to={`/sundargutka/bani/${bani.id}`}
+                  className="nitnem-card"
+                >
+                  <div className="nitnem-card-icon">
+                    <BookOpen size={24} />
+                  </div>
+                  <div className="nitnem-card-content">
+                    <h2 className="gurbani-text nitnem-card-title-punjabi" style={{ fontSize: "1.2rem" }}>
+                      {bani.name}
+                    </h2>
+                    <p className="nitnem-card-title-english">{bani.english}</p>
+                    {bani.author && (
+                      <span className="nitnem-card-time-pill">{bani.author}</span>
+                    )}
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     );

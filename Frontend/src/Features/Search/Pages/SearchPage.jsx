@@ -1,8 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import useSearch from '../hooks/useSearch';
 import { useReader } from '../../Gurbani/hooks/useReader';
-import { SEARCH_TYPES, GRANTH_SOURCES } from '../../../Shared/Utils/sources';
 import { normalizeVerse } from '../../../Shared/Utils/gurbani';
 import LoadingState from '../../../Shared/Components/LoadingState';
 import EmptyState from '../../../Shared/Components/EmptyState';
@@ -24,9 +23,10 @@ import {
 } from '../../../Shared/Components/Icons';
 
 export const SearchPage = () => {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const initialQuery = searchParams.get('q') || '';
   const urlType = searchParams.get('type');
+  const urlLang = searchParams.get('lang');
   const parsedUrlType = urlType !== null && !Number.isNaN(Number(urlType)) ? Number(urlType) : null;
   const initialType =
     parsedUrlType !== null
@@ -36,7 +36,11 @@ export const SearchPage = () => {
         : 0;
 
   const [language, setLanguage] = useState(() =>
-    initialQuery ? resolveSearchLanguageFromQuery(initialQuery) : 'punjabi'
+    urlLang && ['punjabi', 'hindi', 'english'].includes(urlLang)
+      ? urlLang
+      : initialQuery
+        ? resolveSearchLanguageFromQuery(initialQuery)
+        : 'punjabi'
   );
 
   const {
@@ -45,27 +49,23 @@ export const SearchPage = () => {
     searchType,
     setSearchType,
     source,
-    setSource,
-    ang,
-    setAng,
-    resultsLimit,
     skip,
     setSkip,
     results,
     totalCount,
     loading,
     error,
-    clearFilters,
+    retry,
   } = useSearch(initialQuery, initialType, language);
 
   const { setPage, setSource: setReaderSource } = useReader();
   const navigate = useNavigate();
 
-  // Initially closed; opens when user taps search icon / Gurmukhi or Hindi search bar
-  const [showKeyboard, setShowKeyboard] = useState(false);
+  // Open virtual keyboard by default for Punjabi & Hindi (like the Mobile app)
+  const [showKeyboard, setShowKeyboard] = useState(() => language !== 'english');
   const resultsRef = useRef(null);
   const searchInputRef = useRef(null);
-  const isEnglishSearch = language === 'english' || [3, 5, 7].includes(searchType);
+  const isEnglishSearch = language === 'english';
   const activeLanguageInfo =
     SEARCH_LANGUAGES.find((l) => l.id === language) || SEARCH_LANGUAGES[0];
 
@@ -86,12 +86,32 @@ export const SearchPage = () => {
     }
   };
 
+  // Sync query, searchType, and language to URL so results can be shared, refreshed, and navigated
+  useEffect(() => {
+    const next = new URLSearchParams();
+    if (query.trim()) {
+      next.set('q', query.trim());
+    }
+    if (searchType !== 0) {
+      next.set('type', String(searchType));
+    }
+    if (language !== 'punjabi') {
+      next.set('lang', language);
+    }
+    setSearchParams(next, { replace: true });
+  }, [query, searchType, language, setSearchParams]);
+
   // When results load, ensure smooth positioning from top (header to footer)
   useEffect(() => {
     if (results.length > 0 && resultsRef.current) {
       resultsRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   }, [results]);
+
+  const angJumpMatch = query.trim().match(/^(?:ang\s*)?(\d{1,4})$/i);
+  const parsedAngJump = angJumpMatch ? parseInt(angJumpMatch[1], 10) : null;
+  const validAngJump =
+    parsedAngJump && parsedAngJump >= 1 && parsedAngJump <= 1430 ? parsedAngJump : null;
 
   const activeTypeInfo = SEARCH_TYPES.find((t) => t.id === searchType) || SEARCH_TYPES[0];
 
@@ -112,7 +132,11 @@ export const SearchPage = () => {
   };
 
   const handleKeyboardBackspace = () => {
-    setQuery((prev) => (prev ? prev.slice(0, -1) : ''));
+    setQuery((prev) => {
+      const chars = Array.from(prev || '');
+      chars.pop();
+      return chars.join('');
+    });
     setSkip(0);
   };
 
@@ -180,21 +204,14 @@ export const SearchPage = () => {
             <input
               ref={searchInputRef}
               type="text"
-              inputMode={isEnglishSearch && !showKeyboard ? 'search' : 'none'}
-              readOnly={!isEnglishSearch || showKeyboard}
+              inputMode={isEnglishSearch && !showKeyboard ? 'search' : 'text'}
               value={query}
-              onClick={() => {
-                if (!isEnglishSearch) {
-                  setShowKeyboard((prev) => !prev);
-                }
-              }}
               onChange={(e) => {
                 setQuery(e.target.value);
                 setSkip(0);
               }}
-              placeholder={
-                language === 'english' ? activeTypeInfo.placeholder : activeLanguageInfo.placeholder
-              }
+              placeholder={activeLanguageInfo.placeholder}
+              aria-label="Search Gurbani"
               className={`input-field search-main-input ${query ? 'has-query' : ''}`}
             />
 
@@ -221,7 +238,7 @@ export const SearchPage = () => {
             {query && (
               <button
                 type="button"
-                onClick={() => setQuery('')}
+                onClick={handleKeyboardClear}
                 className="btn btn-icon btn-ghost search-clear-btn"
                 aria-label="Clear search"
               >
@@ -247,102 +264,54 @@ export const SearchPage = () => {
               onClose={() => setShowKeyboard(false)}
             />
           )}
+        </div>
 
-          {/* Search Type Tabs */}
-          <div style={{ marginBottom: 'var(--space-4)' }}>
-            <span style={{ fontSize: '0.78rem', color: 'var(--color-muted)', textTransform: 'uppercase', letterSpacing: '0.04em', display: 'block', marginBottom: '0.4rem', fontWeight: 600 }}>
-              Search Type Mode:
-            </span>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
-              {SEARCH_TYPES.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => {
-                    const nextIsEnglish = [3, 5, 7].includes(t.id);
-                    setSearchType(t.id);
-                    setSkip(0);
-                    if (nextIsEnglish) {
-                      setShowKeyboard(false);
-                      setTimeout(() => searchInputRef.current?.focus(), 0);
-                    } else {
-                      searchInputRef.current?.blur();
-                    }
-                  }}
-                  className={`btn btn-sm ${searchType === t.id ? 'btn-primary' : 'btn-secondary'}`}
-                  style={{ fontSize: '0.75rem', padding: '0.3rem 0.65rem' }}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Additional Scripture Filters */}
+        {/* Ang Quick Jump Banner when query is an Ang number */}
+        {validAngJump && (
           <div
+            className="panel"
             style={{
+              marginBottom: 'var(--space-4)',
+              padding: '0.85rem 1.25rem',
               display: 'flex',
-              flexWrap: 'wrap',
-              gap: '1rem',
               alignItems: 'center',
-              paddingTop: 'var(--space-3)',
-              borderTop: '1px solid var(--color-border-subtle)',
+              justifyContent: 'space-between',
+              gap: '1rem',
+              flexWrap: 'wrap',
             }}
           >
-            {/* Granth Source Filter */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <label style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)', whiteSpace: 'nowrap' }}>
-                Scripture:
-              </label>
-              <select
-                value={source}
-                onChange={(e) => setSource(e.target.value)}
-                className="select-field"
-                style={{ padding: '0.25rem 0.5rem', fontSize: '0.8rem', width: 'auto' }}
-              >
-                {GRANTH_SOURCES.map((s) => (
-                  <option key={s.code} value={s.code}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Ang Filter */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <label style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)', whiteSpace: 'nowrap' }}>
-                Filter Ang:
-              </label>
-              <input
-                type="number"
-                placeholder="Any"
-                value={ang}
-                onChange={(e) => setAng(e.target.value)}
-                className="input-field"
-                style={{ width: '80px', padding: '0.25rem 0.4rem', fontSize: '0.8rem' }}
-              />
-            </div>
-
-            {/* Reset Filters */}
-            {(source !== 'G' || ang || searchType !== 0) && (
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="btn btn-ghost btn-sm"
-                style={{ fontSize: '0.78rem', marginLeft: 'auto' }}
-              >
-                Reset Filters
-              </button>
-            )}
+            <span>
+              Looking for <strong>Ang {validAngJump}</strong> of Sri Guru Granth Sahib Ji?
+            </span>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => handleNavigateToAng(validAngJump, source)}
+            >
+              Open Ang {validAngJump} <IconArrowRight size={15} />
+            </button>
           </div>
-        </div>
+        )}
 
         {/* Results Section */}
         <div>
           {loading ? (
             <LoadingState message="Searching the sacred scripture..." />
           ) : error ? (
-            <ErrorState message={error} />
+            <div className="panel" style={{ padding: 'var(--space-6)', textAlign: 'center' }}>
+              <ErrorState message={error} onRetry={retry} />
+              <div style={{ marginTop: 'var(--space-4)', fontSize: '0.88rem', color: 'var(--color-text-secondary)' }}>
+                <p style={{ marginBottom: '0.5rem' }}>
+                  Try example searches:{' '}
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => { handleLanguageSelect('english'); setQuery('Waheguru'); }}>Waheguru</button>{' '}
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => { handleLanguageSelect('english'); setQuery('Creator'); }}>Creator</button>{' '}
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => { handleLanguageSelect('punjabi'); setQuery('ਸਤਿ'); }}>ਸਤਿ</button>
+                </p>
+                <p style={{ margin: 0 }}>
+                  Or browse <Link to="/reader">Gurbani Reader</Link> · <Link to="/nitnem">Daily Nitnem</Link>
+                </p>
+              </div>
+            </div>
           ) : !query.trim() ? (
             <div className="panel" style={{ textAlign: 'center', padding: 'var(--space-12) var(--space-4)' }}>
               <div style={{ color: 'var(--color-accent)', marginBottom: '1rem' }}>
@@ -374,7 +343,7 @@ export const SearchPage = () => {
                 }}
               >
                 <span>Found {typeof totalCount === 'number' ? totalCount : results.length} matching verses</span>
-                <span>Mode: {activeTypeInfo?.label || 'First Letter'}</span>
+                <span>{activeLanguageInfo.label} ({activeLanguageInfo.title})</span>
               </div>
 
               {/* Verse Cards List - Showing ONLY Main Punjabi Headline */}
