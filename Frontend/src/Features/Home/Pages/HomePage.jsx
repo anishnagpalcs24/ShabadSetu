@@ -11,6 +11,8 @@ import {
   IconArrowRight,
   IconHeadphones,
 } from '../../../Shared/Components/Icons';
+import AeoSection from '../../../Shared/Components/AeoSection';
+import { HOME_AEO } from '../../../Shared/Data/aeoContent';
 import '../Styles/home.scss';
 
 export const HomePage = () => {
@@ -229,6 +231,20 @@ export const HomePage = () => {
           <span className="home-emblem-khanda">☬</span>
           <span className="home-emblem-line" />
         </div>
+
+        <AeoSection
+          heading={HOME_AEO.heading}
+          intro={HOME_AEO.intro}
+          faqs={HOME_AEO.faqs}
+          links={[
+            { to: '/reader', label: 'Gurbani Reader (Ang 1–1430)' },
+            { to: '/nitnem', label: 'Daily Nitnem' },
+            { to: '/sundargutka', label: 'Sundar Gutka' },
+            { to: '/search', label: 'Gurbani Search' },
+            { to: '/audio', label: 'Audio Paath' },
+            { to: '/about', label: 'About ShabadSetu' },
+          ]}
+        />
       </div>
     </div>
   );

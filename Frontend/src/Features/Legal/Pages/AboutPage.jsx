@@ -31,7 +31,7 @@ export const AboutPage = () => {
         <h2 style={sectionHeadingStyle}>Core Features (Web &amp; Android)</h2>
         <ul style={{ ...bodyStyle, paddingLeft: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
           <li><strong>Gurbani Reader:</strong> Ang-by-Ang reading of Sri Guru Granth Sahib Ji (1,430 Angs) and related scriptures with Pad Chhed / Larivaar toggle, English translation, Punjabi Teeka, and transliteration.</li>
-          <li><strong>Gurbani Search:</strong> Multi-mode scripture search (first-letter start, anywhere, phrase, keyword, and Raag) with an integrated Gurmukhi virtual keyboard.</li>
+          <li><strong>Gurbani Search:</strong> Multi-mode scripture search (first-letter start, anywhere, phrase, keyword, and direct Ang jump 1–1430) across Punjabi (Gurmukhi), Hindi (Devanagari), and English, with integrated Punjabi and Hindi virtual keyboards.</li>
           <li><strong>Daily Nitnem &amp; Sundar Gutka:</strong> Curated daily Banis including Japji Sahib, Jaap Sahib, Tav-Prasad Savaiye, Chaupai Sahib, Anand Sahib, Rehras Sahib, Kirtan Sohila, and Sukhmani Sahib.</li>
           <li><strong>Audio Paath:</strong> Devotional Bani recordings streamed via ImageKit with persistent playback controls.</li>
           <li><strong>Sehaj Paath Tracker &amp; Personal Library:</strong> Local device progress tracking, bookmarks, collections, and personal reflection notes.</li>

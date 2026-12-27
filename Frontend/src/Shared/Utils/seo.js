@@ -1,4 +1,5 @@
 import AUDIO_CATALOG_FALLBACK from '../../Features/AudioPaath/config/audioCatalogFallback.js';
+import { getRouteAeoData } from '../Data/aeoContent.js';
 
 const SITE_ORIGIN = 'https://www.shabadsetu.in';
 const DEFAULT_IMAGE = `${SITE_ORIGIN}/golden-temple.jpg`;
@@ -287,7 +288,7 @@ function upsertCanonical(href) {
   link.setAttribute('href', href);
 }
 
-export function buildRouteJsonLdData({ title, description, canonicalUrl, breadcrumbs, extraSchema }) {
+export function buildRouteJsonLdData({ title, description, canonicalUrl, breadcrumbs, extraSchema, canonicalPath }) {
   const graph = [
     {
       '@type': 'WebPage',
@@ -313,6 +314,22 @@ export function buildRouteJsonLdData({ title, description, canonicalUrl, breadcr
 
   if (extraSchema) {
     graph.push(extraSchema);
+  }
+
+  const aeo = canonicalPath ? getRouteAeoData(canonicalPath) : null;
+  if (aeo?.faqs?.length) {
+    graph.push({
+      '@type': 'FAQPage',
+      '@id': `${canonicalUrl}#faq`,
+      mainEntity: aeo.faqs.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.a,
+        },
+      })),
+    });
   }
 
   return {
@@ -465,6 +482,7 @@ export function applyRouteSeo(pathname = '/') {
       canonicalUrl,
       breadcrumbs: meta.breadcrumbs,
       extraSchema: meta.extraSchema,
+      canonicalPath: meta.canonicalPath,
     });
   }
 }

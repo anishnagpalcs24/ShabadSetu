@@ -5,6 +5,8 @@ import { useReader } from '../../Gurbani/hooks/useReader';
 import { SEARCH_TYPES } from '../../../Shared/Utils/sources';
 import { normalizeVerse } from '../../../Shared/Utils/gurbani';
 import { trackEvent } from '../../../Shared/Utils/analytics';
+import AeoSection from '../../../Shared/Components/AeoSection';
+import { SEARCH_AEO } from '../../../Shared/Data/aeoContent';
 import LoadingState from '../../../Shared/Components/LoadingState';
 import EmptyState from '../../../Shared/Components/EmptyState';
 import ErrorState from '../../../Shared/Components/ErrorState';
@@ -510,6 +512,18 @@ export const SearchPage = () => {
             </div>
           )}
         </div>
+
+        <AeoSection
+          heading={SEARCH_AEO.heading}
+          intro={SEARCH_AEO.intro}
+          faqs={SEARCH_AEO.faqs}
+          links={[
+            { to: '/reader', label: 'Open Gurbani Reader' },
+            { to: '/nitnem', label: 'Daily Nitnem' },
+            { to: '/sundargutka', label: 'Sundar Gutka' },
+            { to: '/audio', label: 'Audio Paath' },
+          ]}
+        />
       </div>
     </div>
   );

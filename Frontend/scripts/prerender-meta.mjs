@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildRouteJsonLdData, resolveRouteSeo } from '../src/Shared/Utils/seo.js';
+import { BANI_SEO_DATA, buildRouteJsonLdData, resolveRouteSeo } from '../src/Shared/Utils/seo.js';
+import { BANI_AEO_FACTS, getRouteAeoData } from '../src/Shared/Data/aeoContent.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -53,6 +54,136 @@ function replaceTag(html, regex, replacement) {
   return regex.test(html) ? html.replace(regex, replacement) : html;
 }
 
+function buildStaticBodyHtml(routePath, meta) {
+  const aeo = getRouteAeoData(routePath);
+  const baniMatch = routePath.match(/^\/(?:nitnem|sundargutka)\/bani\/(\d+)$/);
+  const baniId = baniMatch ? baniMatch[1] : null;
+  const baniInfo = baniId ? BANI_SEO_DATA[baniId] : null;
+  const baniFacts = baniId ? BANI_AEO_FACTS[baniId] : null;
+
+  const h1Text =
+    routePath === '/'
+      ? 'A Complete Digital Home for Sri Guru Granth Sahib Ji'
+      : baniInfo
+        ? `${baniInfo.name} (${baniInfo.gurmukhi})`
+        : meta.title.replace(/\s*[—|]\s*ShabadSetu.*$/i, '');
+
+  const introParas = [];
+  if (aeo?.intro?.length) {
+    introParas.push(...aeo.intro);
+  } else if (baniFacts) {
+    introParas.push(baniFacts.summary);
+    if (baniFacts.structure) {
+      introParas.push(`Structure: ${baniFacts.structure}.`);
+    }
+    if (baniInfo?.author) {
+      introParas.push(`Attribution: ${baniInfo.author}.`);
+    }
+  } else {
+    introParas.push(meta.description);
+  }
+
+  let extraSection = '';
+  if (routePath === '/') {
+    extraSection = `
+      <section>
+        <h2>Explore ShabadSetu — Gurbani Online, Daily Nitnem, Sundar Gutka, and Audio Paath</h2>
+        <ul>
+          <li><a href="/reader">Gurbani Reader</a> — Read Sri Guru Granth Sahib Ji (Ang 1–1430)</li>
+          <li><a href="/nitnem">Daily Nitnem</a> — Morning, evening, and nighttime Sikh prayers</li>
+          <li><a href="/sundargutka">Sundar Gutka</a> — 17 sacred Banis including Sukhmani Sahib and Asa Ki Vaar</li>
+          <li><a href="/search">Gurbani Search</a> — Search in Punjabi (Gurmukhi), Hindi (Devanagari), or English</li>
+          <li><a href="/audio">Audio Paath</a> — Listen to devotional Bani recitations online</li>
+        </ul>
+      </section>`;
+  } else if (routePath === '/nitnem') {
+    extraSection = `
+      <section>
+        <h2>Essential Daily Nitnem Banis</h2>
+        <ul>
+          ${[1, 2, 3, 4, 5, 6, 7]
+            .map((id) => {
+              const b = BANI_SEO_DATA[String(id)];
+              return `<li><a href="/nitnem/bani/${id}">${escapeHtml(b.name)} (${escapeHtml(b.gurmukhi)})</a></li>`;
+            })
+            .join('\n          ')}
+        </ul>
+      </section>`;
+  } else if (routePath === '/sundargutka') {
+    extraSection = `
+      <section>
+        <h2>Sundar Gutka 17 Sacred Banis</h2>
+        <ul>
+          ${Object.entries(BANI_SEO_DATA)
+            .map(([id, b]) => `<li><a href="/sundargutka/bani/${id}">${escapeHtml(b.name)} (${escapeHtml(b.gurmukhi)})</a></li>`)
+            .join('\n          ')}
+        </ul>
+      </section>`;
+  } else if (routePath === '/about') {
+    extraSection = `
+      <section>
+        <h2>Publisher &amp; Data Sources</h2>
+        <p>ShabadSetu (ਸ਼ਬਦ ਸੇਤੁ) is an independent spiritual and educational project built by Anish Nagpal (ShabadSetu Project). Gurbani search supports Punjabi (Gurmukhi), Hindi (Devanagari), and English, with direct Ang navigation (1–1430).</p>
+        <p>Upstream data attribution: iGranth, BaniDB, GurbaniNow v2, and ImageKit.</p>
+      </section>`;
+  }
+
+  let faqHtml = '';
+  if (aeo?.faqs?.length) {
+    faqHtml = `
+      <section class="panel" style="margin-top:2rem;">
+        <h2>Frequently Asked Questions</h2>
+        <dl>
+          ${aeo.faqs
+            .map(
+              (f) => `
+          <div style="margin-bottom:0.75rem;">
+            <dt><strong>${escapeHtml(f.q)}</strong></dt>
+            <dd>${escapeHtml(f.a)}</dd>
+          </div>`
+            )
+            .join('')}
+        </dl>
+      </section>`;
+  }
+
+  return `<div class="app-layout">
+      <header class="navbar-header">
+        <div class="container navbar-container">
+          <a href="/" class="navbar-brand"><strong>ShabadSetu</strong></a>
+          <nav aria-label="Primary navigation" class="navbar-desktop-nav">
+            <a href="/" class="navbar-link">Home</a>
+            <a href="/reader" class="navbar-link">Gurbani Reader</a>
+            <a href="/search" class="navbar-link">Search</a>
+            <a href="/nitnem" class="navbar-link">Nitnem</a>
+            <a href="/sundargutka" class="navbar-link">Sundar Gutka</a>
+            <a href="/audio" class="navbar-link">Audio Paath</a>
+          </nav>
+        </div>
+      </header>
+      <main class="main-content">
+        <div class="container" style="padding:2rem 1rem;max-width:1120px;">
+          <h1>${escapeHtml(h1Text)}</h1>
+          ${introParas.map((p) => `<p style="margin:0.75rem 0;">${escapeHtml(p)}</p>`).join('\n          ')}
+          ${extraSection}
+          ${faqHtml}
+        </div>
+      </main>
+      <footer class="footer-wrapper">
+        <div class="container">
+          <p>ShabadSetu (Shabad Setu) — Digital Gurbani Sanctuary · Built by Anish Nagpal</p>
+          <nav aria-label="Footer navigation">
+            <a href="/about">About ShabadSetu</a> ·
+            <a href="/privacy">Privacy Policy</a> ·
+            <a href="/terms">Terms</a> ·
+            <a href="/refund-policy">Refund Policy</a> ·
+            <a href="/contact">Contact</a>
+          </nav>
+        </div>
+      </footer>
+    </div>`;
+}
+
 function renderHtmlForRoute(baseHtml, routePath) {
   const meta = resolveRouteSeo(routePath);
   if (meta.noindex) {
@@ -69,37 +200,42 @@ function renderHtmlForRoute(baseHtml, routePath) {
   );
   out = replaceTag(
     out,
-    /<meta\s+name="description"[\s\S]*?\/>/i,
+    /<meta\s+name="description"[^>]*>/i,
     `<meta name="description" content="${escapeAttr(meta.description)}" />`
   );
   out = replaceTag(
     out,
-    /<link\s+rel="canonical"[\s\S]*?\/>/i,
+    /<meta\s+name="robots"[^>]*>/i,
+    `<meta name="robots" content="index, follow" />`
+  );
+  out = replaceTag(
+    out,
+    /<link\s+rel="canonical"[^>]*>/i,
     `<link rel="canonical" href="${escapeAttr(canonicalUrl)}" />`
   );
   out = replaceTag(
     out,
-    /<meta\s+property="og:title"[\s\S]*?\/>/i,
+    /<meta\s+property="og:title"[^>]*>/i,
     `<meta property="og:title" content="${escapeAttr(meta.title)}" />`
   );
   out = replaceTag(
     out,
-    /<meta\s+property="og:description"[\s\S]*?\/>/i,
+    /<meta\s+property="og:description"[^>]*>/i,
     `<meta property="og:description" content="${escapeAttr(meta.description)}" />`
   );
   out = replaceTag(
     out,
-    /<meta\s+property="og:url"[\s\S]*?\/>/i,
+    /<meta\s+property="og:url"[^>]*>/i,
     `<meta property="og:url" content="${escapeAttr(canonicalUrl)}" />`
   );
   out = replaceTag(
     out,
-    /<meta\s+name="twitter:title"[\s\S]*?\/>/i,
+    /<meta\s+name="twitter:title"[^>]*>/i,
     `<meta name="twitter:title" content="${escapeAttr(meta.title)}" />`
   );
   out = replaceTag(
     out,
-    /<meta\s+name="twitter:description"[\s\S]*?\/>/i,
+    /<meta\s+name="twitter:description"[^>]*>/i,
     `<meta name="twitter:description" content="${escapeAttr(meta.description)}" />`
   );
 
@@ -110,6 +246,7 @@ function renderHtmlForRoute(baseHtml, routePath) {
       canonicalUrl,
       breadcrumbs: meta.breadcrumbs,
       extraSchema: meta.extraSchema,
+      canonicalPath: meta.canonicalPath,
     })
   );
 
@@ -125,6 +262,9 @@ function renderHtmlForRoute(baseHtml, routePath) {
   } else {
     out = out.replace('</head>', `    ${headAdditions}\n  </head>`);
   }
+
+  const staticBody = buildStaticBodyHtml(routePath, meta);
+  out = out.replace(/<div id="root"><\/div>/i, `<div id="root">${staticBody}</div>`);
 
   return out;
 }
@@ -151,4 +291,4 @@ for (const loc of locs) {
   generatedCount += 1;
 }
 
-console.log(`Prerendered metadata HTML for ${generatedCount} canonical sitemap routes.`);
+console.log(`Prerendered metadata & static HTML for ${generatedCount} canonical sitemap routes.`);
