@@ -1,12 +1,12 @@
 /* Home Feature Styles - ShabadSetu Deep Emerald Sanctuary Hero */
 
 .home-page-root {
-  padding: 0 0 var(--space-16) 0;
+  padding: 0 0 var(--space-8) 0;
   background-color: var(--color-background);
   transition: background-color var(--transition-normal);
 
   @media (max-width: 640px) {
-    padding: 0 0 var(--space-12) 0;
+    padding: 0 0 var(--space-6) 0;
   }
 }
 
@@ -24,7 +24,7 @@
   width: 100%;
   overflow: hidden;
   padding: clamp(2.25rem, 4.2vw, 3.6rem) 0;
-  margin-bottom: 2.25rem;
+  margin-bottom: 0;
   border-bottom: 1px solid rgba(196, 154, 85, 0.28);
   background:
     radial-gradient(54% 72% at 80% 45%, rgba(212, 174, 96, 0.16) 0%, rgba(212, 174, 96, 0) 68%),
@@ -40,8 +40,8 @@
   }
 
   @media (max-width: 640px) {
-    padding: 1.65rem 0 2rem 0;
-    margin-bottom: 1.5rem;
+    padding: 1.65rem 0 1.85rem 0;
+    margin-bottom: 0;
   }
 }
 
@@ -497,23 +497,45 @@
    ========================================================================== */
 
 .home-features-section {
-  margin-top: 1rem;
-  margin-bottom: 3.5rem;
+  padding-top: var(--space-8);
+  margin-bottom: 0;
+
+  @media (max-width: 640px) {
+    padding-top: var(--space-6);
+  }
+}
+
+.home-features-heading {
+  font-family: var(--font-editorial, 'Lora', Georgia, serif);
+  font-size: clamp(1.125rem, 1.85vw, 1.38rem);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-primary);
+  margin: 0 0 var(--space-5) 0;
+  letter-spacing: -0.01em;
+
+  [data-theme='dark'] & {
+    color: var(--color-text);
+  }
+
+  @media (max-width: 640px) {
+    margin-bottom: var(--space-4);
+  }
 }
 
 .home-features-grid {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 1rem;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-4);
 
   @media (max-width: 1120px) {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
   }
 
   @media (max-width: 640px) {
-    grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
   }
 }
 
@@ -521,25 +543,21 @@
   background-color: var(--color-surface, #ffffff);
   border: 1px solid var(--color-border, #ebe4d8);
   border-radius: var(--radius-lg, 14px);
-  padding: 1.25rem 1rem 1.15rem 1rem;
+  padding: var(--space-5) var(--space-4);
   text-decoration: none;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  justify-content: space-between;
+  justify-content: center;
   box-shadow: var(--shadow-sm);
   transition: border-color var(--transition-fast), background-color var(--transition-fast);
-  min-height: 176px;
+  min-height: 148px;
   box-sizing: border-box;
 
   &:hover {
     border-color: var(--color-accent);
     background-color: var(--color-surface-hover);
-
-    .home-feature-card-arrow {
-      color: var(--color-accent);
-    }
   }
 
   &:active {
@@ -557,15 +575,15 @@
   }
 
   @media (max-width: 640px) {
-    padding: 1rem 0.75rem 0.85rem 0.75rem;
-    min-height: 148px;
+    padding: var(--space-4) var(--space-3);
+    min-height: 132px;
     border-radius: var(--radius-md, 12px);
   }
 }
 
 .home-feature-card-icon {
   color: var(--color-primary, #1B3B32);
-  margin-bottom: 0.85rem;
+  margin-bottom: var(--space-3);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -575,15 +593,15 @@
   }
 
   @media (max-width: 640px) {
-    margin-bottom: 0.6rem;
+    margin-bottom: var(--space-2);
   }
 }
 
 .home-feature-card-title {
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   font-weight: 700;
   color: var(--color-primary, #1B3B32);
-  margin: 0 0 0.35rem 0;
+  margin: 0 0 var(--space-1) 0;
   line-height: 1.25;
 
   [data-theme='dark'] & {
@@ -591,49 +609,70 @@
   }
 
   @media (max-width: 640px) {
-    font-size: 0.95rem;
+    font-size: 0.94rem;
   }
 }
 
 .home-feature-card-desc {
-  font-size: 0.8rem;
+  font-size: 0.81rem;
   color: var(--color-text-secondary, #586358);
-  line-height: 1.35;
-  margin: 0 0 0.85rem 0;
-  flex: 1;
+  line-height: 1.45;
+  margin: 0;
 
   @media (max-width: 640px) {
-    font-size: 0.72rem;
-    margin-bottom: 0.6rem;
-  }
-}
-
-.home-feature-card-arrow {
-  color: var(--color-primary, #1B3B32);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.2s ease, color 0.2s ease;
-
-  [data-theme='dark'] & {
-    color: var(--color-accent);
+    font-size: 0.75rem;
   }
 }
 
 /* ==========================================================================
-   Bottom Sacred Khanda Emblem Divider
+   Popular Bani Quick Links & Bottom Sacred Khanda Emblem Divider
    ========================================================================== */
+
+.home-popular-banis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1) var(--space-3);
+  margin-top: var(--space-8);
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+
+  @media (max-width: 640px) {
+    margin-top: var(--space-6);
+    gap: var(--space-1) var(--space-2);
+    font-size: 0.82rem;
+  }
+}
+
+.home-popular-bani-link {
+  color: inherit;
+  text-decoration: none;
+  padding: 0.25rem 0.35rem;
+  border-radius: var(--radius-xs, 4px);
+  transition: color var(--transition-fast);
+
+  &:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+}
+
+.home-popular-bani-sep {
+  opacity: 0.5;
+  user-select: none;
+}
 
 .home-bottom-emblem-divider {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 1.25rem;
-  margin: 2.5rem auto 0 auto;
+  margin: var(--space-6) auto 0 auto;
   max-width: 480px;
 
   @media (max-width: 640px) {
-    margin-top: 1.5rem;
+    margin-top: var(--space-5);
     gap: 0.85rem;
     max-width: 320px;
   }

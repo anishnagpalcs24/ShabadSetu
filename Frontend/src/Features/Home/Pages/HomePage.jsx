@@ -180,7 +180,7 @@ export const HomePage = () => {
             FEATURE CARDS GRID (6 Cards: 1 Row Desktop / 2-Col Mobile)
             ========================================================== */}
         <section className="home-features-section" aria-label="Explore Core Features">
-          <h2 className="sr-only">
+          <h2 className="home-features-heading">
             Explore ShabadSetu — Gurbani Online, Daily Nitnem, Sundar Gutka, and Audio Paath
           </h2>
           <div className="home-features-grid">
@@ -210,13 +210,18 @@ export const HomePage = () => {
         {/* ==========================================================
             BOTTOM SACRED EMBLEM (Golden Khanda Divider)
             ========================================================== */}
-        <nav aria-label="Popular Banis" style={{ textAlign: 'center', marginTop: 'var(--space-6)', fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>
-          <Link to="/nitnem/bani/1" style={{ margin: '0 0.5rem', color: 'inherit' }}>Japji Sahib</Link> ·
-          <Link to="/nitnem/bani/2" style={{ margin: '0 0.5rem', color: 'inherit' }}>Jaap Sahib</Link> ·
-          <Link to="/nitnem/bani/4" style={{ margin: '0 0.5rem', color: 'inherit' }}>Chaupai Sahib</Link> ·
-          <Link to="/nitnem/bani/5" style={{ margin: '0 0.5rem', color: 'inherit' }}>Anand Sahib</Link> ·
-          <Link to="/nitnem/bani/6" style={{ margin: '0 0.5rem', color: 'inherit' }}>Rehras Sahib</Link> ·
-          <Link to="/sundargutka/bani/8" style={{ margin: '0 0.5rem', color: 'inherit' }}>Sukhmani Sahib</Link>
+        <nav aria-label="Popular Banis" className="home-popular-banis">
+          <Link to="/nitnem/bani/1" className="home-popular-bani-link">Japji Sahib</Link>
+          <span className="home-popular-bani-sep" aria-hidden="true">·</span>
+          <Link to="/nitnem/bani/2" className="home-popular-bani-link">Jaap Sahib</Link>
+          <span className="home-popular-bani-sep" aria-hidden="true">·</span>
+          <Link to="/nitnem/bani/4" className="home-popular-bani-link">Chaupai Sahib</Link>
+          <span className="home-popular-bani-sep" aria-hidden="true">·</span>
+          <Link to="/nitnem/bani/5" className="home-popular-bani-link">Anand Sahib</Link>
+          <span className="home-popular-bani-sep" aria-hidden="true">·</span>
+          <Link to="/nitnem/bani/6" className="home-popular-bani-link">Rehras Sahib</Link>
+          <span className="home-popular-bani-sep" aria-hidden="true">·</span>
+          <Link to="/sundargutka/bani/8" className="home-popular-bani-link">Sukhmani Sahib</Link>
         </nav>
 
         <div className="home-bottom-emblem-divider">

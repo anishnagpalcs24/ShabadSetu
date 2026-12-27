@@ -16,7 +16,7 @@ export const InfoPageShell = ({
   }, [title]);
 
   return (
-    <div style={{ padding: 'var(--space-10) 0 var(--space-16) 0' }}>
+    <div style={{ padding: 'var(--space-8) 0 var(--space-10) 0' }}>
       <div className="container" style={{ maxWidth: '860px' }}>
         <header style={{ marginBottom: 'var(--space-8)' }}>
           <div className="badge badge-gold" style={{ marginBottom: 'var(--space-2)' }}>
