@@ -1,15 +1,158 @@
+import AUDIO_CATALOG_FALLBACK from '../../Features/AudioPaath/config/audioCatalogFallback.js';
+
 const SITE_ORIGIN = 'https://www.shabadsetu.in';
 const DEFAULT_IMAGE = `${SITE_ORIGIN}/golden-temple.jpg`;
 
-const BANI_SEO_NAMES = {
-  '1': { name: 'Japji Sahib', desc: 'Read and recite Japji Sahib online with Gurmukhi, transliteration, and English/Punjabi translation on ShabadSetu.' },
-  '2': { name: 'Jaap Sahib', desc: 'Read Jaap Sahib online in clear Gurmukhi with transliteration and translations on ShabadSetu.' },
-  '3': { name: 'Tav-Prasad Savaiye', desc: 'Read Tav-Prasad Savaiye online as part of your Daily Nitnem on ShabadSetu.' },
-  '4': { name: 'Chaupai Sahib', desc: 'Read Chaupai Sahib online with Gurmukhi and translations on ShabadSetu.' },
-  '5': { name: 'Anand Sahib', desc: 'Read Anand Sahib online with Gurmukhi, transliteration, and meanings on ShabadSetu.' },
-  '6': { name: 'Rehras Sahib', desc: 'Read evening Rehras Sahib online with Gurmukhi and translations on ShabadSetu.' },
-  '7': { name: 'Kirtan Sohila', desc: 'Read nighttime Kirtan Sohila online with Gurmukhi and translations on ShabadSetu.' },
-  '8': { name: 'Sukhmani Sahib', desc: 'Read Sukhmani Sahib online in clear Gurmukhi with English and Punjabi meanings on ShabadSetu.' },
+const SINGLE_GURU_AUTHORS = new Set([
+  'Guru Nanak Dev Ji',
+  'Guru Gobind Singh Ji',
+  'Guru Amar Das Ji',
+  'Guru Arjan Dev Ji',
+  'Guru Tegh Bahadur Ji',
+]);
+
+export const BANI_SEO_DATA = {
+  '1': {
+    name: 'Japji Sahib',
+    gurmukhi: 'ਜਪੁਜੀ ਸਾਹਿਬ',
+    author: 'Guru Nanak Dev Ji',
+    desc: 'Read Japji Sahib online in Gurmukhi with transliteration and English/Punjabi meanings on ShabadSetu. Recite the foundational morning Nitnem Bani by Guru Nanak Dev Ji.',
+  },
+  '2': {
+    name: 'Jaap Sahib',
+    gurmukhi: 'ਜਾਪੁ ਸਾਹਿਬ',
+    author: 'Guru Gobind Singh Ji',
+    desc: 'Read Jaap Sahib online in clear Gurmukhi with transliteration and translations on ShabadSetu. Explore the 199 verses of morning Nitnem composed by Guru Gobind Singh Ji.',
+  },
+  '3': {
+    name: 'Tav-Prasad Savaiye',
+    gurmukhi: 'ਤਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ',
+    author: 'Guru Gobind Singh Ji',
+    desc: 'Read Tav-Prasad Savaiye online with Gurmukhi, transliteration, and meanings on ShabadSetu. Ten devotional stanzas of Daily Nitnem by Guru Gobind Singh Ji.',
+  },
+  '4': {
+    name: 'Chaupai Sahib',
+    gurmukhi: 'ਚੌਪਈ ਸਾਹਿਬ',
+    author: 'Guru Gobind Singh Ji',
+    desc: 'Read Chaupai Sahib (Benti Chaupai) online in Gurmukhi with transliteration and translations on ShabadSetu. Daily Nitnem prayer composed by Guru Gobind Singh Ji.',
+  },
+  '5': {
+    name: 'Anand Sahib',
+    gurmukhi: 'ਅਨੰਦੁ ਸਾਹਿਬ',
+    author: 'Guru Amar Das Ji',
+    desc: 'Read Anand Sahib (40 Pauris) online in Gurmukhi with transliteration and meanings on ShabadSetu. The hymn of spiritual bliss composed in Raag Ramkali by Guru Amar Das Ji.',
+  },
+  '6': {
+    name: 'Rehras Sahib',
+    gurmukhi: 'ਰਹਰਾਸਿ ਸਾਹਿਬ',
+    author: 'Sikh Gurus',
+    desc: 'Read Rehras Sahib online in clear Gurmukhi with transliteration and translations on ShabadSetu. Recite the evening Nitnem prayer.',
+  },
+  '7': {
+    name: 'Kirtan Sohila',
+    gurmukhi: 'ਕੀਰਤਨ ਸੋਹਿਲਾ',
+    author: 'Guru Nanak Dev Ji, Guru Ram Das Ji & Guru Arjan Dev Ji',
+    desc: 'Read Kirtan Sohila online in Gurmukhi with transliteration and meanings on ShabadSetu. Recite the serene nighttime Nitnem prayer.',
+  },
+  '8': {
+    name: 'Sukhmani Sahib',
+    gurmukhi: 'ਸੁਖਮਨੀ ਸਾਹਿਬ',
+    author: 'Guru Arjan Dev Ji',
+    desc: 'Read Sukhmani Sahib (24 Ashtpadis) online in Gurmukhi with transliteration and English/Punjabi translations on ShabadSetu. Composed by Guru Arjan Dev Ji.',
+  },
+  '9': {
+    name: 'Asa Ki Vaar',
+    gurmukhi: 'ਆਸਾ ਕੀ ਵਾਰ',
+    author: 'Guru Nanak Dev Ji',
+    desc: 'Read Asa Ki Vaar online in clear Gurmukhi with transliteration and meanings on ShabadSetu. Morning ballad composed by Guru Nanak Dev Ji.',
+  },
+  '10': {
+    name: 'Shabad Hazare',
+    gurmukhi: 'ਸ਼ਬਦ ਹਜ਼ਾਰੇ',
+    author: 'Guru Ram Das Ji & Guru Arjan Dev Ji',
+    desc: 'Read Shabad Hazare online in Gurmukhi with transliteration and translations on ShabadSetu.',
+  },
+  '11': {
+    name: 'Basant Ki Vaar',
+    gurmukhi: 'ਬਸੰਤ ਕੀ ਵਾਰ',
+    author: 'Guru Arjan Dev Ji',
+    desc: 'Read Basant Ki Vaar online in clear Gurmukhi with transliteration and meanings on ShabadSetu.',
+  },
+  '12': {
+    name: 'Salok Mahalla 9',
+    gurmukhi: 'ਸਲੋਕ ਮਹਲਾ ੯',
+    author: 'Guru Tegh Bahadur Ji',
+    desc: 'Read Salok Mahalla 9 (57 couplets by Guru Tegh Bahadur Ji) online in Gurmukhi with transliteration and translations on ShabadSetu.',
+  },
+  '13': {
+    name: 'Dukh Bhanjani Sahib',
+    gurmukhi: 'ਦੁਖ ਭੰਜਨੀ ਸਾਹਿਬ',
+    author: 'Guru Arjan Dev Ji',
+    desc: 'Read Dukh Bhanjani Sahib online in Gurmukhi with transliteration and English/Punjabi meanings on ShabadSetu.',
+  },
+  '14': {
+    name: 'Aarti',
+    gurmukhi: 'ਆਰਤੀ',
+    author: 'Guru Nanak Dev Ji & Bhagats',
+    desc: 'Read Gurbani Aarti (Gagan Mai Thaal) online in Gurmukhi with transliteration and translations on ShabadSetu.',
+  },
+  '15': {
+    name: 'Ardaas',
+    gurmukhi: 'ਅਰਦਾਸਿ',
+    author: 'Sikh Panth Tradition',
+    desc: 'Read Sikh Ardaas online in Gurmukhi with transliteration and meaning on ShabadSetu.',
+  },
+  '16': {
+    name: 'Barah Maha',
+    gurmukhi: 'ਬਾਰਹ ਮਾਹਾ',
+    author: 'Guru Nanak Dev Ji & Guru Arjan Dev Ji',
+    desc: 'Read Barah Maha (Twelve Months) online in Gurmukhi with transliteration and translations on ShabadSetu.',
+  },
+  '17': {
+    name: 'Sidh Gosht',
+    gurmukhi: 'ਸਿਧ ਗੋਸਟਿ',
+    author: 'Guru Nanak Dev Ji',
+    desc: 'Read Sidh Gosht by Guru Nanak Dev Ji online in clear Gurmukhi with transliteration and meanings on ShabadSetu.',
+  },
+};
+
+const AUDIO_SEO_DATA = {
+  'japji-sahib': {
+    name: 'Japji Sahib Audio Paath',
+    desc: 'Listen to Japji Sahib Audio Paath online on ShabadSetu. Peaceful morning Nitnem recitation by Guru Nanak Dev Ji.',
+  },
+  'jaap-sahib': {
+    name: 'Jaap Sahib Audio Paath',
+    desc: 'Listen to Jaap Sahib Audio Paath online on ShabadSetu. Morning Nitnem recitation composed by Guru Gobind Singh Ji.',
+  },
+  'tav-prasad-savaiye': {
+    name: 'Tav-Prasad Savaiye Audio Paath',
+    desc: 'Listen to Tav-Prasad Savaiye Audio Paath online on ShabadSetu.',
+  },
+  'chaupai-sahib': {
+    name: 'Chaupai Sahib Audio Paath',
+    desc: 'Listen to Chaupai Sahib Audio Paath online on ShabadSetu.',
+  },
+  'anand-sahib': {
+    name: 'Anand Sahib Audio Paath',
+    desc: 'Listen to Anand Sahib Audio Paath online on ShabadSetu.',
+  },
+  'rehras-sahib': {
+    name: 'Rehras Sahib Audio Paath',
+    desc: 'Listen to Rehras Sahib evening Audio Paath online on ShabadSetu.',
+  },
+  'kirtan-sohila': {
+    name: 'Kirtan Sohila Audio Paath',
+    desc: 'Listen to Kirtan Sohila nighttime Audio Paath online on ShabadSetu.',
+  },
+  'sukhmani-sahib': {
+    name: 'Sukhmani Sahib Audio Paath',
+    desc: 'Listen to Sukhmani Sahib Audio Paath online on ShabadSetu. Full recitation of the Jewel of Peace by Guru Arjan Dev Ji.',
+  },
+  'mool-mantar': {
+    name: 'Mool Mantar Audio Paath',
+    desc: 'Listen to Mool Mantar Audio Paath online on ShabadSetu.',
+  },
 };
 
 const ROUTE_SEO = {
@@ -22,7 +165,7 @@ const ROUTE_SEO = {
   '/reader': {
     title: 'Gurbani Reader (Sri Guru Granth Sahib Ji) — ShabadSetu',
     description:
-      'Read Sri Guru Granth Sahib Ji online by Ang (1–1430) with authentic Gurmukhi, transliteration, English and Punjabi translations, and Daily Hukamnama support on ShabadSetu.',
+      'Read Sri Guru Granth Sahib Ji online by Ang (1–1430) with authentic Gurmukhi, transliteration, English and Punjabi translations on ShabadSetu.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'Gurbani Reader', path: '/reader' },
@@ -47,27 +190,27 @@ const ROUTE_SEO = {
     ],
   },
   '/sundargutka': {
-    title: 'Sundar Gutka Online (Sukhmani Sahib, Asa Di Vaar & Banis) — ShabadSetu',
+    title: 'Sundar Gutka Online (Sukhmani Sahib, Asa Ki Vaar & Banis) — ShabadSetu',
     description:
-      'Explore Sundar Gutka online on ShabadSetu including Sukhmani Sahib, Asa Di Vaar, Ardas, and essential Sikh Banis with clean Gurmukhi typography.',
+      'Explore Sundar Gutka online on ShabadSetu including Sukhmani Sahib, Asa Ki Vaar, Salok Mahalla 9, Dukh Bhanjani Sahib, Aarti, Ardaas, and 17 sacred Banis.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'Sundar Gutka', path: '/sundargutka' },
     ],
   },
   '/audio': {
-    title: 'Audio Paath & Gurbani Kirtan Listening — ShabadSetu',
+    title: 'Audio Paath & Gurbani Listening — ShabadSetu',
     description:
-      'Listen to peaceful Audio Paath recordings of Japji Sahib, Rehras Sahib, Sukhmani Sahib, and Daily Nitnem Banis online on ShabadSetu.',
+      'Listen to peaceful Audio Paath recordings of Japji Sahib, Jaap Sahib, Rehras Sahib, Sukhmani Sahib, Kirtan Sohila, and Daily Nitnem Banis online on ShabadSetu.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'Audio Paath', path: '/audio' },
     ],
   },
   '/about': {
-    title: 'About ShabadSetu — Digital Gurbani & Kirtan Platform',
+    title: 'About ShabadSetu — Digital Gurbani Sanctuary',
     description:
-      'Learn about ShabadSetu, our mission to preserve authentic Gurbani reading, Daily Hukamnama, Nitnem, Audio Paath, and Live Kirtan.',
+      'Learn about ShabadSetu, our mission to preserve authentic Gurbani reading, Daily Nitnem, Sundar Gutka, Gurbani search, and Audio Paath.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'About', path: '/about' },
@@ -144,17 +287,7 @@ function upsertCanonical(href) {
   link.setAttribute('href', href);
 }
 
-function upsertRouteJsonLd({ title, description, canonicalUrl, breadcrumbs }) {
-  if (typeof document === 'undefined') return;
-  const scriptId = 'shabadsetu-route-jsonld';
-  let script = document.getElementById(scriptId);
-  if (!script) {
-    script = document.createElement('script');
-    script.type = 'application/ld+json';
-    script.id = scriptId;
-    document.head.appendChild(script);
-  }
-
+export function buildRouteJsonLdData({ title, description, canonicalUrl, breadcrumbs, extraSchema }) {
   const graph = [
     {
       '@type': 'WebPage',
@@ -178,10 +311,36 @@ function upsertRouteJsonLd({ title, description, canonicalUrl, breadcrumbs }) {
     });
   }
 
-  script.textContent = JSON.stringify({
+  if (extraSchema) {
+    graph.push(extraSchema);
+  }
+
+  return {
     '@context': 'https://schema.org',
     '@graph': graph,
-  });
+  };
+}
+
+function upsertRouteJsonLd(params) {
+  if (typeof document === 'undefined') return;
+  const scriptId = 'shabadsetu-route-jsonld';
+  let script = document.getElementById(scriptId);
+  if (!script) {
+    script = document.createElement('script');
+    script.type = 'application/ld+json';
+    script.id = scriptId;
+    document.head.appendChild(script);
+  }
+
+  script.textContent = JSON.stringify(buildRouteJsonLdData(params));
+}
+
+function removeRouteJsonLd() {
+  if (typeof document === 'undefined') return;
+  const existing = document.getElementById('shabadsetu-route-jsonld');
+  if (existing) {
+    existing.remove();
+  }
 }
 
 export function resolveRouteSeo(pathname = '/') {
@@ -193,37 +352,76 @@ export function resolveRouteSeo(pathname = '/') {
   const baniMatch = cleanPath.match(/^\/(?:nitnem|sundargutka)\/(?:bani|sundergutka)\/([^/]+)$/);
   if (baniMatch) {
     const id = baniMatch[1];
-    const info = BANI_SEO_NAMES[id];
+    const info = BANI_SEO_DATA[id];
+    const numId = Number(id);
+    const isCoreNitnem = numId >= 1 && numId <= 7;
+    const canonicalPath = isCoreNitnem ? `/nitnem/bani/${id}` : `/sundargutka/bani/${id}`;
     const name = info?.name || `Bani ${id}`;
+    const title = `${name} Online (${info?.gurmukhi ? `${info.gurmukhi} · ` : ''}Gurmukhi & Meaning) — ShabadSetu`;
+    const description =
+      info?.desc ||
+      `Read ${name} online with Gurmukhi, transliteration, and translation on ShabadSetu.`;
+
     return {
-      title: `${name} Online — ShabadSetu`,
-      description:
-        info?.desc ||
-        `Read ${name} online with Gurmukhi, transliteration, and translation on ShabadSetu.`,
-      canonicalPath: cleanPath,
+      title,
+      description,
+      canonicalPath,
       breadcrumbs: [
         { name: 'Home', path: '/' },
-        { name: cleanPath.startsWith('/sundargutka') ? 'Sundar Gutka' : 'Nitnem', path: cleanPath.startsWith('/sundargutka') ? '/sundargutka' : '/nitnem' },
-        { name, path: cleanPath },
+        {
+          name: isCoreNitnem ? 'Daily Nitnem' : 'Sundar Gutka',
+          path: isCoreNitnem ? '/nitnem' : '/sundargutka',
+        },
+        { name, path: canonicalPath },
       ],
+      extraSchema: {
+        '@type': 'CreativeWork',
+        name,
+        ...(info?.gurmukhi ? { alternateName: info.gurmukhi } : {}),
+        description,
+        inLanguage: ['pa', 'en'],
+        mainEntityOfPage: `${SITE_ORIGIN}${canonicalPath}`,
+        ...(info?.author && SINGLE_GURU_AUTHORS.has(info.author)
+          ? { author: { '@type': 'Person', name: info.author } }
+          : {}),
+        publisher: { '@id': `${SITE_ORIGIN}/#organization` },
+      },
     };
   }
 
   const audioMatch = cleanPath.match(/^\/audio\/([^/]+)$/);
   if (audioMatch) {
-    const slug = audioMatch[1]
+    const slug = audioMatch[1];
+    const audioInfo = AUDIO_SEO_DATA[slug];
+    const track = AUDIO_CATALOG_FALLBACK.find((b) => b.slug === slug);
+    const fallbackName = slug
       .split('-')
       .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
       .join(' ');
+    const name = audioInfo?.name || `${fallbackName} Audio Paath`;
+    const description =
+      audioInfo?.desc ||
+      `Listen to ${fallbackName} Audio Paath online in peaceful quality on ShabadSetu.`;
+
     return {
-      title: `${slug} Audio Paath — ShabadSetu`,
-      description: `Listen to ${slug} Audio Paath online in peaceful quality on ShabadSetu.`,
+      title: `${name} — Listen Online | ShabadSetu`,
+      description,
       canonicalPath: cleanPath,
       breadcrumbs: [
         { name: 'Home', path: '/' },
         { name: 'Audio Paath', path: '/audio' },
-        { name: slug, path: cleanPath },
+        { name, path: cleanPath },
       ],
+      extraSchema: {
+        '@type': 'AudioObject',
+        name,
+        description,
+        url: `${SITE_ORIGIN}${cleanPath}`,
+        ...(track?.audio_url ? { contentUrl: track.audio_url } : {}),
+        encodingFormat: 'audio/mpeg',
+        inLanguage: 'pa',
+        publisher: { '@id': `${SITE_ORIGIN}/#organization` },
+      },
     };
   }
 
@@ -258,12 +456,15 @@ export function applyRouteSeo(pathname = '/') {
   upsertMeta('meta[name="twitter:title"]', 'name', 'twitter:title', meta.title);
   upsertMeta('meta[name="twitter:description"]', 'name', 'twitter:description', meta.description);
 
-  if (!meta.noindex) {
+  if (meta.noindex) {
+    removeRouteJsonLd();
+  } else {
     upsertRouteJsonLd({
       title: meta.title,
       description: meta.description,
       canonicalUrl,
       breadcrumbs: meta.breadcrumbs,
+      extraSchema: meta.extraSchema,
     });
   }
 }

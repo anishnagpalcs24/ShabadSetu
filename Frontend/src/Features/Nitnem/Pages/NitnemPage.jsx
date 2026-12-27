@@ -100,11 +100,17 @@ export const NitnemPage = () => {
                 <div className="badge badge-gold" style={{ marginBottom: '0.4rem', fontSize: '0.75rem' }}>
                   ਸੁੰਦਰ ਗੁਟਕਾ ਸਾਹਿਬ
                 </div>
-                <h3 style={{ fontSize: '1.25rem', marginBottom: '0.25rem', color: 'var(--color-primary)' }}>
+                <h2 style={{ fontSize: '1.25rem', marginBottom: '0.25rem', color: 'var(--color-primary)' }}>
                   Looking for more Banis?
-                </h3>
+                </h2>
                 <p style={{ fontSize: '0.875rem', color: 'var(--color-text-secondary)', maxWidth: '580px' }}>
-                  Explore our complete Sundar Gutka containing all 17 traditional compositions including Sukhmani Sahib, Asa Ki Vaar, Shabad Hazare, Salok Mahalla 9, Dukh Bhanjani Sahib, Ardaas, and more.
+                  Explore our complete Sundar Gutka containing all 17 traditional compositions including{' '}
+                  <Link to="/sundargutka/bani/8">Sukhmani Sahib</Link>,{' '}
+                  <Link to="/sundargutka/bani/9">Asa Ki Vaar</Link>,{' '}
+                  <Link to="/sundargutka/bani/12">Salok Mahalla 9</Link>,{' '}
+                  <Link to="/sundargutka/bani/13">Dukh Bhanjani Sahib</Link>,{' '}
+                  <Link to="/sundargutka/bani/15">Ardaas</Link>, or listen to{' '}
+                  <Link to="/audio">Audio Paath</Link>.
                 </p>
               </div>
               <Link to="/sundargutka" className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>

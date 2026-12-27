@@ -5,6 +5,7 @@ import { useUserPreferences } from '../../Settings/hooks/useUserPreferences';
 import ReaderSettingsDrawer from '../../Gurbani/Component/ReaderSettingsDrawer';
 import BaniAudioOption from '../../AudioPaath/Component/BaniAudioOption';
 import { normalizeVerse } from '../../../Shared/Utils/gurbani';
+import { BANI_SEO_DATA } from '../../../Shared/Utils/seo';
 import LoadingState from '../../../Shared/Components/LoadingState';
 import ErrorState from '../../../Shared/Components/ErrorState';
 import VerseLibraryModal from '../../../Shared/Components/VerseLibraryModal';
@@ -301,6 +302,11 @@ export const BaniReaderPage = () => {
               {baniEnglish}
             </p>
           )}
+          {BANI_SEO_DATA[String(id)]?.desc && (
+            <p style={{ fontSize: '0.88rem', color: 'var(--color-text-secondary)', maxWidth: '620px', margin: '0.5rem auto 0' }}>
+              {BANI_SEO_DATA[String(id)].desc}
+            </p>
+          )}
 
           {/* Ashtpadi Subheading Banner if segmented */}
           {sections && sections.length > 0 && (
@@ -494,6 +500,28 @@ export const BaniReaderPage = () => {
                 )}
               </div>
             )}
+
+            <nav
+              aria-label="Related Gurbani Sections"
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                justifyContent: 'center',
+                gap: '0.75rem',
+                marginTop: 'var(--space-6)',
+                paddingTop: 'var(--space-4)',
+                borderTop: '1px solid var(--color-border)',
+                fontSize: '0.875rem',
+              }}
+            >
+              <Link to="/nitnem">All Daily Nitnem Banis</Link>
+              <span aria-hidden="true">·</span>
+              <Link to="/sundargutka">Sundar Gutka (17 Banis)</Link>
+              <span aria-hidden="true">·</span>
+              <Link to="/audio">Audio Paath</Link>
+              <span aria-hidden="true">·</span>
+              <Link to="/reader">Sri Guru Granth Sahib Ji</Link>
+            </nav>
           </div>
         )}
       </main>
