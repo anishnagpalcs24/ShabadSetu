@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import useSearch from '../hooks/useSearch';
 import { useReader } from '../../Gurbani/hooks/useReader';
 import { SEARCH_TYPES } from '../../../Shared/Utils/sources';
@@ -316,20 +316,7 @@ export const SearchPage = () => {
           {loading ? (
             <LoadingState message="Searching the sacred scripture..." />
           ) : error ? (
-            <div className="panel" style={{ padding: 'var(--space-6)', textAlign: 'center' }}>
-              <ErrorState message={error} onRetry={retry} />
-              <div style={{ marginTop: 'var(--space-4)', fontSize: '0.88rem', color: 'var(--color-text-secondary)' }}>
-                <p style={{ marginBottom: '0.5rem' }}>
-                  Try example searches:{' '}
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => { handleLanguageSelect('english'); setQuery('Waheguru'); }}>Waheguru</button>{' '}
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => { handleLanguageSelect('english'); setQuery('Creator'); }}>Creator</button>{' '}
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => { handleLanguageSelect('punjabi'); setQuery('ਸਤਿ'); }}>ਸਤਿ</button>
-                </p>
-                <p style={{ margin: 0 }}>
-                  Or browse <Link to="/reader">Gurbani Reader</Link> · <Link to="/nitnem">Daily Nitnem</Link>
-                </p>
-              </div>
-            </div>
+            <ErrorState message={error} onRetry={retry} />
           ) : !query.trim() ? (
             <div className="panel" style={{ textAlign: 'center', padding: 'var(--space-12) var(--space-4)' }}>
               <div style={{ color: 'var(--color-accent)', marginBottom: '1rem' }}>

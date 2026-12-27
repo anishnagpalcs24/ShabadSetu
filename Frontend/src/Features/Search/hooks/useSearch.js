@@ -18,11 +18,16 @@ export const useSearch = (initialQuery = '', initialType = 0, language = 'punjab
 
   const debouncedQuery = useDebounce(query, 400);
   const abortControllerRef = useRef(null);
+  const requestIdRef = useRef(0);
 
   const executeSearch = useCallback(async () => {
     const trimmed = debouncedQuery ? debouncedQuery.trim() : '';
+    const angJumpMatch = trimmed.match(/^(?:ang\s*)?(\d{1,4})$/i);
+    const parsedAng = angJumpMatch ? parseInt(angJumpMatch[1], 10) : null;
+    const isPureAngJump = Boolean(parsedAng && parsedAng >= 1 && parsedAng <= 1430);
 
-    if (!trimmed) {
+    if (!trimmed || isPureAngJump) {
+      requestIdRef.current += 1;
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
         abortControllerRef.current = null;
@@ -41,14 +46,27 @@ export const useSearch = (initialQuery = '', initialType = 0, language = 'punjab
 
     const controller = new AbortController();
     abortControllerRef.current = controller;
+    const reqId = ++requestIdRef.current;
 
     setLoading(true);
     setError(null);
 
-    const apiQuery =
+    let apiQuery =
       language === 'hindi' && /[\u0900-\u097F]/.test(trimmed)
         ? devanagariToGurmukhiInitials(trimmed) || trimmed
         : trimmed;
+
+    // GurbaniNow first-letter search (type 0/1) requires concatenated initials without spaces
+    if (Number(searchType) === 0 || Number(searchType) === 1) {
+      apiQuery = apiQuery.replace(/\s+/g, '');
+    }
+
+    if (!apiQuery) {
+      setResults([]);
+      setTotalCount(0);
+      setLoading(false);
+      return;
+    }
 
     const params = {
       type: searchType,
@@ -63,6 +81,12 @@ export const useSearch = (initialQuery = '', initialType = 0, language = 'punjab
         signal: controller.signal,
       });
 
+      if (requestIdRef.current !== reqId) return;
+
+      if (response?.success === false) {
+        throw new Error(response?.message || 'Unable to complete Gurbani search.');
+      }
+
       const data = response?.data || response;
 
       const items = Array.isArray(data?.results)
@@ -73,19 +97,25 @@ export const useSearch = (initialQuery = '', initialType = 0, language = 'punjab
         ? data
         : [];
 
+      const rawTotal = data?.total ?? data?.count ?? items.length;
+      const numericTotal = Number(rawTotal);
+
       setResults(items);
-      setTotalCount(data?.total || data?.count || items.length);
+      setTotalCount(Number.isFinite(numericTotal) ? numericTotal : items.length);
     } catch (err) {
-      // Do not treat aborted requests as errors
-      if (err.name === 'CanceledError' || err.code === 'ERR_CANCELED' || err.name === 'AbortError') {
+      if (requestIdRef.current !== reqId) return;
+      if (err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED' || err?.name === 'AbortError') {
         return;
       }
-      setError(err.response?.data?.message || err.message || 'Error occurred while searching Gurbani.');
+      setError(
+        err?.response?.data?.message ||
+          err?.message ||
+          'A connection issue occurred while searching Gurbani. Please try again.'
+      );
       setResults([]);
       setTotalCount(0);
     } finally {
-      // Only set loading to false if this was the latest request
-      if (abortControllerRef.current === controller) {
+      if (requestIdRef.current === reqId) {
         setLoading(false);
       }
     }
