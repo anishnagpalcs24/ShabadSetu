@@ -4,15 +4,20 @@ import Navbar from '../Shared/Components/Navbar';
 import Footer from '../Shared/Components/Footer';
 import MiniPlayer from '../Features/AudioPaath/Component/MiniPlayer';
 import { useAudioPlayer } from '../Features/AudioPaath/hooks/useAudioPlayer';
+import { applyRouteSeo } from '../Shared/Utils/seo';
 
 export const MainLayout = () => {
   const location = useLocation();
   const { currentTrack, isMiniPlayerVisible } = useAudioPlayer();
 
+  useEffect(() => {
+    applyRouteSeo(location.pathname);
+  }, [location.pathname]);
+
   // Scroll to top on every fresh section navigation (excluding in-page hash anchors)
   useEffect(() => {
     if (!location.hash) {
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      window.scrollTo(0, 0);
     }
   }, [location.pathname, location.hash]);
 

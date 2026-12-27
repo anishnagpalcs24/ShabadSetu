@@ -1,31 +1,74 @@
 import axios from 'axios';
 import { ENDPOINTS } from './endpoints';
 
+const SHARED_BACKEND_HOST = 'api.shabadsetu.in';
+const SHARED_BACKEND_URL = 'https://api.shabadsetu.in/api/v1';
+
+const normalizeApiBase = (raw) => {
+  let clean = raw.trim().replace(/\/+$/, '');
+  if (clean === '/api' || clean === '/api/v1') {
+    return '/api/v1';
+  }
+  if (!clean.endsWith('/api/v1')) {
+    clean = clean.endsWith('/api') ? `${clean}/v1` : `${clean}/api/v1`;
+  }
+  return clean;
+};
+
 const resolveBaseUrl = () => {
   const envUrl = import.meta.env.VITE_API_BASE_URL;
   const isProd = import.meta.env.PROD;
+  const locationObj = typeof window !== 'undefined' ? window.location : undefined;
+  const isHttpsRemote =
+    locationObj?.protocol === 'https:' &&
+    locationObj.hostname !== 'localhost' &&
+    locationObj.hostname !== '127.0.0.1';
 
   if (envUrl && typeof envUrl === 'string' && envUrl.trim()) {
     const trimmed = envUrl.trim();
-    const isLocalhost = trimmed.includes('localhost') || trimmed.includes('127.0.0.1');
-    // If in production, do not accidentally bind to localhost
-    if (!isProd || !isLocalhost) {
-      let clean = trimmed.replace(/\/+$/, '');
-      if (!clean.endsWith('/api/v1')) {
-        if (clean.endsWith('/api')) {
-          clean = `${clean}/v1`;
-        } else {
-          clean = `${clean}/api/v1`;
+    const isLocalhost =
+      trimmed.includes('localhost') || trimmed.includes('127.0.0.1');
+    // In production or remote HTTPS domains, do not bind to localhost
+    if ((!isProd && !isHttpsRemote) || !isLocalhost) {
+      if (trimmed.startsWith('http')) {
+        try {
+          const parsed = new URL(trimmed);
+          // On hosted HTTPS deployments rewriting /api/* via vercel.json, prefer same-origin
+          // /api/v1 over any cross-origin .vercel.app backend host so refresh HttpOnly cookies
+          // remain strictly first-party.
+          if (
+            isHttpsRemote &&
+            (parsed.hostname === SHARED_BACKEND_HOST ||
+              parsed.hostname.endsWith('.vercel.app')) &&
+            parsed.origin !== locationObj.origin
+          ) {
+            return '/api/v1';
+          }
+          if (
+            parsed.hostname.endsWith('.vercel.app') &&
+            parsed.hostname !== SHARED_BACKEND_HOST
+          ) {
+            return SHARED_BACKEND_URL;
+          }
+        } catch {
+          // Fall through to normalizer
         }
       }
-      return clean;
+      return normalizeApiBase(trimmed);
     }
   }
 
-  // In production builds or when hosted on any remote domain (like Vercel)
-  const isBrowserProd = typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1';
+  if (isHttpsRemote) {
+    return '/api/v1';
+  }
+
+  // In production builds without a remote HTTPS origin
+  const isBrowserProd =
+    typeof locationObj !== 'undefined' &&
+    locationObj.hostname !== 'localhost' &&
+    locationObj.hostname !== '127.0.0.1';
   if (isProd || isBrowserProd) {
-    return 'https://shabadsetu-backend.vercel.app/api/v1';
+    return SHARED_BACKEND_URL;
   }
 
   // In local development

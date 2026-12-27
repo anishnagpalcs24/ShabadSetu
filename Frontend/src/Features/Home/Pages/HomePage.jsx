@@ -92,6 +92,8 @@ export const HomePage = () => {
             alt=""
             className="home-hero-backdrop-img"
             loading="eager"
+            decoding="async"
+            fetchPriority="high"
           />
           <div className="home-hero-backdrop-veil" />
         </div>

@@ -33,8 +33,8 @@ export const ContactPage = () => {
           </a>
           <br />
           <strong>Official Website:</strong>{' '}
-          <a href="https://shabadsetu.vercel.app" style={{ color: 'var(--color-primary)', fontWeight: 600 }}>
-            https://shabadsetu.vercel.app
+          <a href="https://www.shabadsetu.in" style={{ color: 'var(--color-primary)', fontWeight: 600 }}>
+            https://www.shabadsetu.in
           </a>
         </p>
       </section>

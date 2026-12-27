@@ -17,7 +17,7 @@ export const PrivacyPolicyPage = () => {
     <InfoPageShell
       title="Privacy Policy"
       punjabiTitle="ਗੋਪਨੀਯਤਾ ਨੀਤੀ"
-      subtitle="This Privacy Policy explains how Anish Nagpal / ShabadSetu Project collects, processes, and protects information across the ShabadSetu Website (https://shabadsetu.vercel.app) and the Shabad Setu Android application."
+      subtitle="This Privacy Policy explains how Anish Nagpal / ShabadSetu Project collects, processes, and protects information across the ShabadSetu Website (https://www.shabadsetu.in) and the Shabad Setu Android application."
     >
       <section className="panel">
         <h2 style={sectionHeadingStyle}>1. Overview &amp; Guest-First Design</h2>

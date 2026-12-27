@@ -18,7 +18,7 @@ export const TermsPage = () => {
     <InfoPageShell
       title="Terms & Conditions"
       punjabiTitle="ਨਿਯਮ ਅਤੇ ਸ਼ਰਤਾਂ"
-      subtitle="Terms governing access to the ShabadSetu Website (https://shabadsetu.vercel.app) and Shabad Setu Android application operated by Anish Nagpal / ShabadSetu Project."
+      subtitle="Terms governing access to the ShabadSetu Website (https://www.shabadsetu.in) and Shabad Setu Android application operated by Anish Nagpal / ShabadSetu Project."
     >
       <section className="panel">
         <h2 style={sectionHeadingStyle}>1. Acceptance &amp; Purpose of Use</h2>

@@ -1,2 +1,10 @@
 User-agent: *
 Allow: /
+
+Disallow: /api/
+Disallow: /admin/
+Disallow: /library
+Disallow: /progress
+Disallow: /settings
+
+Sitemap: https://www.shabadsetu.in/sitemap.xml
