@@ -62,9 +62,9 @@ export const HindiKeyboard = ({ onKeyPress, onBackspace, onClear, onClose }) => 
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
         {activeTab === 'letters' ? (
-          <>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
             {HINDI_SWAR_ROWS.map((row, rIdx) => (
-              <div key={`swar-${rIdx}`} className="punjabi-keyboard-row">
+              <div key={`swar-${rIdx}`} className="punjabi-keyboard-grid-5">
                 {row.map((char) => (
                   <button
                     key={char}
@@ -78,7 +78,7 @@ export const HindiKeyboard = ({ onKeyPress, onBackspace, onClear, onClose }) => 
               </div>
             ))}
             {HINDI_CONSONANTS.map((row, rIdx) => (
-              <div key={`cons-${rIdx}`} className="punjabi-keyboard-row">
+              <div key={`cons-${rIdx}`} className="punjabi-keyboard-grid-5">
                 {row.map((char) => (
                   <button
                     key={char}
@@ -91,15 +91,15 @@ export const HindiKeyboard = ({ onKeyPress, onBackspace, onClear, onClose }) => 
                 ))}
               </div>
             ))}
-          </>
+          </div>
         ) : (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', justifyContent: 'center' }}>
+          <div className="punjabi-keyboard-grid-6">
             {HINDI_MATRAS.map((m) => (
               <button
                 key={m}
                 type="button"
                 onClick={() => onKeyPress(m)}
-                className="punjabi-keyboard-key punjabi-keyboard-key--matra"
+                className="punjabi-keyboard-key matra-key"
               >
                 {m}
               </button>
@@ -107,29 +107,41 @@ export const HindiKeyboard = ({ onKeyPress, onBackspace, onClear, onClose }) => 
           </div>
         )}
 
-        <div className="punjabi-keyboard-actions">
+        <div className="punjabi-keyboard-bottom-bar">
+          <button
+            type="button"
+            onClick={() => setActiveTab((prev) => (prev === 'letters' ? 'matras' : 'letters'))}
+            className="btn btn-outline btn-sm"
+            style={{ fontSize: '0.78rem', padding: '0.4rem 0.5rem', fontWeight: 600 }}
+            title="Switch between Akshar and Matras"
+          >
+            {activeTab === 'letters' ? 'ा ि ी मात्राएँ' : 'अ आ इ अक्षर'}
+          </button>
+
           <button
             type="button"
             onClick={() => onKeyPress(' ')}
-            className="btn btn-secondary btn-sm punjabi-keyboard-space-btn"
+            className="btn btn-secondary btn-sm"
+            style={{ fontSize: '0.82rem', padding: '0.4rem', fontWeight: 600 }}
           >
-            Space (रिक्त स्थान)
+            रिक्त स्थान (Space)
           </button>
           <button
             type="button"
             onClick={onBackspace}
-            className="btn btn-secondary btn-sm punjabi-keyboard-backspace-btn"
+            className="btn btn-outline btn-sm"
+            style={{ fontSize: '0.8rem', padding: '0.4rem 0.5rem', fontWeight: 600 }}
             title="Backspace"
           >
-            ← Backspace
+            ⌫ मिटाएँ
           </button>
           <button
             type="button"
             onClick={onClear}
-            className="btn btn-secondary btn-sm"
-            style={{ color: 'var(--color-error)' }}
+            className="btn btn-ghost btn-sm"
+            style={{ fontSize: '0.78rem', color: 'var(--color-error)' }}
           >
-            Clear
+            साफ़ करें
           </button>
         </div>
       </div>

@@ -2,9 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/logo.png" />
-    <link rel="shortcut icon" type="image/png" href="/logo.png" />
-    <link rel="apple-touch-icon" href="/logo.png" />
+    <link rel="icon" type="image/png" sizes="144x144" href="/favicon-144.png" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/favicon-144.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#24483D" />
     <meta name="robots" content="index, follow" />
@@ -66,7 +66,7 @@
       }
     </script>
 
-    <!-- Google tag (gtag.js) - GA4 (manual SPA page_view, deferred script load for zero TBT impact) -->
+    <!-- Google tag (gtag.js) - GA4 (manual SPA page_view, idempotent deferred load) -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag() {
@@ -80,9 +80,18 @@
       });
       (function () {
         var loaded = false;
+        var timerId = null;
+        function onVisibilityChange() {
+          if (document.visibilityState === 'hidden') loadGtag();
+        }
         function loadGtag() {
           if (loaded) return;
           loaded = true;
+          if (timerId) clearTimeout(timerId);
+          window.removeEventListener('pointerdown', loadGtag);
+          window.removeEventListener('keydown', loadGtag);
+          window.removeEventListener('pagehide', loadGtag);
+          document.removeEventListener('visibilitychange', onVisibilityChange);
           var s = document.createElement('script');
           s.async = true;
           s.src = 'https://www.googletagmanager.com/gtag/js?id=G-NX6XRBM8QD';
@@ -90,9 +99,15 @@
         }
         window.addEventListener('pointerdown', loadGtag, { once: true, passive: true });
         window.addEventListener('keydown', loadGtag, { once: true, passive: true });
-        window.addEventListener('load', function () {
-          setTimeout(loadGtag, 2500);
-        });
+        window.addEventListener('pagehide', loadGtag, { once: true });
+        document.addEventListener('visibilitychange', onVisibilityChange);
+        window.addEventListener(
+          'load',
+          function () {
+            timerId = setTimeout(loadGtag, 1500);
+          },
+          { once: true }
+        );
       })();
     </script>
 
