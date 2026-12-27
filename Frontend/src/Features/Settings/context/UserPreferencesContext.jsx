@@ -8,10 +8,10 @@ const DEFAULT_PREFS = {
   theme: 'light',
   fontSize: 'medium',
   larivaar: false,
-  englishTranslation: true,
-  punjabiTeeka: true,
+  englishTranslation: false,
+  punjabiTeeka: false,
   punjlish: false,
-  hindiTransliteration: false,
+  hindiTransliteration: true,
 };
 
 export const UserPreferencesProvider = ({ children }) => {
