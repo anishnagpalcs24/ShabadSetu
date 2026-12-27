@@ -292,3 +292,22 @@ for (const loc of locs) {
 }
 
 console.log(`Prerendered metadata & static HTML for ${generatedCount} canonical sitemap routes.`);
+
+// Also prerender alternate Bani routes so crawlers never receive the homepage fallback canonical
+const alternateBaniRoutes = [
+  ...Array.from({ length: 10 }, (_, i) => `/nitnem/bani/${i + 8}`),
+  ...Array.from({ length: 7 }, (_, i) => `/sundargutka/bani/${i + 1}`),
+];
+
+let altGeneratedCount = 0;
+for (const altRoute of alternateBaniRoutes) {
+  const rendered = renderHtmlForRoute(baseHtml, altRoute);
+  if (!rendered) continue;
+  const cleanRel = altRoute.replace(/^\/+/, '');
+  const targetDir = path.join(DIST_DIR, cleanRel);
+  fs.mkdirSync(targetDir, { recursive: true });
+  fs.writeFileSync(path.join(targetDir, 'index.html'), rendered, 'utf8');
+  altGeneratedCount += 1;
+}
+
+console.log(`Prerendered metadata & primary canonicals for ${altGeneratedCount} alternate Bani routes.`);
