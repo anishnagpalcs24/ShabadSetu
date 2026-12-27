@@ -182,7 +182,7 @@ const ROUTE_SEO = {
     ],
   },
   '/nitnem': {
-    title: 'Daily Nitnem Banis (Japji Sahib, Rehras Sahib, Kirtan Sohila) — ShabadSetu',
+    title: 'Daily Nitnem – Japji Sahib, Rehras Sahib & More | ShabadSetu',
     description:
       'Recite Daily Nitnem online including Japji Sahib, Jaap Sahib, Tav-Prasad Savaiye, Chaupai Sahib, Anand Sahib, Rehras Sahib, and Kirtan Sohila on ShabadSetu.',
     breadcrumbs: [
