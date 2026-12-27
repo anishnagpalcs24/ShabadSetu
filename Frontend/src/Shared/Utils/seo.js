@@ -209,9 +209,9 @@ const ROUTE_SEO = {
     ],
   },
   '/about': {
-    title: 'About ShabadSetu — Digital Gurbani Sanctuary',
+    title: 'About ShabadSetu — Gurbani & Sikh Scripture Platform',
     description:
-      'Learn about ShabadSetu, our mission to preserve authentic Gurbani reading, Daily Nitnem, Sundar Gutka, Gurbani search, and Audio Paath.',
+      'About ShabadSetu (https://www.shabadsetu.in/) — an independent Gurbani and Sikh scripture platform for Sri Guru Granth Sahib Ji, Nitnem, Sundar Gutka, Audio Paath, and Sehaj Paath.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'About', path: '/about' },

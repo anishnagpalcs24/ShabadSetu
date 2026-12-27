@@ -18,12 +18,16 @@ export const AboutPage = () => {
     <InfoPageShell
       title="About ShabadSetu"
       punjabiTitle="ਸ਼ਬਦ ਸੇਤੁ ਬਾਰੇ"
-      subtitle="A peaceful, distraction-free digital Gurbani sanctuary for reading Sikh scriptures, daily Nitnem, Gurbani search, and Audio Paath on web and Android."
+      subtitle="An independent Gurbani and Sikh scripture platform for reading Sri Guru Granth Sahib Ji, Daily Nitnem, Sundar Gutka, Gurbani search, Audio Paath, and Sehaj Paath tracking."
     >
       <section className="panel">
         <h2 style={sectionHeadingStyle}>Our Purpose</h2>
         <p style={bodyStyle}>
-          <strong>ShabadSetu (ਸ਼ਬਦ ਸੇਤੁ)</strong> is an independent spiritual and educational project built and maintained by <strong>Anish Nagpal (ShabadSetu Project)</strong>. Our goal is to make Gurbani reading, search, and devotional listening accessible cleanly across desktop browsers and mobile devices without account sign-up barriers.
+          <strong>ShabadSetu (ਸ਼ਬਦ ਸੇਤੁ · Shabad Setu)</strong>, hosted at{' '}
+          <a href="https://www.shabadsetu.in/" style={{ color: 'var(--color-primary)', fontWeight: 600 }}>
+            https://www.shabadsetu.in/
+          </a>
+          , is an independent Gurbani and Sikh scripture platform built and maintained by <strong>Anish Nagpal (ShabadSetu Project)</strong>. It is dedicated exclusively to Sikh scripture reading, search, Audio Paath listening, and Sehaj Paath tracking across web and Android without account sign-up barriers.
         </p>
       </section>
 

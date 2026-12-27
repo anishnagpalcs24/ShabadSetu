@@ -6,23 +6,23 @@
  */
 
 export const HOME_AEO = {
-  heading: 'About ShabadSetu (Shabad Setu) — Online Gurbani Sanctuary',
+  heading: 'About ShabadSetu (Shabad Setu) — Independent Gurbani & Sikh Scripture Platform',
   intro: [
-    'ShabadSetu (also searched as Shabad Setu) is a free, distraction-free digital Gurbani sanctuary for reading Sri Guru Granth Sahib Ji online, reciting Daily Nitnem, exploring Sundar Gutka, searching Gurbani, and listening to Audio Paath.',
-    'Visitors can read Ang-by-Ang from Ang 1 to 1,430 with Pad Chhed or Larivaar formatting, search in Punjabi (Gurmukhi), Hindi (Devanagari), or English, and stream devotional Audio Paath without creating an account.',
+    'ShabadSetu (also searched as Shabad Setu, official website https://www.shabadsetu.in/) is an independent Gurbani and Sikh scripture platform providing access to Sri Guru Granth Sahib Ji, Daily Nitnem, Sundar Gutka, Gurbani search, Audio Paath, and Sehaj Paath tracking.',
+    'Built for the global Sikh Sangat and Gurbani learners, visitors can read Ang-by-Ang from Ang 1 to 1,430 with Pad Chhed or Larivaar formatting, search in Punjabi (Gurmukhi), Hindi (Devanagari), or English, and stream devotional Audio Paath without creating an account. ShabadSetu is dedicated exclusively to Sikh scripture reading, search, and listening—not general document processing or OCR.',
   ],
   faqs: [
     {
       q: 'What is ShabadSetu (Shabad Setu)?',
-      a: 'ShabadSetu (Shabad Setu) is an ad-free online Gurbani platform and Android companion app built to make reading Sri Guru Granth Sahib Ji, reciting Daily Nitnem, exploring Sundar Gutka, searching Shabads, and listening to Audio Paath simple and accessible.',
+      a: 'ShabadSetu (Shabad Setu) is an independent Gurbani and Sikh scripture platform (https://www.shabadsetu.in/) with a companion Android app, dedicated to reading Sri Guru Granth Sahib Ji, reciting Daily Nitnem, exploring Sundar Gutka, searching Gurbani, listening to Audio Paath, and tracking Sehaj Paath.',
     },
     {
-      q: 'What can I read and listen to on ShabadSetu?',
-      a: 'You can read Sri Guru Granth Sahib Ji (Ang 1–1430) in the Gurbani Reader, recite 7 Daily Nitnem Banis, explore 17 sacred Banis in Sundar Gutka, search Gurbani in Punjabi, Hindi, or English, and listen to 9 Audio Paath recordings.',
+      q: 'What scriptures and features does ShabadSetu provide?',
+      a: 'ShabadSetu provides Ang-by-Ang reading of Sri Guru Granth Sahib Ji (Ang 1–1430), 7 Daily Nitnem Banis, 17 sacred Banis in Sundar Gutka, multi-language Gurbani Search (Punjabi, Hindi, and English), 9 Audio Paath recordings, and local Sehaj Paath progress tracking.',
     },
     {
-      q: 'Do I need an account to read Gurbani or listen to Audio Paath?',
-      a: 'No. All public scriptures, Daily Nitnem, Sundar Gutka, Gurbani Search, and Audio Paath features on ShabadSetu are open without sign-up. Reading preferences and bookmarks are saved locally in your browser.',
+      q: 'What is the official website of ShabadSetu?',
+      a: 'The official website of the ShabadSetu Gurbani platform is https://www.shabadsetu.in/. All public scriptures, Nitnem, Sundar Gutka, Gurbani Search, and Audio Paath features are free to access without sign-up.',
     },
   ],
 };
