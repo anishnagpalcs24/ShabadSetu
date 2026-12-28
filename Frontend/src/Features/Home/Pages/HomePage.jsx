@@ -171,27 +171,6 @@ export const HomePage = () => {
                 Tip: Enter an Ang number (1–1430) or any Shabad word
               </p>
             </form>
-
-            {/* Primary Reader & Sanctuary Actions */}
-            <div className="home-hero-cta-group">
-              <Link to="/reader" className="btn-hero-primary">
-                <BookOpen size={18} />
-                <span>Open Gurbani Reader</span>
-                <IconArrowRight size={16} />
-              </Link>
-
-              <div className="home-hero-cta-subgroup">
-                <Link to="/audio" className="btn-hero-outline">
-                  <IconHeadphones size={18} />
-                  <span>Audio Paath</span>
-                </Link>
-
-                <Link to="/nitnem" className="btn-hero-outline">
-                  <Layers size={18} />
-                  <span>Daily Nitnem</span>
-                </Link>
-              </div>
-            </div>
           </div>
         </div>
       </section>

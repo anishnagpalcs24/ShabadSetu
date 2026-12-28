@@ -172,4 +172,36 @@ export const normalizeVerse = (rawItem) => {
   };
 };
 
+/**
+ * Computes responsive typography styles and layout density for scripture readers.
+ * Ensures whichever primary script is active (Gurmukhi, or standalone Hindi/Roman
+ * when Gurmukhi is turned off) renders in bold primary styling.
+ */
+export const getScriptureDisplayConfig = ({
+  showGurbani = true,
+  hindiTransliteration = false,
+  punjlish = false,
+  englishTranslation = false,
+  punjabiTeeka = false,
+}) => {
+  const showGurbaniLine = showGurbani !== false;
+  const hindiIsPrimary = !showGurbaniLine && Boolean(hindiTransliteration);
+  const punjlishIsPrimary = !showGurbaniLine && !hindiIsPrimary && Boolean(punjlish);
+
+  const hasSecondaryActive = Boolean(
+    (showGurbaniLine && (hindiTransliteration || punjlish)) ||
+      (hindiIsPrimary && punjlish) ||
+      englishTranslation ||
+      punjabiTeeka
+  );
+
+  return {
+    showGurbaniLine,
+    hindiIsPrimary,
+    punjlishIsPrimary,
+    hasSecondaryActive,
+    listGap: hasSecondaryActive ? '1.3rem' : '0.45rem',
+  };
+};
+
 export default normalizeVerse;

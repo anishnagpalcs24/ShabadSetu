@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import hukamnamaApi from '../services/hukamnama.api';
 import { useUserPreferences } from '../../Settings/hooks/useUserPreferences';
 import ReaderSettingsDrawer from '../../Gurbani/Component/ReaderSettingsDrawer';
+import { getScriptureDisplayConfig } from '../../../Shared/Utils/gurbani';
 import LoadingState from '../../../Shared/Components/LoadingState';
 import ErrorState from '../../../Shared/Components/ErrorState';
 import VerseLibraryModal from '../../../Shared/Components/VerseLibraryModal';
@@ -24,6 +25,7 @@ export const HukamnamaPage = () => {
   const {
     fontSize,
     setFontSize,
+    showGurbani,
     larivaar,
     setLarivaar,
     englishTranslation,
@@ -33,6 +35,14 @@ export const HukamnamaPage = () => {
     punjlish,
     hindiTransliteration,
   } = useUserPreferences();
+
+  const displayCfg = getScriptureDisplayConfig({
+    showGurbani,
+    hindiTransliteration,
+    punjlish,
+    englishTranslation,
+    punjabiTeeka,
+  });
 
   const cached = hukamnamaApi.getCachedToday();
   const [hukamnama, setHukamnama] = useState(() => cached);
@@ -266,32 +276,19 @@ export const HukamnamaPage = () => {
                       className="hukam-verse-item"
                       title="Double-tap to bookmark or add a note"
                     >
-                      <div
-                        className={`gurbani-verse ${larivaar ? 'gurbani-larivaar' : ''}`}
-                        lang="pa"
-                        style={{
-                          textAlign: 'center',
-                          fontSize: 'var(--gurbani-current-size, 1.85rem)',
-                          color: 'var(--color-scripture, #1e3a30)',
-                          lineHeight: 1.8,
-                        }}
-                      >
-                        {formattedText}
-                      </div>
-
-                      {Boolean(punjlish) && Boolean(verse.transliteration) && (
+                      {displayCfg.showGurbaniLine && (
                         <div
-                          className="gurbani-transliteration"
+                          className={`gurbani-verse ${larivaar ? 'gurbani-larivaar' : ''}`}
+                          lang="pa"
                           style={{
                             textAlign: 'center',
-                            fontSize: '0.98rem',
-                            color: 'var(--color-text-secondary)',
-                            fontStyle: 'italic',
-                            marginTop: '0.35rem',
-                            lineHeight: 1.5,
+                            fontSize: 'var(--gurbani-current-size, 1.85rem)',
+                            color: 'var(--color-scripture, #1e3a30)',
+                            fontWeight: 500,
+                            lineHeight: 1.8,
                           }}
                         >
-                          {verse.transliteration}
+                          {formattedText}
                         </div>
                       )}
 
@@ -300,13 +297,31 @@ export const HukamnamaPage = () => {
                           className="gurbani-hindi-transliteration"
                           style={{
                             textAlign: 'center',
-                            fontSize: '1.05rem',
-                            color: 'var(--color-text-secondary)',
-                            marginTop: '0.35rem',
-                            lineHeight: 1.55,
+                            fontSize: displayCfg.hindiIsPrimary ? 'var(--gurbani-current-size, 1.85rem)' : '1.05rem',
+                            fontWeight: displayCfg.hindiIsPrimary ? 500 : 400,
+                            color: displayCfg.hindiIsPrimary ? 'var(--color-scripture, #1e3a30)' : 'var(--color-text-secondary)',
+                            marginTop: displayCfg.hindiIsPrimary ? 0 : '0.35rem',
+                            lineHeight: displayCfg.hindiIsPrimary ? 1.8 : 1.55,
                           }}
                         >
                           {verse.hindiTransliteration}
+                        </div>
+                      )}
+
+                      {Boolean(punjlish) && Boolean(verse.transliteration) && (
+                        <div
+                          className="gurbani-transliteration"
+                          style={{
+                            textAlign: 'center',
+                            fontSize: displayCfg.punjlishIsPrimary ? 'var(--gurbani-current-size, 1.85rem)' : '0.98rem',
+                            fontWeight: displayCfg.punjlishIsPrimary ? 500 : 400,
+                            color: displayCfg.punjlishIsPrimary ? 'var(--color-scripture, #1e3a30)' : 'var(--color-text-secondary)',
+                            fontStyle: displayCfg.punjlishIsPrimary ? 'normal' : 'italic',
+                            marginTop: displayCfg.punjlishIsPrimary ? 0 : '0.35rem',
+                            lineHeight: displayCfg.punjlishIsPrimary ? 1.8 : 1.5,
+                          }}
+                        >
+                          {verse.transliteration}
                         </div>
                       )}
 

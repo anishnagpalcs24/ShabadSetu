@@ -40,6 +40,10 @@ h1, h2, h3, h4, h5, h6 {
   font-variant-ligatures: common-ligatures;
 }
 
+.gurbani-hindi-transliteration {
+  font-family: 'Noto Sans Devanagari', var(--font-ui);
+}
+
 [data-theme='dark'] .gurbani-text,
 [data-theme='dark'] .gurbani-verse,
 [data-theme='dark'] .gurbani-script {

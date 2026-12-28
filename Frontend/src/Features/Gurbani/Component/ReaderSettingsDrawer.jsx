@@ -9,6 +9,8 @@ export const ReaderSettingsDrawer = ({ isOpen, onClose }) => {
   const {
     fontSize,
     setFontSize,
+    showGurbani,
+    setShowGurbani,
     larivaar,
     setLarivaar,
     englishTranslation,
@@ -169,6 +171,33 @@ export const ReaderSettingsDrawer = ({ isOpen, onClose }) => {
             </h3>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+              {/* Original Gurmukhi */}
+              <label
+                style={{
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: '0.75rem',
+                  padding: 'var(--space-3)',
+                  borderRadius: 'var(--radius-sm)',
+                  border: '1px solid var(--color-border)',
+                  backgroundColor: showGurbani ? 'var(--color-accent-soft)' : 'var(--color-surface)',
+                  cursor: 'pointer',
+                  transition: 'background-color var(--transition-fast)',
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={showGurbani}
+                  onChange={(e) => setShowGurbani(e.target.checked)}
+                  style={{ marginTop: '0.2rem', accentColor: 'var(--color-accent)' }}
+                />
+                <div>
+                  <div style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--color-text)' }}>
+                    Original Gurbani (ਗੁਰਮੁਖੀ)
+                  </div>
+                </div>
+              </label>
+
               {/* Punjlish (English Transliteration) */}
               <label
                 style={{

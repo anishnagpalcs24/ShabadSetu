@@ -7,6 +7,7 @@ const STORAGE_KEY = 'shabadsetu_guest_prefs';
 const DEFAULT_PREFS = {
   theme: 'light',
   fontSize: 'medium',
+  showGurbani: true,
   larivaar: false,
   englishTranslation: false,
   punjabiTeeka: false,
@@ -61,6 +62,7 @@ export const UserPreferencesProvider = ({ children }) => {
   const value = {
     theme: prefs.theme,
     fontSize: prefs.fontSize,
+    showGurbani: prefs.showGurbani !== false,
     larivaar: prefs.larivaar,
     englishTranslation: prefs.englishTranslation,
     punjabiTeeka: prefs.punjabiTeeka,
@@ -68,6 +70,7 @@ export const UserPreferencesProvider = ({ children }) => {
     hindiTransliteration: prefs.hindiTransliteration,
     toggleTheme,
     setFontSize: (size) => updatePreference('fontSize', size),
+    setShowGurbani: (val) => updatePreference('showGurbani', Boolean(val)),
     setLarivaar: (val) => updatePreference('larivaar', val),
     setEnglishTranslation: (val) => updatePreference('englishTranslation', val),
     setPunjabiTeeka: (val) => updatePreference('punjabiTeeka', val),

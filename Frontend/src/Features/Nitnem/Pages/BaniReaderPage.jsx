@@ -4,7 +4,7 @@ import nitnemApi from '../services/nitnem.api';
 import { useUserPreferences } from '../../Settings/hooks/useUserPreferences';
 import ReaderSettingsDrawer from '../../Gurbani/Component/ReaderSettingsDrawer';
 import BaniAudioOption from '../../AudioPaath/Component/BaniAudioOption';
-import { normalizeVerse } from '../../../Shared/Utils/gurbani';
+import { normalizeVerse, getScriptureDisplayConfig } from '../../../Shared/Utils/gurbani';
 import { BANI_SEO_DATA } from '../../../Shared/Utils/seo';
 import LoadingState from '../../../Shared/Components/LoadingState';
 import ErrorState from '../../../Shared/Components/ErrorState';
@@ -72,6 +72,7 @@ export const BaniReaderPage = () => {
   const {
     fontSize,
     setFontSize,
+    showGurbani,
     larivaar,
     setLarivaar,
     englishTranslation,
@@ -79,6 +80,14 @@ export const BaniReaderPage = () => {
     punjlish,
     hindiTransliteration,
   } = useUserPreferences();
+
+  const displayCfg = getScriptureDisplayConfig({
+    showGurbani,
+    hindiTransliteration,
+    punjlish,
+    englishTranslation,
+    punjabiTeeka,
+  });
 
   const cachedInitial = nitnemApi.getCachedBani(id);
   const [baniData, setBaniData] = useState(() => (cachedInitial?.data || cachedInitial || null));
@@ -345,12 +354,28 @@ export const BaniReaderPage = () => {
             <p>No verses currently loaded for this Bani.</p>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', maxWidth: '780px', margin: '0 auto' }}>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: displayCfg.listGap,
+              maxWidth: '780px',
+              margin: '0 auto',
+            }}
+          >
             {displayVerses.map((verse, idx) => {
               const text = verse.verse || '';
               const en = verse.translation || null;
               const formattedText = larivaar ? text.replace(/\s+/g, '') : text;
               const verseId = verse.id || idx;
+              const hasSubLines = Boolean(
+                (displayCfg.showGurbaniLine &&
+                  ((punjlish && verse.transliteration) ||
+                    (hindiTransliteration && verse.hindiTransliteration))) ||
+                  (displayCfg.hindiIsPrimary && punjlish && verse.transliteration) ||
+                  (englishTranslation && en) ||
+                  (punjabiTeeka && verse.teeka)
+              );
 
               return (
                 <div
@@ -367,52 +392,60 @@ export const BaniReaderPage = () => {
                       route: location.pathname + location.search,
                     })
                   )}
-                  style={{ textAlign: 'center', padding: '0.25rem 0', touchAction: 'manipulation' }}
+                  style={{
+                    textAlign: 'center',
+                    padding: hasSubLines ? '0.2rem 0' : '0.06rem 0',
+                    touchAction: 'manipulation',
+                  }}
                 >
                   {/* Gurmukhi Line */}
-                  <div
-                    className={`gurbani-verse ${larivaar ? 'gurbani-larivaar' : ''}`}
-                    style={{
-                      textAlign: 'center',
-                      fontSize: 'var(--gurbani-current-size, 1.85rem)',
-                      color: 'var(--color-scripture, #1e3a30)',
-                      lineHeight: 1.85,
-                      fontWeight: 500,
-                    }}
-                  >
-                    {formattedText}
-                  </div>
-
-                  {/* Punjlish (English Transliteration) - ONLY rendered when toggled ON */}
-                  {Boolean(punjlish) && verse.transliteration && (
+                  {displayCfg.showGurbaniLine && (
                     <div
-                      className="gurbani-transliteration"
+                      className={`gurbani-verse ${larivaar ? 'gurbani-larivaar' : ''}`}
                       style={{
                         textAlign: 'center',
-                        fontSize: '0.98rem',
-                        color: 'var(--color-text-secondary)',
-                        fontStyle: 'italic',
-                        marginTop: '0.3rem',
-                        lineHeight: 1.45,
+                        fontSize: 'var(--gurbani-current-size, 1.85rem)',
+                        color: 'var(--color-scripture, #1e3a30)',
+                        lineHeight: hasSubLines ? 1.8 : 1.6,
+                        fontWeight: 500,
                       }}
                     >
-                      {verse.transliteration}
+                      {formattedText}
                     </div>
                   )}
 
-                  {/* Hindi Transliteration (Devanagari) - ONLY rendered when toggled ON */}
+                  {/* Hindi Transliteration (Devanagari) - Primary Medium when Gurmukhi is OFF */}
                   {Boolean(hindiTransliteration) && verse.hindiTransliteration && (
                     <div
                       className="gurbani-hindi-transliteration"
                       style={{
                         textAlign: 'center',
-                        fontSize: '1.05rem',
-                        color: 'var(--color-text-secondary)',
-                        marginTop: '0.3rem',
-                        lineHeight: 1.55,
+                        fontSize: displayCfg.hindiIsPrimary ? 'var(--gurbani-current-size, 1.85rem)' : '1.05rem',
+                        fontWeight: displayCfg.hindiIsPrimary ? 500 : 400,
+                        color: displayCfg.hindiIsPrimary ? 'var(--color-scripture, #1e3a30)' : 'var(--color-text-secondary)',
+                        marginTop: displayCfg.hindiIsPrimary ? 0 : '0.3rem',
+                        lineHeight: displayCfg.hindiIsPrimary ? (hasSubLines ? 1.8 : 1.6) : 1.55,
                       }}
                     >
                       {verse.hindiTransliteration}
+                    </div>
+                  )}
+
+                  {/* Punjlish (English Transliteration) - Bold Primary if alone when Gurmukhi & Hindi OFF */}
+                  {Boolean(punjlish) && verse.transliteration && (
+                    <div
+                      className="gurbani-transliteration"
+                      style={{
+                        textAlign: 'center',
+                        fontSize: displayCfg.punjlishIsPrimary ? 'var(--gurbani-current-size, 1.85rem)' : '0.98rem',
+                        fontWeight: displayCfg.punjlishIsPrimary ? 500 : 400,
+                        color: displayCfg.punjlishIsPrimary ? 'var(--color-scripture, #1e3a30)' : 'var(--color-text-secondary)',
+                        fontStyle: displayCfg.punjlishIsPrimary ? 'normal' : 'italic',
+                        marginTop: displayCfg.punjlishIsPrimary ? 0 : '0.3rem',
+                        lineHeight: displayCfg.punjlishIsPrimary ? (hasSubLines ? 1.8 : 1.6) : 1.45,
+                      }}
+                    >
+                      {verse.transliteration}
                     </div>
                   )}
 

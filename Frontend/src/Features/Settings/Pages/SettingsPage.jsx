@@ -7,6 +7,8 @@ export const SettingsPage = () => {
     toggleTheme,
     fontSize,
     setFontSize,
+    showGurbani,
+    setShowGurbani,
     larivaar,
     setLarivaar,
     englishTranslation,
@@ -106,6 +108,21 @@ export const SettingsPage = () => {
             <h2 style={{ fontSize: '1.25rem', marginBottom: '1rem' }}>Scripture & Translations</h2>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  style={{ marginTop: '0.25rem' }}
+                  checked={showGurbani}
+                  onChange={(e) => setShowGurbani(e.target.checked)}
+                />
+                <div>
+                  <strong>Original Gurbani (ਗੁਰਮੁਖੀ)</strong>
+                  <p style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>
+                    Display the original Gurmukhi scripture lines when reading Banis and Angs.
+                  </p>
+                </div>
+              </label>
+
               <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', cursor: 'pointer' }}>
                 <input
                   type="checkbox"
