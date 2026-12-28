@@ -124,6 +124,11 @@
 }
 
 .reader-fontsize-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  min-height: 26px;
   background-color: var(--color-surface);
   color: var(--color-text);
   border: none;
@@ -303,6 +308,8 @@
   }
 
   .reader-fontsize-btn {
+    min-width: 26px;
+    min-height: 28px;
     padding: 0.25rem 0.42rem;
     font-size: 0.7rem;
   }
@@ -344,6 +351,8 @@
   }
 
   .reader-fontsize-btn {
+    min-width: 24px;
+    min-height: 26px;
     padding: 0.2rem 0.3rem;
     font-size: 0.66rem;
   }

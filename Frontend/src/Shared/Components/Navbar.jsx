@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useUserPreferences } from '../../Features/Settings/hooks/useUserPreferences';
 import {
+  IconSearch,
   IconSun,
   IconMoon,
   IconMenu,
@@ -55,6 +56,16 @@ export const Navbar = () => {
 
         {/* Action Controls */}
         <div className="navbar-actions">
+          {/* Quick Search Link */}
+          <Link
+            to="/search"
+            className="btn btn-icon btn-ghost"
+            title="Search Gurbani"
+            aria-label="Search Gurbani"
+          >
+            <IconSearch size={18} />
+          </Link>
+
           {/* Theme Toggle Button */}
           <button
             type="button"

@@ -16,7 +16,6 @@ import {
   IconArrowLeft,
   IconArrowRight,
   IconCalendar,
-  IconRefresh,
   IconSettings,
 } from '../../../Shared/Components/Icons';
 
@@ -29,9 +28,7 @@ export const HukamnamaPage = () => {
     larivaar,
     setLarivaar,
     englishTranslation,
-    setEnglishTranslation,
     punjabiTeeka,
-    setPunjabiTeeka,
     punjlish,
     hindiTransliteration,
   } = useUserPreferences();
@@ -48,33 +45,10 @@ export const HukamnamaPage = () => {
   const [hukamnama, setHukamnama] = useState(() => cached);
   const [loading, setLoading] = useState(() => !cached);
   const [error, setError] = useState(null);
-  const [showEnglish, setShowEnglish] = useState(true);
-  const [showPunjabi, setShowPunjabi] = useState(true);
   const [showSettingsDrawer, setShowSettingsDrawer] = useState(false);
   const [selectedLibraryVerse, setSelectedLibraryVerse] = useState(null);
   const { getDoubleTapHandlers } = useDoubleTap();
   const isToolbarVisible = useScrollDirection();
-
-  const activeEnglish = Boolean(showEnglish && englishTranslation);
-  const activePunjabi = Boolean(showPunjabi && punjabiTeeka);
-
-  const handleToggleEnglish = () => {
-    if (!englishTranslation) {
-      setEnglishTranslation(true);
-      setShowEnglish(true);
-    } else {
-      setShowEnglish((prev) => !prev);
-    }
-  };
-
-  const handleTogglePunjabi = () => {
-    if (!punjabiTeeka) {
-      setPunjabiTeeka(true);
-      setShowPunjabi(true);
-    } else {
-      setShowPunjabi((prev) => !prev);
-    }
-  };
 
   const loadHukamnama = useCallback(async (force = false) => {
     if (!hukamnamaApi.getCachedToday() || force) {
@@ -130,7 +104,7 @@ export const HukamnamaPage = () => {
             <button
               type="button"
               onClick={() => setLarivaar(!larivaar)}
-              className={`hukam-filter-pill ${larivaar ? 'is-active' : ''}`}
+              className={`btn btn-sm reader-larivaar-btn ${larivaar ? 'btn-primary' : 'btn-secondary'}`}
               title="Toggle Larivaar continuous script mode"
             >
               ਲੜੀਵਾਰ {larivaar ? 'On' : 'Off'}
@@ -138,36 +112,10 @@ export const HukamnamaPage = () => {
 
             <button
               type="button"
-              onClick={handleToggleEnglish}
-              className={`hukam-filter-pill ${activeEnglish ? 'is-active' : ''}`}
-            >
-              English
-            </button>
-
-            <button
-              type="button"
-              onClick={handleTogglePunjabi}
-              className={`hukam-filter-pill ${activePunjabi ? 'is-active' : ''}`}
-            >
-              ਪੰਜਾਬੀ ਟੀਕਾ
-            </button>
-
-            <button
-              type="button"
-              onClick={() => loadHukamnama(true)}
-              className="btn btn-secondary btn-icon btn-sm reader-settings-btn"
-              title="Refresh Hukamnama"
-              aria-label="Refresh Hukamnama"
-            >
-              <IconRefresh size={15} />
-            </button>
-
-            <button
-              type="button"
               onClick={() => setShowSettingsDrawer(true)}
               className="btn btn-secondary btn-icon btn-sm reader-settings-btn"
-              title="Reader settings"
-              aria-label="Reader settings"
+              title="Reader Settings"
+              aria-label="Reader Settings"
             >
               <IconSettings size={16} />
             </button>
@@ -325,7 +273,7 @@ export const HukamnamaPage = () => {
                         </div>
                       )}
 
-                      {activeEnglish && Boolean(verse.translation) && (
+                      {Boolean(englishTranslation) && Boolean(verse.translation) && (
                         <div
                           className="gurbani-translation"
                           style={{
@@ -340,7 +288,7 @@ export const HukamnamaPage = () => {
                         </div>
                       )}
 
-                      {activePunjabi && Boolean(verse.teeka) && (
+                      {Boolean(punjabiTeeka) && Boolean(verse.teeka) && (
                         <div
                           className="gurbani-punjabi-teeka gurbani-text"
                           lang="pa"

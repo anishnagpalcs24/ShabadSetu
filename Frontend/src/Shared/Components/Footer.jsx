@@ -25,7 +25,7 @@ export const Footer = () => {
 
           {/* Quick Explore */}
           <div>
-            <h4 className="footer-section-title">Scriptures & Reader</h4>
+            <h2 className="footer-section-title">Scriptures & Reader</h2>
             <ul className="footer-nav-list">
               <li>
                 <Link to="/reader" className="footer-nav-link">
@@ -67,7 +67,7 @@ export const Footer = () => {
 
           {/* Resources & Tools */}
           <div>
-            <h4 className="footer-section-title">Study & Personalization</h4>
+            <h2 className="footer-section-title">Study & Personalization</h2>
             <ul className="footer-nav-list">
               <li>
                 <Link to="/library" className="footer-nav-link">
@@ -84,7 +84,7 @@ export const Footer = () => {
 
           {/* Information & Policies */}
           <div>
-            <h4 className="footer-section-title">About &amp; Policies</h4>
+            <h2 className="footer-section-title">About &amp; Policies</h2>
             <ul className="footer-nav-list">
               <li>
                 <Link to="/about" className="footer-nav-link">

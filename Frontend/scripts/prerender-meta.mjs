@@ -173,6 +173,8 @@ function buildStaticBodyHtml(routePath, meta) {
         <div class="container">
           <p>ShabadSetu (Shabad Setu) — Digital Gurbani Sanctuary · Built by Anish Nagpal</p>
           <nav aria-label="Footer navigation">
+            <a href="/hukamnama">Daily Hukamnama</a> ·
+            <a href="/faq">Guide &amp; FAQ</a> ·
             <a href="/about">About ShabadSetu</a> ·
             <a href="/privacy">Privacy Policy</a> ·
             <a href="/terms">Terms</a> ·

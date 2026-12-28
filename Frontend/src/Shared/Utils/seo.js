@@ -128,23 +128,23 @@ const AUDIO_SEO_DATA = {
   },
   'tav-prasad-savaiye': {
     name: 'Tav-Prasad Savaiye Audio Paath',
-    desc: 'Listen to Tav-Prasad Savaiye Audio Paath online on ShabadSetu.',
+    desc: 'Listen to Tav-Prasad Savaiye Audio Paath online on ShabadSetu. Peaceful morning Nitnem recitation of Guru Gobind Singh Ji’s ten Savaiye.',
   },
   'chaupai-sahib': {
     name: 'Chaupai Sahib Audio Paath',
-    desc: 'Listen to Chaupai Sahib Audio Paath online on ShabadSetu.',
+    desc: 'Listen to Chaupai Sahib (Benti Chaupai) Audio Paath online on ShabadSetu. Calm daily Nitnem recitation composed by Guru Gobind Singh Ji.',
   },
   'anand-sahib': {
     name: 'Anand Sahib Audio Paath',
-    desc: 'Listen to Anand Sahib Audio Paath online on ShabadSetu.',
+    desc: 'Listen to Anand Sahib Audio Paath online on ShabadSetu. Peaceful recitation of the Song of Bliss in Raag Ramkali by Guru Amar Das Ji.',
   },
   'rehras-sahib': {
     name: 'Rehras Sahib Audio Paath',
-    desc: 'Listen to Rehras Sahib evening Audio Paath online on ShabadSetu.',
+    desc: 'Listen to Rehras Sahib evening Audio Paath online on ShabadSetu. Calm recitation of the traditional Sikh evening prayer of gratitude.',
   },
   'kirtan-sohila': {
     name: 'Kirtan Sohila Audio Paath',
-    desc: 'Listen to Kirtan Sohila nighttime Audio Paath online on ShabadSetu.',
+    desc: 'Listen to Kirtan Sohila nighttime Audio Paath online on ShabadSetu. Serene bedtime Nitnem recitation of five Shabads before rest.',
   },
   'sukhmani-sahib': {
     name: 'Sukhmani Sahib Audio Paath',
@@ -152,7 +152,7 @@ const AUDIO_SEO_DATA = {
   },
   'mool-mantar': {
     name: 'Mool Mantar Audio Paath',
-    desc: 'Listen to Mool Mantar Audio Paath online on ShabadSetu.',
+    desc: 'Listen to Mool Mantar Audio Paath online on ShabadSetu. Peaceful recitation of the opening verse of Sri Guru Granth Sahib Ji.',
   },
 };
 
@@ -191,7 +191,7 @@ const ROUTE_SEO = {
     ],
   },
   '/sundargutka': {
-    title: 'Sundar Gutka Online (Sukhmani Sahib, Asa Ki Vaar & Banis) — ShabadSetu',
+    title: 'Sundar Gutka – Sukhmani Sahib & 17 Banis | ShabadSetu',
     description:
       'Explore Sundar Gutka online on ShabadSetu including Sukhmani Sahib, Asa Ki Vaar, Salok Mahalla 9, Dukh Bhanjani Sahib, Aarti, Ardaas, and 17 sacred Banis.',
     breadcrumbs: [
@@ -229,7 +229,7 @@ const ROUTE_SEO = {
   '/about': {
     title: 'About ShabadSetu — Gurbani & Sikh Scripture Platform',
     description:
-      'About ShabadSetu (https://www.shabadsetu.in/) — an independent Gurbani and Sikh scripture platform for Sri Guru Granth Sahib Ji, Nitnem, Sundar Gutka, Audio Paath, and Sehaj Paath.',
+      'About ShabadSetu — an independent Gurbani and Sikh scripture platform for Sri Guru Granth Sahib Ji, Nitnem, Sundar Gutka, Audio Paath, and Sehaj Paath.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'About', path: '/about' },
@@ -237,7 +237,8 @@ const ROUTE_SEO = {
   },
   '/contact': {
     title: 'Contact ShabadSetu',
-    description: 'Contact the ShabadSetu team for support, feedback, or questions.',
+    description:
+      'Contact the ShabadSetu team for website or mobile app support, Gurbani feedback, bug reports, or general questions about our platform.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'Contact', path: '/contact' },
@@ -245,7 +246,8 @@ const ROUTE_SEO = {
   },
   '/privacy': {
     title: 'Privacy Policy — ShabadSetu',
-    description: 'Read the Privacy Policy for ShabadSetu Website and ShabadSetu Mobile.',
+    description:
+      'Read the Privacy Policy for ShabadSetu Website and ShabadSetu Mobile, covering analytics, local storage, permissions, and how user data is handled.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'Privacy Policy', path: '/privacy' },
@@ -253,7 +255,8 @@ const ROUTE_SEO = {
   },
   '/terms': {
     title: 'Terms of Service — ShabadSetu',
-    description: 'Read the Terms of Service for ShabadSetu Website and ShabadSetu Mobile.',
+    description:
+      'Read the Terms of Service for ShabadSetu Website and ShabadSetu Mobile regarding scripture access, audio streaming, acceptable use, and disclaimers.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'Terms', path: '/terms' },
@@ -261,7 +264,8 @@ const ROUTE_SEO = {
   },
   '/refund-policy': {
     title: 'Seva & Refund Policy — ShabadSetu',
-    description: 'Read the voluntary Seva and Refund Policy for ShabadSetu.',
+    description:
+      'Read the voluntary Seva and Refund Policy for ShabadSetu, explaining contribution processing, cancellation terms, and how to request support.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'Refund Policy', path: '/refund-policy' },
@@ -392,14 +396,9 @@ export function resolveRouteSeo(pathname = '/') {
     const isCoreNitnem = numId >= 1 && numId <= 7;
     const canonicalPath = isCoreNitnem ? `/nitnem/bani/${id}` : `/sundargutka/bani/${id}`;
     const name = info?.name || `Bani ${id}`;
-    let title;
-    if (numId >= 3) {
-      const baseTitle = info?.gurmukhi ? `${name} (${info.gurmukhi})` : name;
-      const withSection = `${baseTitle} | Gurbani — ShabadSetu`;
-      title = withSection.length <= 60 ? withSection : `${baseTitle} — ShabadSetu`;
-    } else {
-      title = `${name} Online (${info?.gurmukhi ? `${info.gurmukhi} · ` : ''}Gurmukhi & Meaning) — ShabadSetu`;
-    }
+    const baseTitle = info?.gurmukhi ? `${name} (${info.gurmukhi})` : name;
+    const withSection = `${baseTitle} | ${isCoreNitnem ? 'Nitnem' : 'Gurbani'} — ShabadSetu`;
+    const title = withSection.length <= 60 ? withSection : `${baseTitle} — ShabadSetu`;
     const description =
       info?.desc ||
       `Read ${name} online with Gurmukhi, transliteration, and translation on ShabadSetu.`;
