@@ -277,9 +277,40 @@ const ROUTE_SEO = {
     noindex: true,
   },
   '/progress': {
-    title: 'Sehaj Paath Progress — ShabadSetu',
-    description: 'Track your personal Sehaj Paath reading progress on ShabadSetu.',
-    noindex: true,
+    title: 'Sehaj Paath Tracker (1,430 Angs) — ShabadSetu',
+    description:
+      'Track your Sehaj Paath across all 1,430 Angs of Sri Guru Granth Sahib Ji with calendar history, completion stats, and direct Reader links on ShabadSetu.',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Sehaj Paath Tracker', path: '/progress' },
+    ],
+    extraSchema: {
+      '@type': 'WebApplication',
+      name: 'ShabadSetu Sehaj Paath Tracker',
+      url: `${SITE_ORIGIN}/progress`,
+      applicationCategory: 'LifestyleApplication',
+      operatingSystem: 'Any',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+      publisher: { '@id': `${SITE_ORIGIN}/#organization` },
+    },
+  },
+  '/simran': {
+    title: 'Waheguru Simran Counter — Daily Jaap | ShabadSetu',
+    description:
+      'Use the free Waheguru Simran Counter on ShabadSetu with daily goals (13, 130, 1300, or custom), progress ring, and automatic local-day saving.',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Waheguru Simran Counter', path: '/simran' },
+    ],
+    extraSchema: {
+      '@type': 'WebApplication',
+      name: 'ShabadSetu Waheguru Simran Counter',
+      url: `${SITE_ORIGIN}/simran`,
+      applicationCategory: 'LifestyleApplication',
+      operatingSystem: 'Any',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+      publisher: { '@id': `${SITE_ORIGIN}/#organization` },
+    },
   },
   '/settings': {
     title: 'Reading Settings — ShabadSetu',

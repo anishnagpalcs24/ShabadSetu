@@ -216,6 +216,42 @@ export const HUKAMNAMA_AEO = {
   ],
 };
 
+export const SEHAJ_PAATH_AEO = {
+  heading: 'Sehaj Paath Tracker (1,430 Angs)',
+  intro: [
+    'A Sehaj Paath is a gradual, complete reading of Sri Guru Granth Sahib Ji (all 1,430 Angs) at one’s own pace. The ShabadSetu Sehaj Paath Tracker lets you record completed Angs, jump straight to your next unread Ang in the Gurbani Reader, view monthly calendar logs, and archive Sampooran completions.',
+    'All Sehaj Paath progress is stored privately in your browser without requiring an account.',
+  ],
+  faqs: [
+    {
+      q: 'What is a Sehaj Paath?',
+      a: 'A Sehaj Paath is a slow, unhurried, complete reading of Sri Guru Granth Sahib Ji across all 1,430 Angs, traditionally completed at a personal daily pace.',
+    },
+    {
+      q: 'How does the ShabadSetu Sehaj Paath Tracker save my progress?',
+      a: 'Progress, completed Angs, daily reading logs, and Sampooran completion counts are saved locally in your browser storage—no login or account is required. You can also mark Angs complete directly from the Gurbani Reader.',
+    },
+  ],
+};
+
+export const SIMRAN_AEO = {
+  heading: 'Waheguru Simran Counter',
+  intro: [
+    'The ShabadSetu Waheguru Simran Counter is a calm, distraction-free daily reflection counter designed for Naam Simran. Tap the circle, click the button, or press Space on desktop after each repetition.',
+    'Choose a preset daily goal (13, 130, or 1300) or enter a custom target up to 99,999. Your count saves automatically on your device and resets fresh each local calendar day.',
+  ],
+  faqs: [
+    {
+      q: 'How do I use the Waheguru Simran Counter on ShabadSetu?',
+      a: 'Open the Waheguru Simran page and tap the circle, click "Count Waheguru", or press Space on desktop to log each repetition. Select a preset goal (13, 130, 1300) or type a custom daily target.',
+    },
+    {
+      q: 'Does my Simran count reset automatically?',
+      a: 'Yes. Your repetition count is saved locally for the current calendar day and automatically starts fresh at 0 the next local day, while preserving your chosen daily goal.',
+    },
+  ],
+};
+
 export function getRouteAeoData(pathname = '/') {
   const clean = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
   if (clean === '/faq') {
@@ -227,6 +263,8 @@ export function getRouteAeoData(pathname = '/') {
         ...NITNEM_AEO.faqs,
         ...SUNDAR_GUTKA_AEO.faqs,
         ...HUKAMNAMA_AEO.faqs,
+        ...SEHAJ_PAATH_AEO.faqs,
+        ...SIMRAN_AEO.faqs,
         ...SEARCH_AEO.faqs,
         ...AUDIO_AEO.faqs,
       ],

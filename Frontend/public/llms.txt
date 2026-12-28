@@ -11,6 +11,8 @@
 - [Gurbani Reader](https://www.shabadsetu.in/reader): Read Sri Guru Granth Sahib Ji online by Ang (1–1430) with Gurmukhi, transliteration, and English/Punjabi translations.
 - [Gurbani Search](https://www.shabadsetu.in/search): Search Gurbani in Punjabi (Gurmukhi), Hindi (Devanagari), or English by first letters, full words, or Ang number.
 - [Daily Hukamnama](https://www.shabadsetu.in/hukamnama): Read today's Daily Hukamnama from Sri Harmandir Sahib in Gurmukhi with transliteration and English meaning.
+- [Sehaj Paath Tracker](https://www.shabadsetu.in/progress): Track reading progress across all 1,430 Angs of Sri Guru Granth Sahib Ji with monthly calendar logs and Reader shortcuts.
+- [Waheguru Simran Counter](https://www.shabadsetu.in/simran): Daily reflection counter with preset (13, 130, 1300) and custom goals saved privately in the browser.
 - [Daily Nitnem](https://www.shabadsetu.in/nitnem): Core daily Sikh prayers.
   - [Japji Sahib](https://www.shabadsetu.in/nitnem/bani/1)
   - [Jaap Sahib](https://www.shabadsetu.in/nitnem/bani/2)

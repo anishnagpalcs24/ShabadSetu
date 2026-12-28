@@ -922,3 +922,102 @@
   font-size: 0.86rem;
   font-weight: 600;
 }
+
+/* ============================================================
+   DAILY PRACTICE CARDS (Sehaj Paath Tracker & Waheguru Simran)
+   ============================================================ */
+.home-practice-section {
+  max-width: 720px;
+  margin: var(--space-6) auto 0;
+}
+
+.home-practice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+}
+
+.home-practice-card {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1.05rem 1.15rem;
+  border-radius: 16px;
+  border: 1px solid rgba(158, 115, 48, 0.24);
+  background-color: var(--color-surface);
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-fast), border-color var(--transition-fast),
+    background-color var(--transition-fast);
+
+  &:hover {
+    border-color: var(--color-accent);
+    background-color: var(--color-surface-hover);
+    transform: translateY(-1px);
+  }
+
+  [data-theme='dark'] & {
+    border-color: rgba(196, 162, 89, 0.28);
+  }
+}
+
+.home-practice-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background-color: var(--color-selected-bg);
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &.is-gold {
+    background-color: var(--color-accent-soft);
+    color: #9e7330;
+  }
+
+  [data-theme='dark'] & {
+    color: var(--color-accent);
+  }
+}
+
+.home-practice-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.home-practice-title {
+  margin: 0 0 0.18rem;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  line-height: 1.25;
+
+  [data-theme='dark'] & {
+    color: var(--color-text);
+  }
+}
+
+.home-practice-desc {
+  margin: 0;
+  font-size: 0.81rem;
+  color: var(--color-text-secondary);
+  line-height: 1.35;
+}
+
+.home-practice-arrow {
+  flex-shrink: 0;
+  color: #9e7330;
+  display: flex;
+  align-items: center;
+
+  [data-theme='dark'] & {
+    color: var(--color-accent);
+  }
+}

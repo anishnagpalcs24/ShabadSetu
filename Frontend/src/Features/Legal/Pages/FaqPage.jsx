@@ -7,6 +7,8 @@ import {
   NITNEM_AEO,
   SUNDAR_GUTKA_AEO,
   HUKAMNAMA_AEO,
+  SEHAJ_PAATH_AEO,
+  SIMRAN_AEO,
   SEARCH_AEO,
   AUDIO_AEO,
   BANI_AEO_FACTS,
@@ -69,6 +71,23 @@ export const FaqPage = () => {
           { to: '/hukamnama', label: "Open Today's Hukamnama" },
           { to: '/reader', label: 'Gurbani Reader' },
         ]}
+      />
+
+      <AeoSection
+        heading={SEHAJ_PAATH_AEO.heading}
+        intro={SEHAJ_PAATH_AEO.intro}
+        faqs={SEHAJ_PAATH_AEO.faqs}
+        links={[
+          { to: '/progress', label: 'Open Sehaj Paath Tracker' },
+          { to: '/reader', label: 'Gurbani Reader' },
+        ]}
+      />
+
+      <AeoSection
+        heading={SIMRAN_AEO.heading}
+        intro={SIMRAN_AEO.intro}
+        faqs={SIMRAN_AEO.faqs}
+        links={[{ to: '/simran', label: 'Open Waheguru Simran Counter' }]}
       />
 
       <AeoSection

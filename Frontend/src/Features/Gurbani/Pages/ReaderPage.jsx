@@ -16,8 +16,14 @@ import '../Styles/gurbani.scss';
 import {
   IconArrowLeft,
   IconArrowRight,
+  IconCheck,
   IconSettings,
 } from '../../../Shared/Components/Icons';
+import {
+  SEHAJ_PAATH_STORAGE_KEY,
+  loadSehajPaathState,
+  toggleAngCompleted,
+} from '../../Progress/services/sehajPaathStorage';
 
 export const ReaderPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -74,7 +80,36 @@ export const ReaderPage = () => {
   const [pageInput, setPageInput] = useState(page);
   const [showSettingsDrawer, setShowSettingsDrawer] = useState(false);
   const [activeHighlight, setActiveHighlight] = useState(highlightId || highlightLineNo || null);
+  const [sehajCompleted, setSehajCompleted] = useState(() =>
+    source === 'G' ? loadSehajPaathState().completedAngs.includes(Number(page)) : false
+  );
   const isToolbarVisible = useScrollDirection();
+
+  useEffect(() => {
+    const syncSehaj = () => {
+      if (source !== 'G') {
+        setSehajCompleted(false);
+        return;
+      }
+      setSehajCompleted(loadSehajPaathState().completedAngs.includes(Number(page)));
+    };
+    syncSehaj();
+    const handleStorage = (e) => {
+      if (!e.key || e.key === SEHAJ_PAATH_STORAGE_KEY) {
+        syncSehaj();
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, [page, source]);
+
+  const handleToggleSehajAng = () => {
+    if (source !== 'G') return;
+    const nextDone = !sehajCompleted;
+    setSehajCompleted(nextDone);
+    const updated = toggleAngCompleted(Number(page), nextDone);
+    setSehajCompleted(updated.completedAngs.includes(Number(page)));
+  };
 
   const topRef = useRef(null);
 
@@ -621,10 +656,43 @@ export const ReaderPage = () => {
           </div>
         )}
 
+        {/* Sehaj Paath Ang Completion Toggle (Sri Guru Granth Sahib Ji only) */}
+        {source === 'G' && (
+          <div style={{ marginTop: 'var(--space-10)', display: 'flex', justifyContent: 'center' }}>
+            <button
+              type="button"
+              onClick={handleToggleSehajAng}
+              aria-pressed={sehajCompleted}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '0.5rem',
+                padding: '0.62rem 1.25rem',
+                borderRadius: '10px',
+                fontSize: '0.88rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                border: `1px solid ${sehajCompleted ? 'var(--color-accent)' : 'var(--color-border)'}`,
+                backgroundColor: sehajCompleted ? 'var(--color-accent-soft)' : 'var(--color-surface)',
+                color: sehajCompleted ? '#9e7330' : 'var(--color-text)',
+                transition: 'background-color 150ms ease, border-color 150ms ease',
+              }}
+            >
+              <IconCheck size={16} />
+              <span>
+                {sehajCompleted
+                  ? `Ang ${page} Completed in Sehaj Paath`
+                  : `Mark Ang ${page} Complete in Sehaj Paath`}
+              </span>
+            </button>
+          </div>
+        )}
+
         {/* Bottom Ang Navigation Pagination */}
         <div
           style={{
-            marginTop: 'var(--space-12)',
+            marginTop: source === 'G' ? 'var(--space-5)' : 'var(--space-12)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',

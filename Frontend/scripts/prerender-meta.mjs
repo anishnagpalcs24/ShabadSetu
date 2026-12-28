@@ -94,7 +94,33 @@ function buildStaticBodyHtml(routePath, meta) {
           <li><a href="/sundargutka">Sundar Gutka</a> — 17 sacred Banis including Sukhmani Sahib and Asa Ki Vaar</li>
           <li><a href="/search">Gurbani Search</a> — Search in Punjabi (Gurmukhi), Hindi (Devanagari), or English</li>
           <li><a href="/audio">Audio Paath</a> — Listen to devotional Bani recitations online</li>
+          <li><a href="/progress">Sehaj Paath Tracker</a> — Track reading across all 1,430 Angs locally</li>
+          <li><a href="/simran">Waheguru Simran Counter</a> — Daily reflection counter with custom goals</li>
         </ul>
+      </section>`;
+  } else if (routePath === '/progress') {
+    extraSection = `
+      <section>
+        <h2>Features</h2>
+        <ul>
+          <li>Track completed Angs across all 1,430 Angs of Sri Guru Granth Sahib Ji</li>
+          <li>Jump to or mark any Ang complete directly from the tracker or Reader</li>
+          <li>Monthly calendar reading log and recent daily history</li>
+          <li>Archive Sampooran completions and begin a fresh Sehaj Paath</li>
+        </ul>
+        <p><a href="/reader">Open Gurbani Reader</a> · <a href="/simran">Waheguru Simran Counter</a> · <a href="/faq">Sehaj Paath FAQ</a></p>
+      </section>`;
+  } else if (routePath === '/simran') {
+    extraSection = `
+      <section>
+        <h2>Features</h2>
+        <ul>
+          <li>Interactive circular repetition counter with goal progress ring</li>
+          <li>Preset daily goals (13, 130, 1300) or custom target up to 99,999</li>
+          <li>Saved privately on your device with automatic local-day reset</li>
+          <li>Keyboard support (Spacebar) on desktop</li>
+        </ul>
+        <p><a href="/progress">Sehaj Paath Tracker</a> · <a href="/nitnem">Daily Nitnem</a> · <a href="/faq">Simran FAQ</a></p>
       </section>`;
   } else if (routePath === '/nitnem') {
     extraSection = `
@@ -174,6 +200,8 @@ function buildStaticBodyHtml(routePath, meta) {
           <p>ShabadSetu (Shabad Setu) — Digital Gurbani Sanctuary · Built by Anish Nagpal</p>
           <nav aria-label="Footer navigation">
             <a href="/hukamnama">Daily Hukamnama</a> ·
+            <a href="/progress">Sehaj Paath</a> ·
+            <a href="/simran">Waheguru Simran</a> ·
             <a href="/faq">Guide &amp; FAQ</a> ·
             <a href="/about">About ShabadSetu</a> ·
             <a href="/privacy">Privacy Policy</a> ·

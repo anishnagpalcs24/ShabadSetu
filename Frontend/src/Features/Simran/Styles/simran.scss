@@ -1,0 +1,639 @@
+/* Waheguru Simran Counter Styles — mirrors mobile SimranCounterScreen with calm web polish */
+
+@keyframes simranTapPulse {
+  0% {
+    transform: scale(0.95);
+  }
+  55% {
+    transform: scale(1.015);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes simranHalo1 {
+  0% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  16% {
+    opacity: 0.65;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.38);
+  }
+}
+
+@keyframes simranHalo2 {
+  0% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  14% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.24);
+  }
+}
+
+@keyframes simranSpark {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--spark-angle)) translateX(106px) scale(0.4);
+  }
+  20% {
+    opacity: 1;
+    transform: rotate(var(--spark-angle)) translateX(120px) scale(1.2);
+  }
+  85% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--spark-angle)) translateX(144px) scale(0.35);
+  }
+}
+
+@keyframes simranBannerIn {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.simran-page {
+  padding: var(--space-8) 0 var(--space-16);
+  background-color: var(--color-background);
+  min-height: 75vh;
+
+  @media (max-width: 640px) {
+    padding: var(--space-5) 0 var(--space-12);
+  }
+}
+
+.simran-container {
+  max-width: 540px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.simran-card {
+  width: 100%;
+  background-color: var(--color-surface);
+  border: 1px solid rgba(158, 115, 48, 0.22);
+  border-radius: 22px;
+  padding: var(--space-8) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  box-shadow: 0 3px 12px rgba(22, 45, 36, 0.06);
+
+  [data-theme='dark'] & {
+    border-color: rgba(196, 162, 89, 0.28);
+    box-shadow: var(--shadow-md);
+  }
+
+  @media (max-width: 480px) {
+    padding: var(--space-6) var(--space-4);
+    border-radius: 18px;
+  }
+}
+
+.simran-eyebrow-pill {
+  background-color: #eef5f1;
+  border: 1px solid rgba(30, 70, 57, 0.18);
+  border-radius: var(--radius-full);
+  padding: 0.28rem 0.9rem;
+
+  [data-theme='dark'] & {
+    background-color: rgba(196, 162, 89, 0.12);
+    border-color: rgba(196, 162, 89, 0.34);
+  }
+}
+
+.simran-eyebrow {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--color-primary);
+
+  [data-theme='dark'] & {
+    color: var(--color-accent);
+  }
+}
+
+.simran-title {
+  margin: 0;
+  font-family: var(--font-editorial);
+  font-size: clamp(1.55rem, 3vw, 1.85rem);
+  font-weight: 600;
+  color: var(--color-primary);
+  text-align: center;
+  line-height: 1.25;
+
+  [data-theme='dark'] & {
+    color: var(--color-text);
+  }
+}
+
+.simran-subtitle {
+  margin: -0.35rem 0 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+  text-align: center;
+  max-width: 390px;
+}
+
+/* Ring Stage */
+.simran-ring-stage {
+  position: relative;
+  width: 236px;
+  height: 236px;
+  margin: var(--space-2) 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.simran-burst-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.simran-celebration-halo {
+  position: absolute;
+  width: 236px;
+  height: 236px;
+  border-radius: 50%;
+  border: 2px solid var(--color-success);
+
+  &.halo-1 {
+    border-color: var(--color-success);
+    animation: simranHalo1 950ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  &.halo-2 {
+    border-color: #9e7330;
+    animation: simranHalo2 950ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+
+    [data-theme='dark'] & {
+      border-color: var(--color-accent);
+    }
+  }
+}
+
+.simran-spark-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  animation: simranSpark 950ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+
+  &.is-gold {
+    background-color: #9e7330;
+
+    [data-theme='dark'] & {
+      background-color: var(--color-accent);
+    }
+  }
+
+  &.is-green {
+    background-color: var(--color-success);
+  }
+}
+
+.simran-ring-container {
+  position: relative;
+  width: 236px;
+  height: 236px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  box-sizing: border-box;
+
+  &.is-pulsing {
+    animation: simranTapPulse 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+.simran-ring-svg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.simran-ring-track {
+  stroke: rgba(30, 70, 57, 0.12);
+
+  [data-theme='dark'] & {
+    stroke: rgba(255, 255, 255, 0.1);
+  }
+}
+
+.simran-ring-progress {
+  stroke: var(--color-primary);
+  transition: stroke-dashoffset 220ms var(--ease-out), stroke 220ms var(--ease-out);
+
+  &.is-complete {
+    stroke: var(--color-success);
+  }
+
+  [data-theme='dark'] & {
+    stroke: var(--color-accent);
+
+    &.is-complete {
+      stroke: var(--color-success);
+    }
+  }
+}
+
+.simran-counter-circle {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 1px solid rgba(30, 70, 57, 0.22);
+  background-color: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 4px 18px rgba(36, 72, 61, 0.06);
+  transition: transform var(--transition-fast), border-color var(--transition-fast),
+    background-color var(--transition-fast);
+
+  &:hover {
+    background-color: var(--color-surface-hover);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &.is-complete {
+    border-color: rgba(47, 111, 79, 0.48);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 4px;
+  }
+
+  [data-theme='dark'] & {
+    background-color: #13201b;
+    border-color: rgba(196, 162, 89, 0.32);
+
+    &.is-complete {
+      border-color: rgba(74, 168, 124, 0.5);
+    }
+  }
+}
+
+.simran-mantra {
+  font-size: 1.55rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  line-height: 1.3;
+
+  [data-theme='dark'] & {
+    color: var(--color-accent);
+  }
+}
+
+.simran-count {
+  font-family: var(--font-editorial);
+  font-size: 2.85rem;
+  font-weight: 600;
+  color: var(--color-text);
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.simran-count-label {
+  font-size: 0.78rem;
+  color: var(--color-text-secondary);
+}
+
+/* Goal Complete Banner */
+.simran-goal-banner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.95rem;
+  border-radius: var(--radius-full);
+  background-color: rgba(47, 111, 79, 0.1);
+  border: 1px solid rgba(47, 111, 79, 0.28);
+  color: var(--color-success);
+  font-size: 0.8rem;
+  font-weight: 600;
+  animation: simranBannerIn 280ms var(--ease-out);
+}
+
+/* Goal Panel */
+.simran-goal-panel {
+  width: 100%;
+  background-color: #f4f8f6;
+  border: 1px solid rgba(30, 70, 57, 0.14);
+  border-radius: 16px;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+
+  &.is-complete {
+    border-color: rgba(47, 111, 79, 0.32);
+  }
+
+  [data-theme='dark'] & {
+    background-color: #0e1a15;
+    border-color: rgba(196, 162, 89, 0.22);
+
+    &.is-complete {
+      border-color: rgba(74, 168, 124, 0.36);
+    }
+  }
+}
+
+.simran-goal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.simran-goal-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--color-text-secondary);
+}
+
+.simran-goal-value {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+
+  &.is-complete {
+    color: var(--color-success);
+  }
+
+  [data-theme='dark'] & {
+    color: var(--color-accent);
+
+    &.is-complete {
+      color: var(--color-success);
+    }
+  }
+}
+
+.simran-track {
+  width: 100%;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background-color: #dce8e2;
+  overflow: hidden;
+
+  [data-theme='dark'] & {
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+}
+
+.simran-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary);
+  transition: width 220ms var(--ease-out), background-color 220ms var(--ease-out);
+
+  &.is-complete {
+    background-color: var(--color-success);
+  }
+
+  [data-theme='dark'] & {
+    background-color: var(--color-accent);
+
+    &.is-complete {
+      background-color: var(--color-success);
+    }
+  }
+}
+
+.simran-goal-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.15rem;
+}
+
+.simran-goal-option {
+  min-height: 40px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.86rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+    color var(--transition-fast);
+
+  &:hover:not(.is-selected) {
+    border-color: var(--color-primary);
+  }
+
+  &.is-selected {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary-hover);
+    color: var(--color-on-primary);
+  }
+
+  [data-theme='dark'] & {
+    background-color: #162821;
+    border-color: rgba(196, 162, 89, 0.22);
+
+    &.is-selected {
+      background-color: var(--color-accent);
+      border-color: var(--color-accent);
+      color: var(--color-on-primary);
+    }
+  }
+}
+
+.simran-custom-input {
+  width: 100%;
+  min-width: 0;
+  padding: 0 0.35rem;
+  text-align: center;
+  font-size: 0.82rem;
+
+  &::placeholder {
+    color: var(--color-muted);
+    font-weight: 500;
+  }
+
+  &.is-selected::placeholder {
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  &:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+  }
+}
+
+/* Primary CTA */
+.simran-count-btn {
+  width: 100%;
+  min-height: 50px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-primary-hover);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: 0.96rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
+
+  &:hover {
+    background-color: var(--color-primary-hover);
+  }
+
+  &:active {
+    transform: scale(0.99);
+  }
+
+  [data-theme='dark'] & {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-primary);
+  }
+}
+
+.simran-reset-btn {
+  background: transparent;
+  border: none;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--color-muted);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    color: var(--color-text);
+    text-decoration: underline;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+}
+
+.simran-error {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--color-error);
+}
+
+.simran-footer-note {
+  margin: 0;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--color-muted);
+}
+
+.simran-inline-link {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  &:hover {
+    color: var(--color-primary-hover);
+  }
+}
+
+/* Modal */
+.simran-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 25, 21, 0.48);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  z-index: 1000;
+}
+
+.simran-modal-card {
+  width: 100%;
+  max-width: 400px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: var(--space-6);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.simran-modal-title {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: var(--color-primary);
+
+  [data-theme='dark'] & {
+    color: var(--color-text);
+  }
+}
+
+.simran-modal-body {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.simran-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: var(--space-2);
+}
+
+.simran-danger-btn {
+  background-color: var(--color-error);
+  color: #ffffff;
+  border: 1px solid var(--color-error);
+
+  &:hover {
+    opacity: 0.92;
+  }
+}

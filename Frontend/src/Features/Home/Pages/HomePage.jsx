@@ -5,18 +5,27 @@ import heroSanctuaryMobileWebp from '../../../Assets/hero-sanctuary-mobile.webp'
 import heroSanctuaryImg from '../../../Assets/hero-sanctuary.jpg';
 import hukamnamaApi from '../../Hukamnama/services/hukamnama.api';
 import {
+  getSehajPaathStats,
+  loadSehajPaathState,
+} from '../../Progress/services/sehajPaathStorage';
+import { loadSimranState } from '../../Simran/services/simranStorage';
+import {
   BookOpen,
   Layers,
   IconSearch,
   IconBookmark,
   IconArrowRight,
   IconHeadphones,
+  IconBarChart,
+  IconEkOankar,
 } from '../../../Shared/Components/Icons';
 import '../Styles/home.scss';
 
 export const HomePage = () => {
   const [quickQuery, setQuickQuery] = useState('');
   const [hukamnamaPreview, setHukamnamaPreview] = useState(() => hukamnamaApi.getCachedToday());
+  const [sehajStats, setSehajStats] = useState(() => getSehajPaathStats(loadSehajPaathState()));
+  const [simranPreview, setSimranPreview] = useState(() => loadSimranState().state);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -27,8 +36,14 @@ export const HomePage = () => {
         if (active && payload) setHukamnamaPreview(payload);
       })
       .catch(() => {});
+    const syncPractice = () => {
+      setSehajStats(getSehajPaathStats(loadSehajPaathState()));
+      setSimranPreview(loadSimranState().state);
+    };
+    window.addEventListener('storage', syncPractice);
     return () => {
       active = false;
+      window.removeEventListener('storage', syncPractice);
     };
   }, []);
 
@@ -269,6 +284,51 @@ export const HomePage = () => {
         </section>
 
         {/* ==========================================================
+            DAILY PRACTICE (Sehaj Paath Tracker & Waheguru Simran)
+            ========================================================== */}
+        <section className="home-practice-section" aria-label="Daily Practice">
+          <div className="home-hukamnama-section-header">
+            <span className="home-hukamnama-section-label">DAILY PRACTICE</span>
+            <span className="home-hukamnama-accent-bar" aria-hidden="true" />
+          </div>
+          <div className="home-practice-grid">
+            <Link to="/progress" className="home-practice-card">
+              <div className="home-practice-icon" aria-hidden="true">
+                <IconBarChart size={20} />
+              </div>
+              <div className="home-practice-body">
+                <h2 className="home-practice-title">Sehaj Paath Tracker</h2>
+                <p className="home-practice-desc">
+                  {sehajStats.completedCount > 0
+                    ? `${sehajStats.completedCount.toLocaleString()} / 1,430 Angs · ${sehajStats.percentage}%`
+                    : 'Start or track all 1,430 Angs'}
+                </p>
+              </div>
+              <span className="home-practice-arrow" aria-hidden="true">
+                <IconArrowRight size={16} />
+              </span>
+            </Link>
+
+            <Link to="/simran" className="home-practice-card">
+              <div className="home-practice-icon" aria-hidden="true">
+                <IconEkOankar size={20} />
+              </div>
+              <div className="home-practice-body">
+                <h2 className="home-practice-title">Waheguru Simran</h2>
+                <p className="home-practice-desc">
+                  {simranPreview.count > 0
+                    ? `${simranPreview.count} / ${simranPreview.goal} repetitions today`
+                    : 'Open your daily reflection counter'}
+                </p>
+              </div>
+              <span className="home-practice-arrow" aria-hidden="true">
+                <IconArrowRight size={16} />
+              </span>
+            </Link>
+          </div>
+        </section>
+
+        {/* ==========================================================
             BOTTOM SACRED EMBLEM (Golden Khanda Divider)
             ========================================================== */}
         <nav aria-label="Popular Banis" className="home-popular-banis">
@@ -285,6 +345,10 @@ export const HomePage = () => {
           <Link to="/sundargutka/bani/8" className="home-popular-bani-link">Sukhmani Sahib</Link>
           <span className="home-popular-bani-sep" aria-hidden="true">·</span>
           <Link to="/hukamnama" className="home-popular-bani-link">Daily Hukamnama</Link>
+          <span className="home-popular-bani-sep" aria-hidden="true">·</span>
+          <Link to="/progress" className="home-popular-bani-link">Sehaj Paath</Link>
+          <span className="home-popular-bani-sep" aria-hidden="true">·</span>
+          <Link to="/simran" className="home-popular-bani-link">Waheguru Simran</Link>
         </nav>
 
         <div className="home-bottom-emblem-divider">

@@ -15,6 +15,7 @@ const AudioLibraryPage = lazy(() => import('./Features/AudioPaath/Pages/AudioLib
 const AudioPlayerPage = lazy(() => import('./Features/AudioPaath/Pages/AudioPlayerPage'));
 const LibraryPage = lazy(() => import('./Features/Library/Pages/LibraryPage'));
 const ProgressPage = lazy(() => import('./Features/Progress/Pages/ProgressPage'));
+const SimranCounterPage = lazy(() => import('./Features/Simran/Pages/SimranCounterPage'));
 const SettingsPage = lazy(() => import('./Features/Settings/Pages/SettingsPage'));
 const AboutPage = lazy(() => import('./Features/Legal/Pages/AboutPage'));
 const HukamnamaPage = lazy(() => import('./Features/Hukamnama/Pages/HukamnamaPage'));
@@ -130,6 +131,14 @@ export const routes = [
         element: (
           <SuspenseWrapper>
             <ProgressPage />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: 'simran',
+        element: (
+          <SuspenseWrapper>
+            <SimranCounterPage />
           </SuspenseWrapper>
         ),
       },

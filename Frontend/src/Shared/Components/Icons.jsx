@@ -363,3 +363,37 @@ export const IconBackspace = ({ size = 20, className = '' }) => (
   </svg>
 );
 
+export const IconBarChart = ({ size = 18, className = '' }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className}>
+    <rect x="4" y="13" width="3.5" height="7" rx="1.5" />
+    <rect x="10.25" y="8" width="3.5" height="12" rx="1.5" />
+    <rect x="16.5" y="4" width="3.5" height="16" rx="1.5" />
+  </svg>
+);
+
+export const IconEkOankar = ({ size = 20, className = '' }) => {
+  const glyphSize = Math.round(size * 0.95);
+  return (
+    <span
+      className={className}
+      aria-hidden="true"
+      lang="pa"
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: '100%',
+        height: '100%',
+        fontFamily: "var(--font-gurbani, 'Noto Sans Gurmukhi', sans-serif)",
+        fontSize: `${glyphSize}px`,
+        lineHeight: 1,
+        fontWeight: 600,
+        textAlign: 'center',
+        transform: 'translateY(0.12em)',
+      }}
+    >
+      ੴ
+    </span>
+  );
+};
+

@@ -62,6 +62,11 @@ export const Footer = () => {
                   Sehaj Paath Tracker
                 </Link>
               </li>
+              <li>
+                <Link to="/simran" className="footer-nav-link">
+                  Waheguru Simran Counter
+                </Link>
+              </li>
             </ul>
           </div>
 
