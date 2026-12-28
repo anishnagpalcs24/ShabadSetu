@@ -82,7 +82,7 @@ export const ReaderSettingsDrawer = ({ isOpen, onClose }) => {
             </div>
             <div>
               <h2 style={{ fontSize: '1.15rem', color: 'var(--color-text)', margin: 0 }}>
-                ਸੈਟਿੰਗਜ਼ • Settings
+                Settings
               </h2>
               <span style={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)' }}>
                 Reader Display & Audio
@@ -193,7 +193,7 @@ export const ReaderSettingsDrawer = ({ isOpen, onClose }) => {
                 />
                 <div>
                   <div style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--color-text)' }}>
-                    Original Gurbani (ਗੁਰਮੁਖੀ)
+                    Original Gurbani
                   </div>
                 </div>
               </label>
@@ -220,7 +220,7 @@ export const ReaderSettingsDrawer = ({ isOpen, onClose }) => {
                 />
                 <div>
                   <div style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--color-text)' }}>
-                    Punjlish (English Transliteration)
+                    English Transliteration
                   </div>
                   
                 </div>
@@ -248,7 +248,7 @@ export const ReaderSettingsDrawer = ({ isOpen, onClose }) => {
                 />
                 <div>
                   <div style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--color-text)' }}>
-                    Hindi Transliteration (हिंदी / देवनागरी)
+                    Hindi Transliteration
                   </div>
                 </div>
               </label>
@@ -300,7 +300,7 @@ export const ReaderSettingsDrawer = ({ isOpen, onClose }) => {
                 />
                 <div>
                   <div style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--color-text)' }}>
-                    Punjabi Teeka (ਪੰਜਾਬੀ ਟੀਕਾ)
+                    Punjabi Translation
                   </div>
                 </div>
               </label>
@@ -326,7 +326,7 @@ export const ReaderSettingsDrawer = ({ isOpen, onClose }) => {
                 />
                 <div>
                   <div style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--color-text)' }}>
-                    ਲੜੀਵਾਰ ਸਰੂਪ (Larivaar Script)
+                    Larivaar Script
                   </div>
                 </div>
               </label>
