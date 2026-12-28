@@ -10,7 +10,7 @@ import {
 } from './Icons';
 
 export const Navbar = () => {
-  const { theme, toggleTheme } = useUserPreferences();
+  const { theme, toggleTheme, darkThemeEnabled } = useUserPreferences();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navLinks = [
@@ -66,16 +66,18 @@ export const Navbar = () => {
             <IconSearch size={18} />
           </Link>
 
-          {/* Theme Toggle Button */}
-          <button
-            type="button"
-            className="btn btn-icon btn-ghost"
-            onClick={toggleTheme}
-            title={theme === 'dark' ? 'Switch to daylight reading' : 'Switch to dark sanctuary theme'}
-            aria-label="Toggle reading theme"
-          >
-            {theme === 'dark' ? <IconSun size={18} /> : <IconMoon size={18} />}
-          </button>
+          {/* Theme Toggle Button (preserved; hidden while Dark Theme is disabled) */}
+          {darkThemeEnabled && (
+            <button
+              type="button"
+              className="btn btn-icon btn-ghost"
+              onClick={toggleTheme}
+              title={theme === 'dark' ? 'Switch to daylight reading' : 'Switch to dark sanctuary theme'}
+              aria-label="Toggle reading theme"
+            >
+              {theme === 'dark' ? <IconSun size={18} /> : <IconMoon size={18} />}
+            </button>
+          )}
 
           {/* Mobile Menu Toggle */}
           <button

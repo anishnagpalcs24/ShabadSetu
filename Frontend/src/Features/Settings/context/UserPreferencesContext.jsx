@@ -4,6 +4,9 @@ const UserPreferencesContext = createContext(null);
 
 const STORAGE_KEY = 'shabadsetu_guest_prefs';
 
+// Flip to true to restore Dark Theme across the website
+export const DARK_THEME_ENABLED = false;
+
 const DEFAULT_PREFS = {
   theme: 'light',
   fontSize: 'medium',
@@ -19,16 +22,19 @@ export const UserPreferencesProvider = ({ children }) => {
   const [prefs, setPrefs] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? { ...DEFAULT_PREFS, ...JSON.parse(saved) } : DEFAULT_PREFS;
+      const merged = saved ? { ...DEFAULT_PREFS, ...JSON.parse(saved) } : DEFAULT_PREFS;
+      return DARK_THEME_ENABLED ? merged : { ...merged, theme: 'light' };
     } catch {
       return DEFAULT_PREFS;
     }
   });
 
-  // Apply theme to HTML attribute
+  const activeTheme = DARK_THEME_ENABLED ? prefs.theme : 'light';
+
+  // Apply theme to HTML attribute (enforces Light Theme while Dark Theme is disabled)
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', prefs.theme);
-  }, [prefs.theme]);
+    document.documentElement.setAttribute('data-theme', activeTheme);
+  }, [activeTheme]);
 
   // Apply dynamic font size to root CSS variable
   useEffect(() => {
@@ -44,6 +50,9 @@ export const UserPreferencesProvider = ({ children }) => {
 
   // Save changes to localStorage
   const updatePreference = (key, value) => {
+    if (key === 'theme' && !DARK_THEME_ENABLED) {
+      return;
+    }
     setPrefs((prev) => {
       const next = { ...prev, [key]: value };
       try {
@@ -56,11 +65,13 @@ export const UserPreferencesProvider = ({ children }) => {
   };
 
   const toggleTheme = () => {
+    if (!DARK_THEME_ENABLED) return;
     updatePreference('theme', prefs.theme === 'light' ? 'dark' : 'light');
   };
 
   const value = {
-    theme: prefs.theme,
+    theme: activeTheme,
+    darkThemeEnabled: DARK_THEME_ENABLED,
     fontSize: prefs.fontSize,
     showGurbani: prefs.showGurbani !== false,
     larivaar: prefs.larivaar,

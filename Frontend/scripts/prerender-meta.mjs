@@ -178,7 +178,6 @@ function buildStaticBodyHtml(routePath, meta) {
             <a href="/about">About ShabadSetu</a> ·
             <a href="/privacy">Privacy Policy</a> ·
             <a href="/terms">Terms</a> ·
-            <a href="/refund-policy">Refund Policy</a> ·
             <a href="/contact">Contact</a>
           </nav>
         </div>

@@ -107,11 +107,6 @@ export const Footer = () => {
                 </Link>
               </li>
               <li>
-                <Link to="/refund-policy" className="footer-nav-link">
-                  Refund &amp; Cancellation Policy (Free Platform)
-                </Link>
-              </li>
-              <li>
                 <Link to="/contact" className="footer-nav-link">
                   Contact &amp; Support
                 </Link>
@@ -124,8 +119,6 @@ export const Footer = () => {
         <div className="footer-bottom-bar">
           <p>© {CURRENT_YEAR} ShabadSetu. Dedicated to the worldwide Sangat for seva and contemplation.</p>
           <p className="footer-badges-row">
-            <span>Individual Project</span>
-            <span>•</span>
             <span>Unicode Verified</span>
           </p>
         </div>

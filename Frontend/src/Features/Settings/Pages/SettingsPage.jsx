@@ -5,6 +5,7 @@ export const SettingsPage = () => {
   const {
     theme,
     toggleTheme,
+    darkThemeEnabled,
     fontSize,
     setFontSize,
     showGurbani,
@@ -40,22 +41,26 @@ export const SettingsPage = () => {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
           {/* Reader Display Appearance */}
           <div className="panel">
-            <h2 style={{ fontSize: '1.25rem', marginBottom: '1rem' }}>Appearance & Theme</h2>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.75rem 0', borderBottom: '1px solid var(--color-border-subtle)' }}>
-              <div>
-                <strong>Reading Theme</strong>
-                <p style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>
-                  Daylight Warm Ivory or Nighttime Sanctuary mode
-                </p>
+            <h2 style={{ fontSize: '1.25rem', marginBottom: '1rem' }}>
+              {darkThemeEnabled ? 'Appearance & Theme' : 'Appearance'}
+            </h2>
+            {darkThemeEnabled && (
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.75rem 0', borderBottom: '1px solid var(--color-border-subtle)' }}>
+                <div>
+                  <strong>Reading Theme</strong>
+                  <p style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>
+                    Daylight Warm Ivory or Nighttime Sanctuary mode
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  className="btn btn-secondary btn-sm"
+                >
+                  {theme === 'dark' ? <><IconSun size={15} /> Switch to Daylight</> : <><IconMoon size={15} /> Switch to Night</>}
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="btn btn-secondary btn-sm"
-              >
-                {theme === 'dark' ? <><IconSun size={15} /> Switch to Daylight</> : <><IconMoon size={15} /> Switch to Night</>}
-              </button>
-            </div>
+            )}
 
             {/* Font Size */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.75rem 0', borderBottom: '1px solid var(--color-border-subtle)', flexWrap: 'wrap', gap: '0.5rem' }}>
@@ -111,12 +116,12 @@ export const SettingsPage = () => {
               <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', cursor: 'pointer' }}>
                 <input
                   type="checkbox"
-                  style={{ marginTop: '0.25rem' }}
+                  style={{ marginTop: '0.25rem', accentColor: 'var(--color-accent)' }}
                   checked={showGurbani}
                   onChange={(e) => setShowGurbani(e.target.checked)}
                 />
                 <div>
-                  <strong>Original Gurbani (ਗੁਰਮੁਖੀ)</strong>
+                  <strong>Original Gurbani</strong>
                   <p style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>
                     Display the original Gurmukhi scripture lines when reading Banis and Angs.
                   </p>
@@ -126,59 +131,14 @@ export const SettingsPage = () => {
               <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', cursor: 'pointer' }}>
                 <input
                   type="checkbox"
-                  style={{ marginTop: '0.25rem' }}
-                  checked={larivaar}
-                  onChange={(e) => setLarivaar(e.target.checked)}
-                />
-                <div>
-                  <strong>Larivaar Mode (ਲੜੀਵਾਰ ਸਰੂਪ)</strong>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>
-                    Continuous unbroken Gurmukhi script as originally written in historical saroops.
-                  </p>
-                </div>
-              </label>
-
-              <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', cursor: 'pointer' }}>
-                <input
-                  type="checkbox"
-                  style={{ marginTop: '0.25rem' }}
-                  checked={englishTranslation}
-                  onChange={(e) => setEnglishTranslation(e.target.checked)}
-                />
-                <div>
-                  <strong>English Translations (Sant Singh Khalsa)</strong>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>
-                    Show English translations underneath each Gurmukhi verse line.
-                  </p>
-                </div>
-              </label>
-
-              <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', cursor: 'pointer' }}>
-                <input
-                  type="checkbox"
-                  style={{ marginTop: '0.25rem' }}
-                  checked={punjabiTeeka}
-                  onChange={(e) => setPunjabiTeeka(e.target.checked)}
-                />
-                <div>
-                  <strong>Punjabi Teeka (Professor Sahib Singh)</strong>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>
-                    Show classical Punjabi Gurmat grammar teeka and word-by-word meanings.
-                  </p>
-                </div>
-              </label>
-
-              <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', cursor: 'pointer' }}>
-                <input
-                  type="checkbox"
-                  style={{ marginTop: '0.25rem' }}
+                  style={{ marginTop: '0.25rem', accentColor: 'var(--color-accent)' }}
                   checked={punjlish}
                   onChange={(e) => setPunjlish(e.target.checked)}
                 />
                 <div>
-                  <strong>Punjlish (English Transliteration)</strong>
+                  <strong>English Transliteration</strong>
                   <p style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>
-                    Show Romanized phonetics alongside Gurmukhi verses for pronunciation guidance.
+                    Display Roman-script pronunciation alongside Gurmukhi verses.
                   </p>
                 </div>
               </label>
@@ -186,14 +146,59 @@ export const SettingsPage = () => {
               <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', cursor: 'pointer' }}>
                 <input
                   type="checkbox"
-                  style={{ marginTop: '0.25rem' }}
+                  style={{ marginTop: '0.25rem', accentColor: 'var(--color-accent)' }}
                   checked={hindiTransliteration}
                   onChange={(e) => setHindiTransliteration(e.target.checked)}
                 />
                 <div>
-                  <strong>Hindi Transliteration (हिंदी / देवनागरी)</strong>
+                  <strong>Hindi Transliteration</strong>
                   <p style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>
-                    Show Devanagari (Hindi) phonetic transliteration underneath Gurmukhi verses where available.
+                    Display Devanagari-script pronunciation underneath Gurmukhi verses where available.
+                  </p>
+                </div>
+              </label>
+
+              <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  style={{ marginTop: '0.25rem', accentColor: 'var(--color-primary)' }}
+                  checked={englishTranslation}
+                  onChange={(e) => setEnglishTranslation(e.target.checked)}
+                />
+                <div>
+                  <strong>English Translation</strong>
+                  <p style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>
+                    Display English translations underneath each verse line.
+                  </p>
+                </div>
+              </label>
+
+              <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  style={{ marginTop: '0.25rem', accentColor: 'var(--color-primary)' }}
+                  checked={punjabiTeeka}
+                  onChange={(e) => setPunjabiTeeka(e.target.checked)}
+                />
+                <div>
+                  <strong>Punjabi Translation</strong>
+                  <p style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>
+                    Display Punjabi meanings and commentary underneath each verse line.
+                  </p>
+                </div>
+              </label>
+
+              <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  style={{ marginTop: '0.25rem', accentColor: 'var(--color-primary)' }}
+                  checked={larivaar}
+                  onChange={(e) => setLarivaar(e.target.checked)}
+                />
+                <div>
+                  <strong>Larivaar Script</strong>
+                  <p style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>
+                    Display Gurmukhi in continuous unbroken script without word spacing.
                   </p>
                 </div>
               </label>
