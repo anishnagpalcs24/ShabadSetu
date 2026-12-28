@@ -12,7 +12,9 @@ import PunjabiKeyboard from '../Component/PunjabiKeyboard';
 import HindiKeyboard from '../Component/HindiKeyboard';
 import {
   SEARCH_LANGUAGES,
+  filterQueryByLanguage,
   getAngLabelForLanguage,
+  getVerseDisplayTextForLanguage,
   resolveSearchLanguageFromQuery,
   splitHighlightSegments,
 } from '../utils/transliterationSearch';
@@ -73,7 +75,9 @@ export const SearchPage = () => {
     SEARCH_LANGUAGES.find((l) => l.id === language) || SEARCH_LANGUAGES[0];
 
   const handleLanguageSelect = (nextLang) => {
+    if (nextLang === language) return;
     setLanguage(nextLang);
+    setQuery('');
     setSkip(0);
     if (nextLang === 'english') {
       setShowKeyboard(false);
@@ -135,16 +139,17 @@ export const SearchPage = () => {
   const handleNavigateToAng = (pageNumber, sourceCode, lineId, lineNo) => {
     if (sourceCode) setReaderSource(sourceCode);
     if (pageNumber) setPage(parseInt(pageNumber, 10));
-    const searchParams = new URLSearchParams();
-    if (pageNumber) searchParams.set('ang', pageNumber);
-    if (sourceCode) searchParams.set('source', sourceCode);
-    if (lineId) searchParams.set('highlight', lineId);
-    if (lineNo) searchParams.set('lineno', lineNo);
-    navigate(`/reader?${searchParams.toString()}`);
+    const navParams = new URLSearchParams();
+    if (pageNumber) navParams.set('ang', pageNumber);
+    if (sourceCode) navParams.set('source', sourceCode);
+    if (lineId) navParams.set('highlight', lineId);
+    if (lineNo) navParams.set('lineno', lineNo);
+    navParams.set('lang', language);
+    navigate(`/reader?${navParams.toString()}`);
   };
 
   const handleKeyboardPress = (char) => {
-    setQuery((prev) => (prev ? prev + char : char));
+    setQuery((prev) => filterQueryByLanguage(prev ? prev + char : char, language));
     setSkip(0);
   };
 
@@ -207,24 +212,31 @@ export const SearchPage = () => {
           </div>
 
           {/* Main Search Input */}
-          <div className={`search-input-wrapper ${showKeyboard ? 'keyboard-open' : ''}`}>
+          <div className={`search-input-wrapper ${showKeyboard && !isEnglishSearch ? 'keyboard-open' : ''}`}>
             <button
               type="button"
-              onClick={() => setShowKeyboard((prev) => !prev)}
+              onClick={() => {
+                if (isEnglishSearch) {
+                  searchInputRef.current?.focus();
+                } else {
+                  setShowKeyboard((prev) => !prev);
+                }
+              }}
               className="search-icon-adornment"
               style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
-              title={showKeyboard ? 'Close Punjabi Keyboard' : 'Open Punjabi Keyboard'}
-              aria-label="Toggle Punjabi Keyboard"
+              title={isEnglishSearch ? 'Search Gurbani' : showKeyboard ? `Close ${activeLanguageInfo.title} Keyboard` : `Open ${activeLanguageInfo.title} Keyboard`}
+              aria-label={isEnglishSearch ? 'Focus search input' : `Toggle ${activeLanguageInfo.title} Keyboard`}
             >
               <IconSearch size={22} />
             </button>
             <input
               ref={searchInputRef}
               type="text"
-              inputMode={isEnglishSearch && !showKeyboard ? 'search' : 'text'}
+              inputMode={isEnglishSearch ? 'search' : 'text'}
               value={query}
               onChange={(e) => {
-                setQuery(e.target.value);
+                const filtered = filterQueryByLanguage(e.target.value, language);
+                setQuery(filtered);
                 setSkip(0);
               }}
               placeholder={activeLanguageInfo.placeholder}
@@ -232,24 +244,18 @@ export const SearchPage = () => {
               className={`input-field search-main-input ${query ? 'has-query' : ''}`}
             />
 
-            {/* Gurmukhi Keyboard Toggle Button */}
-            <button
-              type="button"
-              onClick={() => {
-                setShowKeyboard((prev) => {
-                  const next = !prev;
-                  if (!next && isEnglishSearch) {
-                    setTimeout(() => searchInputRef.current?.focus(), 0);
-                  }
-                  return next;
-                });
-              }}
-              className={`btn btn-icon ${showKeyboard ? 'btn-primary' : 'btn-ghost'} search-keyboard-toggle-btn ${query ? 'has-query' : ''}`}
-              title={showKeyboard ? 'ਕੀਬੋਰਡ ਬੰਦ ਕਰੋ (Close Punjabi Keyboard)' : 'ਪੰਜਾਬੀ ਕੀਬੋਰਡ (Open Gurmukhi Keyboard)'}
-              aria-label="Toggle Gurmukhi Keyboard"
-            >
-              <IconKeyboard size={20} />
-            </button>
+            {/* Punjabi / Hindi Virtual Keyboard Toggle Button (hidden in English mode) */}
+            {!isEnglishSearch && (
+              <button
+                type="button"
+                onClick={() => setShowKeyboard((prev) => !prev)}
+                className={`btn btn-icon ${showKeyboard ? 'btn-primary' : 'btn-ghost'} search-keyboard-toggle-btn ${query ? 'has-query' : ''}`}
+                title={showKeyboard ? `Close ${activeLanguageInfo.title} Keyboard` : `Open ${activeLanguageInfo.title} Keyboard`}
+                aria-label={`Toggle ${activeLanguageInfo.title} Keyboard`}
+              >
+                <IconKeyboard size={20} />
+              </button>
+            )}
 
             {/* Clear Query Button */}
             {query && (
@@ -269,15 +275,13 @@ export const SearchPage = () => {
             <HindiKeyboard
               onKeyPress={handleKeyboardPress}
               onBackspace={handleKeyboardBackspace}
-              onClear={handleKeyboardClear}
               onClose={() => setShowKeyboard(false)}
             />
           )}
-          {showKeyboard && language !== 'hindi' && (
+          {showKeyboard && language === 'punjabi' && (
             <PunjabiKeyboard
               onKeyPress={handleKeyboardPress}
               onBackspace={handleKeyboardBackspace}
-              onClear={handleKeyboardClear}
               onClose={() => setShowKeyboard(false)}
             />
           )}
@@ -323,7 +327,11 @@ export const SearchPage = () => {
               </div>
               <h3 className="state-title">Ready to Search Gurbani</h3>
               <p className="state-message" style={{ margin: '0 auto' }}>
-                Type First Letters of any shabad line (e.g. <code>ਸ ਗ</code> or <code>s g</code>), full Gurmukhi words, or English translation keywords above.
+                {language === 'hindi'
+                  ? 'हिन्दी में पंक्ति के शब्दों के पहले अक्षर टाइप करें।'
+                  : isEnglishSearch
+                    ? 'Type words in English to search Gurbani.'
+                    : 'ਪੰਜਾਬੀ ਵਿੱਚ ਪੰਕਤੀ ਦੇ ਸ਼ਬਦਾਂ ਦੇ ਪਹਿਲੇ ਅੱਖਰ ਟਾਈਪ ਕਰੋ।'}
               </p>
             </div>
           ) : results.length === 0 ? (
@@ -350,15 +358,16 @@ export const SearchPage = () => {
                 <span>{activeLanguageInfo.label} ({activeLanguageInfo.title})</span>
               </div>
 
-              {/* Verse Cards List - Showing ONLY Main Punjabi Headline */}
+              {/* Verse Cards List — Strictly Selected Language Only */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
                 {results.map((rawItem, idx) => {
                   const verse = normalizeVerse(rawItem);
-                  const verseText = verse.verse;
+                  const primaryText = getVerseDisplayTextForLanguage(verse, language);
                   const pageNumber = verse.pageNumber;
                   const itemSource = verse.source || source;
                   const verseId = verse.id || verse.raw?.id || idx;
                   const lineNo = verse.raw?.lineno || verse.raw?.orderid;
+                  const angBadge = getAngLabelForLanguage(pageNumber, language);
 
                   return (
                     <div
@@ -381,66 +390,60 @@ export const SearchPage = () => {
                         gap: '1rem',
                         transition: 'border-color var(--transition-fast), background-color var(--transition-fast)',
                       }}
-                      title={`Click to read on Ang ${pageNumber || '—'}`}
+                      title={`Click to read on ${angBadge}`}
                     >
-                      {/* Main Punjabi Line & English Transliteration (for English word searches) */}
+                      {/* Strictly Selected Script Text Only */}
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <p
-                          className="gurbani-verse"
-                          style={{
-                            fontSize: '1.35rem',
-                            lineHeight: 1.6,
-                            margin: 0,
-                            color: 'var(--color-scripture, var(--color-primary))',
-                          }}
-                        >
-                          {splitHighlightSegments(verseText, query).map((seg, sIdx) =>
-                            seg.match ? (
-                              <mark
-                                key={sIdx}
-                                style={{
-                                  backgroundColor: 'rgba(196, 154, 85, 0.28)',
-                                  color: 'inherit',
-                                  borderRadius: '3px',
-                                  padding: '0 2px',
-                                }}
-                              >
-                                {seg.text}
-                              </mark>
-                            ) : (
-                              <span key={sIdx}>{seg.text}</span>
-                            )
-                          )}
-                        </p>
-                        {language === 'hindi' && verse.hindiTransliteration && (
+                        {primaryText ? (
                           <p
+                            className={
+                              language === 'hindi'
+                                ? 'gurbani-hindi-transliteration'
+                                : isEnglishSearch
+                                  ? 'gurbani-transliteration'
+                                  : 'gurbani-verse'
+                            }
+                            lang={language === 'hindi' ? 'hi' : isEnglishSearch ? 'en' : 'pa'}
                             style={{
-                              fontSize: '1.05rem',
-                              color: 'var(--color-text-secondary)',
-                              margin: '0.25rem 0 0 0',
-                              lineHeight: 1.5,
+                              fontSize: language === 'punjabi' ? '1.35rem' : '1.1rem',
+                              fontWeight: 500,
+                              fontStyle: 'normal',
+                              lineHeight: 1.6,
+                              margin: 0,
+                              color: 'var(--color-scripture, var(--color-primary))',
                             }}
                           >
-                            {verse.hindiTransliteration}
+                            {splitHighlightSegments(primaryText, query).map((seg, sIdx) =>
+                              seg.match ? (
+                                <mark
+                                  key={sIdx}
+                                  style={{
+                                    backgroundColor: 'rgba(214, 179, 100, 0.28)',
+                                    color: 'inherit',
+                                    borderRadius: '3px',
+                                    padding: '0 2px',
+                                  }}
+                                >
+                                  {seg.text}
+                                </mark>
+                              ) : (
+                                <span key={sIdx}>{seg.text}</span>
+                              )
+                            )}
                           </p>
-                        )}
-                        {isEnglishSearch && verse.transliteration && (
+                        ) : (
                           <p
-                            className="gurbani-transliteration"
                             style={{
-                              fontSize: '0.9rem',
-                              fontStyle: 'italic',
-                              color: 'var(--color-text-secondary)',
-                              margin: '0.25rem 0 0 0',
-                              lineHeight: 1.45,
+                              fontSize: '0.92rem',
+                              color: 'var(--color-muted)',
+                              margin: 0,
                             }}
                           >
-                            {verse.transliteration}
+                            {language === 'hindi'
+                              ? 'इस पंक्ति का हिन्दी लिप्यंतरण उपलब्ध नहीं है।'
+                              : 'Transliteration unavailable for this verse.'}
                           </p>
                         )}
-                        <div style={{ fontSize: '0.78rem', color: 'var(--color-muted)', marginTop: '0.3rem' }}>
-                          {getAngLabelForLanguage(pageNumber, language)}
-                        </div>
                       </div>
 
                       {/* Right metadata & arrow indicator */}
@@ -453,7 +456,7 @@ export const SearchPage = () => {
                         }}
                       >
                         <span className="badge badge-primary" style={{ fontSize: '0.78rem', whiteSpace: 'nowrap' }}>
-                          ਅੰਗ {pageNumber || '—'}
+                          {angBadge}
                         </span>
                         <div style={{ color: 'var(--color-accent)', display: 'flex', alignItems: 'center' }}>
                           <IconArrowRight size={16} />

@@ -35,6 +35,23 @@ export const detectQueryScript = (rawQuery = '') => {
 export const resolveSearchLanguageFromQuery = (rawQuery = '') =>
   detectQueryScript(rawQuery);
 
+/**
+ * Keeps only characters valid for the selected search language (plus spaces):
+ * - punjabi: Gurmukhi Unicode block (no matras typed on virtual keyboard, allows Gurmukhi paste/typing)
+ * - hindi: Devanagari Unicode block
+ * - english: ASCII Latin letters (A-Z, a-z)
+ */
+export const filterQueryByLanguage = (rawText = '', language = 'punjabi') => {
+  const str = String(rawText || '');
+  if (language === 'hindi') {
+    return str.replace(/[^\u0900-\u097F\s]/g, '');
+  }
+  if (language === 'english') {
+    return str.replace(/[^a-zA-Z\s]/g, '');
+  }
+  return str.replace(/[^\u0A00-\u0A7F\s]/g, '');
+};
+
 const DEVANAGARI_TO_GURMUKHI_CHAR = {
   'ॐ': 'ੴ',
   'ੴ': 'ੴ',
@@ -106,6 +123,21 @@ export const getAngLabelForLanguage = (pageNumber, language = 'punjabi') => {
   if (language === 'hindi') return `अंग ${ang}`;
   if (language === 'english') return `Ang ${ang}`;
   return `ਅੰਗ ${ang}`;
+};
+
+/**
+ * Returns strictly the primary verse representation for the selected search language.
+ * Never falls back to another language or translation.
+ */
+export const getVerseDisplayTextForLanguage = (item, language = 'punjabi') => {
+  if (!item) return '';
+  if (language === 'hindi') {
+    return item.hindiTransliteration || '';
+  }
+  if (language === 'english') {
+    return item.transliteration || '';
+  }
+  return item.verse || '';
 };
 
 const INDIC_TAIL_PATTERN =

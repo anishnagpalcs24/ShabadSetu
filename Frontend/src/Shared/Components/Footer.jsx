@@ -122,7 +122,7 @@ export const Footer = () => {
 
         {/* Bottom Bar */}
         <div className="footer-bottom-bar">
-          <p>© {CURRENT_YEAR} Anish Nagpal · ShabadSetu. Dedicated to the worldwide Sangat for seva and contemplation.</p>
+          <p>© {CURRENT_YEAR} ShabadSetu. Dedicated to the worldwide Sangat for seva and contemplation.</p>
           <p className="footer-badges-row">
             <span>Individual Project</span>
             <span>•</span>

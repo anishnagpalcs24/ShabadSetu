@@ -1,13 +1,10 @@
-import { useState } from 'react';
-import { IconClose } from '../../../Shared/Components/Icons';
+import { IconBackspace, IconClose } from '../../../Shared/Components/Icons';
 import '../Styles/search.scss';
 
-const HINDI_SWAR_ROWS = [
+// Hindi base letters only (Swar + Vyanjan) — no matras or extra symbols
+const HINDI_LETTER_ROWS = [
   ['अ', 'आ', 'इ', 'ई', 'उ'],
   ['ऊ', 'ए', 'ऐ', 'ओ', 'औ'],
-];
-
-const HINDI_CONSONANTS = [
   ['क', 'ख', 'ग', 'घ', 'ङ'],
   ['च', 'छ', 'ज', 'झ', 'ञ'],
   ['ट', 'ठ', 'ड', 'ढ', 'ण'],
@@ -17,131 +14,54 @@ const HINDI_CONSONANTS = [
   ['ष', 'स', 'ह', 'ळ', 'ड़'],
 ];
 
-const HINDI_MATRAS = ['ा', 'ि', 'ी', 'ु', 'ू', 'े', 'ै', 'ो', 'ौ', 'ं', 'ः', 'ँ', '्', '़', 'ॐ', 'ੴ', '।', '॥'];
-
-export const HindiKeyboard = ({ onKeyPress, onBackspace, onClear, onClose }) => {
-  const [activeTab, setActiveTab] = useState('letters');
-
+export const HindiKeyboard = ({ onKeyPress, onBackspace, onClose }) => {
   return (
     <div className="panel punjabi-keyboard-panel">
       <div className="punjabi-keyboard-header">
-        <div className="punjabi-keyboard-title-group">
-          <span className="punjabi-keyboard-title">हिन्दी कीबोर्ड</span>
-          <span className="punjabi-keyboard-tab-label">
-            {activeTab === 'letters' ? '— अक्षर' : '— मात्राएँ'}
-          </span>
-        </div>
-
-        <div className="punjabi-keyboard-tabs">
-          <button
-            type="button"
-            onClick={() => setActiveTab('letters')}
-            className={`btn btn-sm ${activeTab === 'letters' ? 'btn-primary' : 'btn-ghost'} punjabi-keyboard-tab-btn`}
-          >
-            अक्षर
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('matras')}
-            className={`btn btn-sm ${activeTab === 'matras' ? 'btn-primary' : 'btn-ghost'} punjabi-keyboard-tab-btn`}
-          >
-            मात्राएँ (Matras)
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="btn btn-icon btn-ghost btn-sm"
-            style={{ marginLeft: '0.25rem' }}
-            title="Close Hindi Keyboard"
-            aria-label="Close Hindi Keyboard"
-          >
-            <IconClose size={16} />
-          </button>
-        </div>
+        <span className="punjabi-keyboard-title">हिन्दी कीबोर्ड</span>
+        <button
+          type="button"
+          onClick={onClose}
+          className="btn btn-icon btn-ghost btn-sm"
+          title="Close Hindi Keyboard"
+          aria-label="Close Hindi Keyboard"
+        >
+          <IconClose size={16} />
+        </button>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-        {activeTab === 'letters' ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-            {HINDI_SWAR_ROWS.map((row, rIdx) => (
-              <div key={`swar-${rIdx}`} className="punjabi-keyboard-grid-5">
-                {row.map((char) => (
-                  <button
-                    key={char}
-                    type="button"
-                    onClick={() => onKeyPress(char)}
-                    className="punjabi-keyboard-key"
-                  >
-                    {char}
-                  </button>
-                ))}
-              </div>
-            ))}
-            {HINDI_CONSONANTS.map((row, rIdx) => (
-              <div key={`cons-${rIdx}`} className="punjabi-keyboard-grid-5">
-                {row.map((char) => (
-                  <button
-                    key={char}
-                    type="button"
-                    onClick={() => onKeyPress(char)}
-                    className="punjabi-keyboard-key"
-                  >
-                    {char}
-                  </button>
-                ))}
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="punjabi-keyboard-grid-6">
-            {HINDI_MATRAS.map((m) => (
+      <div className="punjabi-keyboard-keys-stack">
+        {HINDI_LETTER_ROWS.map((row, rIdx) => (
+          <div key={rIdx} className="punjabi-keyboard-grid-5">
+            {row.map((char) => (
               <button
-                key={m}
+                key={char}
                 type="button"
-                onClick={() => onKeyPress(m)}
-                className="punjabi-keyboard-key matra-key"
+                onClick={() => onKeyPress(char)}
+                className="punjabi-keyboard-key"
               >
-                {m}
+                {char}
               </button>
             ))}
           </div>
-        )}
+        ))}
 
         <div className="punjabi-keyboard-bottom-bar">
           <button
             type="button"
-            onClick={() => setActiveTab((prev) => (prev === 'letters' ? 'matras' : 'letters'))}
-            className="btn btn-outline btn-sm"
-            style={{ fontSize: '0.78rem', padding: '0.4rem 0.5rem', fontWeight: 600 }}
-            title="Switch between Akshar and Matras"
-          >
-            {activeTab === 'letters' ? 'ा ि ी मात्राएँ' : 'अ आ इ अक्षर'}
-          </button>
-
-          <button
-            type="button"
             onClick={() => onKeyPress(' ')}
-            className="btn btn-secondary btn-sm"
-            style={{ fontSize: '0.82rem', padding: '0.4rem', fontWeight: 600 }}
+            className="btn btn-secondary btn-sm punjabi-keyboard-space-btn"
           >
-            रिक्त स्थान (Space)
+            रिक्त स्थान
           </button>
           <button
             type="button"
             onClick={onBackspace}
-            className="btn btn-outline btn-sm"
-            style={{ fontSize: '0.8rem', padding: '0.4rem 0.5rem', fontWeight: 600 }}
-            title="Backspace"
+            className="btn btn-outline btn-sm punjabi-keyboard-backspace-btn"
+            title="Delete last letter"
+            aria-label="Delete last letter"
           >
-            ⌫ मिटाएँ
-          </button>
-          <button
-            type="button"
-            onClick={onClear}
-            className="btn btn-ghost btn-sm"
-            style={{ fontSize: '0.78rem', color: 'var(--color-error)' }}
-          >
-            साफ़ करें
+            <IconBackspace size={20} />
           </button>
         </div>
       </div>

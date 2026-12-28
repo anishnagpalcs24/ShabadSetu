@@ -25,6 +25,9 @@ export const ReaderPage = () => {
   const urlSource = searchParams.get('source');
   const highlightId = searchParams.get('highlight');
   const highlightLineNo = searchParams.get('lineno');
+  const urlLang = searchParams.get('lang');
+  const onlyScriptLanguage =
+    urlLang && ['punjabi', 'hindi', 'english'].includes(urlLang) ? urlLang : null;
 
   const { source, sourceInfo, page, maxPage, setSource, setPage, nextPage, prevPage } = useReader();
   const {
@@ -39,12 +42,27 @@ export const ReaderPage = () => {
     hindiTransliteration,
   } = useUserPreferences();
 
+  // When opened from Search (?lang=...), strictly show ONLY that selected script
+  const effectiveShowGurbani = onlyScriptLanguage
+    ? onlyScriptLanguage === 'punjabi'
+    : showGurbani;
+  const effectiveHindi = onlyScriptLanguage
+    ? onlyScriptLanguage === 'hindi'
+    : hindiTransliteration;
+  const effectivePunjlish = onlyScriptLanguage
+    ? onlyScriptLanguage === 'english'
+    : punjlish;
+  const effectiveEnglishTranslation = onlyScriptLanguage
+    ? false
+    : englishTranslation;
+  const effectivePunjabiTeeka = onlyScriptLanguage ? false : punjabiTeeka;
+
   const displayCfg = getScriptureDisplayConfig({
-    showGurbani,
-    hindiTransliteration,
-    punjlish,
-    englishTranslation,
-    punjabiTeeka,
+    showGurbani: effectiveShowGurbani,
+    hindiTransliteration: effectiveHindi,
+    punjlish: effectivePunjlish,
+    englishTranslation: effectiveEnglishTranslation,
+    punjabiTeeka: effectivePunjabiTeeka,
   });
   const cachedInitial = gurbaniApi.getCachedAng(page, source);
   const [angData, setAngData] = useState(() => cachedInitial?.data || cachedInitial || null);
@@ -415,11 +433,11 @@ export const ReaderPage = () => {
               const verseId = verse.id || verse.raw?.id || index;
               const hasSubLines = Boolean(
                 (displayCfg.showGurbaniLine &&
-                  ((punjlish && transliterationText) ||
-                    (hindiTransliteration && verse.hindiTransliteration))) ||
-                  (displayCfg.hindiIsPrimary && punjlish && transliterationText) ||
-                  (englishTranslation && englishText) ||
-                  (punjabiTeeka && teekaText)
+                  ((effectivePunjlish && transliterationText) ||
+                    (effectiveHindi && verse.hindiTransliteration))) ||
+                  (displayCfg.hindiIsPrimary && effectivePunjlish && transliterationText) ||
+                  (effectiveEnglishTranslation && englishText) ||
+                  (effectivePunjabiTeeka && teekaText)
               );
 
               const isSearchMatch = Boolean(
@@ -476,7 +494,15 @@ export const ReaderPage = () => {
                           boxShadow: '0 1px 4px rgba(0,0,0,0.05)',
                         }}
                       >
-                        <span>✦ ਖੋਜਿਆ ਤੁਕ • Selected Verse</span>
+                        <span>
+                          {onlyScriptLanguage === 'hindi'
+                            ? '✦ चयनित पंक्ति'
+                            : onlyScriptLanguage === 'english'
+                              ? '✦ Selected Verse'
+                              : onlyScriptLanguage === 'punjabi'
+                                ? '✦ ਖੋਜਿਆ ਤੁਕ'
+                                : '✦ ਖੋਜਿਆ ਤੁਕ • Selected Verse'}
+                        </span>
                         <button
                           type="button"
                           onClick={(e) => {
@@ -524,7 +550,7 @@ export const ReaderPage = () => {
                   )}
 
                   {/* Hindi Transliteration (Devanagari) - Primary Medium when Gurmukhi is OFF */}
-                  {Boolean(hindiTransliteration) && verse.hindiTransliteration && (
+                  {Boolean(effectiveHindi) && verse.hindiTransliteration && (
                     <div
                       className="gurbani-hindi-transliteration"
                       style={{
@@ -540,8 +566,8 @@ export const ReaderPage = () => {
                     </div>
                   )}
 
-                  {/* Punjlish (English Transliteration) - Bold Primary if standalone */}
-                  {Boolean(punjlish) && transliterationText && (
+                  {/* Punjlish (English Transliteration) - Primary when standalone */}
+                  {Boolean(effectivePunjlish) && transliterationText && (
                     <div
                       className="gurbani-transliteration"
                       style={{
@@ -559,7 +585,7 @@ export const ReaderPage = () => {
                   )}
 
                   {/* English Translation */}
-                  {Boolean(englishTranslation) && englishText && (
+                  {Boolean(effectiveEnglishTranslation) && englishText && (
                     <div
                       className="gurbani-translation"
                       style={{
@@ -575,7 +601,7 @@ export const ReaderPage = () => {
                   )}
 
                   {/* Punjabi Teeka */}
-                  {Boolean(punjabiTeeka) && teekaText && (
+                  {Boolean(effectivePunjabiTeeka) && teekaText && (
                     <div
                       className="gurbani-punjabi-teeka gurbani-text"
                       style={{
