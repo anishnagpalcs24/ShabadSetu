@@ -83,35 +83,25 @@ export const NitnemPage = () => {
             </section>
 
             {/* Banner linking to Sundar Gutka */}
-            <section
-              className="panel"
-              style={{
-                backgroundColor: 'var(--color-surface-hover)',
-                border: '1px solid var(--color-border)',
-                padding: 'var(--space-6)',
-                display: 'flex',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '1rem',
-              }}
-            >
-              <div>
-                <div className="badge badge-gold" style={{ marginBottom: '0.4rem', fontSize: '0.75rem' }}>
+            <section className="panel nitnem-more-banner">
+              <div className="nitnem-more-content">
+                <div className="badge badge-gold" style={{ marginBottom: '0.45rem', fontSize: '0.75rem' }}>
                   ਸੁੰਦਰ ਗੁਟਕਾ ਸਾਹਿਬ
                 </div>
-                <h2 style={{ fontSize: '1.25rem', marginBottom: '0.25rem', color: 'var(--color-primary)' }}>
+                <h2 className="nitnem-more-title">
                   Looking for more Banis?
                 </h2>
-                <p style={{ fontSize: '0.875rem', color: 'var(--color-text-secondary)', maxWidth: '580px' }}>
-                  Explore our complete Sundar Gutka containing all 17 traditional compositions including{' '}
-                  <Link to="/sundargutka/bani/8">Sukhmani Sahib</Link>,{' '}
-                  <Link to="/sundargutka/bani/9">Asa Ki Vaar</Link>,{' '}
-                  <Link to="/sundargutka/bani/12">Salok Mahalla 9</Link>,{' '}
-                  <Link to="/sundargutka/bani/13">Dukh Bhanjani Sahib</Link>,{' '}
-                  <Link to="/sundargutka/bani/15">Ardaas</Link>, or listen to{' '}
-                  <Link to="/audio">Audio Paath</Link>.
+                <p className="nitnem-more-desc">
+                  Explore our complete Sundar Gutka containing all 17 traditional compositions or listen to Audio Paath.
                 </p>
+                <div className="nitnem-more-links">
+                  <Link to="/sundargutka/bani/8" className="nitnem-more-link">Sukhmani Sahib</Link>
+                  <Link to="/sundargutka/bani/9" className="nitnem-more-link">Asa Ki Vaar</Link>
+                  <Link to="/sundargutka/bani/12" className="nitnem-more-link">Salok Mahalla 9</Link>
+                  <Link to="/sundargutka/bani/13" className="nitnem-more-link">Dukh Bhanjani Sahib</Link>
+                  <Link to="/sundargutka/bani/15" className="nitnem-more-link">Ardaas</Link>
+                  <Link to="/audio" className="nitnem-more-link">Audio Paath</Link>
+                </div>
               </div>
               <Link to="/sundargutka" className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
                 <IconBook size={16} /> Open Sundar Gutka

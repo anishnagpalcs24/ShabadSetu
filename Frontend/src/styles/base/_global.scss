@@ -37,6 +37,29 @@ body {
   outline-offset: 2px;
 }
 
+/* Theme-aware default link styling (zero specificity so component classes always win) */
+:where(a) {
+  color: var(--color-primary);
+  text-decoration-color: rgba(196, 154, 85, 0.45);
+  text-underline-offset: 3px;
+  transition: color var(--transition-fast), text-decoration-color var(--transition-fast);
+}
+
+:where(a:hover) {
+  color: var(--color-accent-hover);
+  text-decoration-color: currentColor;
+}
+
+:where([data-theme='dark'] a) {
+  color: var(--color-accent);
+  text-decoration-color: rgba(196, 162, 89, 0.45);
+}
+
+:where([data-theme='dark'] a:hover) {
+  color: var(--color-accent-hover);
+  text-decoration-color: currentColor;
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;

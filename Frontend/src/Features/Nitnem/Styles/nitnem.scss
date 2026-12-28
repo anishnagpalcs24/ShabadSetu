@@ -138,3 +138,71 @@
     color: var(--color-accent);
   }
 }
+
+.nitnem-more-banner {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  padding: var(--space-6);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.nitnem-more-content {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+
+.nitnem-more-title {
+  font-size: 1.25rem;
+  margin-bottom: 0.35rem;
+  color: var(--color-primary);
+}
+
+.nitnem-more-desc {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  max-width: 600px;
+  line-height: 1.55;
+  margin-bottom: 0.75rem;
+}
+
+.nitnem-more-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.nitnem-more-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.7rem;
+  border-radius: var(--radius-full, 9999px);
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--color-primary);
+  background-color: var(--color-surface-hover);
+  border: 1px solid var(--color-border);
+  transition: border-color var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast);
+
+  &:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent-hover);
+    background-color: var(--color-accent-soft);
+  }
+
+  [data-theme='dark'] & {
+    color: var(--color-text);
+    background-color: rgba(255, 255, 255, 0.04);
+    border-color: var(--color-border);
+
+    &:hover {
+      color: var(--color-accent);
+      border-color: var(--color-accent);
+      background-color: var(--color-accent-soft);
+    }
+  }
+}
