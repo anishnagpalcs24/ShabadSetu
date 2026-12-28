@@ -78,8 +78,8 @@
   filter: brightness(0.84) contrast(1.06) saturate(0.95);
 
   [data-theme='dark'] & {
-    opacity: 0.5;
-    filter: brightness(0.58) contrast(1.1) saturate(0.95);
+    opacity: 0.88;
+    filter: brightness(0.92) contrast(1.06) saturate(1.05);
   }
 
   @media (max-width: 860px) {
@@ -88,8 +88,8 @@
     filter: brightness(0.76) contrast(1.05);
 
     [data-theme='dark'] & {
-      opacity: 0.2;
-      filter: brightness(0.54) contrast(1.08);
+      opacity: 0.38;
+      filter: brightness(0.82) contrast(1.06);
     }
   }
 }
@@ -105,12 +105,22 @@
   );
 
   [data-theme='dark'] & {
-    background: linear-gradient(
-      180deg,
-      rgba(9, 18, 15, 0.5) 0%,
-      rgba(13, 25, 21, 0.32) 48%,
-      rgba(13, 21, 18, 0.88) 100%
-    );
+    background:
+      linear-gradient(
+        90deg,
+        rgba(9, 18, 15, 0.96) 0%,
+        rgba(11, 22, 18, 0.84) 22%,
+        rgba(12, 24, 19, 0.36) 46%,
+        rgba(12, 24, 19, 0.05) 68%,
+        rgba(12, 24, 19, 0) 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(9, 18, 15, 0.16) 0%,
+        rgba(9, 18, 15, 0) 35%,
+        rgba(9, 18, 15, 0) 78%,
+        rgba(13, 21, 18, 0.38) 100%
+      );
   }
 }
 
@@ -755,8 +765,8 @@
   }
 
   [data-theme='dark'] & {
-    border-color: rgba(214, 179, 100, 0.36);
-    background-color: #07162b;
+    border-color: rgba(196, 162, 89, 0.36);
+    background-color: #0a1d16;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
   }
 }
@@ -790,10 +800,10 @@
   [data-theme='dark'] & {
     background: linear-gradient(
       180deg,
-      rgba(9, 25, 48, 0.62) 0%,
-      rgba(7, 20, 38, 0.76) 55%,
-      rgba(4, 16, 34, 0.94) 86%,
-      rgba(4, 16, 34, 0.99) 100%
+      rgba(13, 29, 23, 0.56) 0%,
+      rgba(11, 25, 20, 0.72) 54%,
+      rgba(8, 19, 15, 0.92) 86%,
+      rgba(8, 19, 15, 0.99) 100%
     );
   }
 }
