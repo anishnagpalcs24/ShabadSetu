@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import heroSanctuaryWebp from '../../../Assets/hero-sanctuary.webp';
 import heroSanctuaryMobileWebp from '../../../Assets/hero-sanctuary-mobile.webp';
 import heroSanctuaryImg from '../../../Assets/hero-sanctuary.jpg';
+import hukamnamaApi from '../../Hukamnama/services/hukamnama.api';
 import {
   BookOpen,
   Layers,
@@ -11,13 +12,31 @@ import {
   IconArrowRight,
   IconHeadphones,
 } from '../../../Shared/Components/Icons';
-import AeoSection from '../../../Shared/Components/AeoSection';
-import { HOME_AEO } from '../../../Shared/Data/aeoContent';
 import '../Styles/home.scss';
 
 export const HomePage = () => {
   const [quickQuery, setQuickQuery] = useState('');
+  const [hukamnamaPreview, setHukamnamaPreview] = useState(() => hukamnamaApi.getCachedToday());
   const navigate = useNavigate();
+
+  useEffect(() => {
+    let active = true;
+    hukamnamaApi
+      .getToday(false)
+      .then((payload) => {
+        if (active && payload) setHukamnamaPreview(payload);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const hukamAng = hukamnamaPreview?.ang || '';
+  const hukamFirstLine = hukamnamaPreview?.previewVerse?.verse || '';
+  const hukamMetaLine = [hukamnamaPreview?.date?.gregorianLabel, hukamnamaPreview?.raag]
+    .filter(Boolean)
+    .join(' · ');
 
   const handleHeroSearch = (e) => {
     e.preventDefault();
@@ -210,6 +229,67 @@ export const HomePage = () => {
         </section>
 
         {/* ==========================================================
+            DAILY HUKAMNAMA CARD (Mirrors Mobile App HomeScreen Card)
+            ========================================================== */}
+        <section className="home-hukamnama-section" aria-label="Daily Hukamnama">
+          <div className="home-hukamnama-section-header">
+            <span className="home-hukamnama-section-label">DAILY HUKAMNAMA</span>
+            <span className="home-hukamnama-accent-bar" aria-hidden="true" />
+          </div>
+          <Link to="/hukamnama" className="home-hukamnama-card">
+            <div className="home-hukamnama-backdrop" aria-hidden="true">
+              <img
+                src={heroSanctuaryMobileWebp}
+                alt=""
+                width="800"
+                height="446"
+                loading="lazy"
+                decoding="async"
+                className="home-hukamnama-bg-img"
+              />
+              <div className="home-hukamnama-veil" />
+            </div>
+
+            <div className="home-hukamnama-inner">
+              <div className="home-hukamnama-top">
+                <span className="home-hukamnama-badge">TODAY&apos;S HUKAMNAMA</span>
+                {hukamAng ? (
+                  <span className="home-hukamnama-ang">Ang {hukamAng}</span>
+                ) : null}
+              </div>
+
+              <div className="home-hukamnama-body">
+                {hukamFirstLine ? (
+                  <>
+                    <p className="home-hukamnama-gurmukhi gurbani-text" lang="pa">
+                      {hukamFirstLine}
+                    </p>
+                    <p className="home-hukamnama-meta">{hukamMetaLine}</p>
+                  </>
+                ) : (
+                  <>
+                    <h2 className="home-hukamnama-heading">Today&apos;s Hukamnama</h2>
+                    <p className="home-hukamnama-subtext">
+                      Sri Guru Granth Sahib Ji · Read today&apos;s sacred Mukhwak from Sri Harmandir Sahib
+                    </p>
+                  </>
+                )}
+              </div>
+
+              <div className="home-hukamnama-footer">
+                <span className="home-hukamnama-location">
+                  Sri Harmandir Sahib · Amritsar
+                </span>
+                <span className="home-hukamnama-cta">
+                  <span>Read Hukamnama</span>
+                  <IconArrowRight size={15} />
+                </span>
+              </div>
+            </div>
+          </Link>
+        </section>
+
+        {/* ==========================================================
             BOTTOM SACRED EMBLEM (Golden Khanda Divider)
             ========================================================== */}
         <nav aria-label="Popular Banis" className="home-popular-banis">
@@ -224,6 +304,8 @@ export const HomePage = () => {
           <Link to="/nitnem/bani/6" className="home-popular-bani-link">Rehras Sahib</Link>
           <span className="home-popular-bani-sep" aria-hidden="true">·</span>
           <Link to="/sundargutka/bani/8" className="home-popular-bani-link">Sukhmani Sahib</Link>
+          <span className="home-popular-bani-sep" aria-hidden="true">·</span>
+          <Link to="/hukamnama" className="home-popular-bani-link">Daily Hukamnama</Link>
         </nav>
 
         <div className="home-bottom-emblem-divider">
@@ -231,20 +313,6 @@ export const HomePage = () => {
           <span className="home-emblem-khanda">☬</span>
           <span className="home-emblem-line" />
         </div>
-
-        <AeoSection
-          heading={HOME_AEO.heading}
-          intro={HOME_AEO.intro}
-          faqs={HOME_AEO.faqs}
-          links={[
-            { to: '/reader', label: 'Gurbani Reader (Ang 1–1430)' },
-            { to: '/nitnem', label: 'Daily Nitnem' },
-            { to: '/sundargutka', label: 'Sundar Gutka' },
-            { to: '/search', label: 'Gurbani Search' },
-            { to: '/audio', label: 'Audio Paath' },
-            { to: '/about', label: 'About ShabadSetu' },
-          ]}
-        />
       </div>
     </div>
   );

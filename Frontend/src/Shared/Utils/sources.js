@@ -6,6 +6,27 @@ export const GRANTH_SOURCES = [
   { code: 'A', name: 'Amrit Keertan Gutka', totalPages: 1050, description: 'Compilation of hymns for devotional singing' },
 ];
 
+export const normalizeSourceCode = (rawSource) => {
+  if (!rawSource) return 'G';
+  if (typeof rawSource === 'object') {
+    return normalizeSourceCode(
+      rawSource.code || rawSource.sourceId || rawSource.id || rawSource.english || rawSource.unicode || rawSource.akhar
+    );
+  }
+  const str = String(rawSource).trim();
+  const upper = str.toUpperCase();
+  if (['G', 'D', 'B', 'N', 'A'].includes(upper)) return upper;
+  const idMap = { 1: 'G', 2: 'D', 3: 'B', 4: 'N', 5: 'A' };
+  if (idMap[str]) return idMap[str];
+  const lower = str.toLowerCase();
+  if (lower.includes('dasam')) return 'D';
+  if (lower.includes('gurdas') || lower.includes('vaaran')) return 'B';
+  if (lower.includes('nand lal')) return 'N';
+  if (lower.includes('amrit') || lower.includes('keertan') || lower.includes('kirtan')) return 'A';
+  if (lower.includes('granth') || lower.includes('sggs')) return 'G';
+  return 'G';
+};
+
 export const SEARCH_TYPES = [
   { id: 0, label: 'First Letter (Start)', placeholder: 'e.g. ਸ ਗ (Starts with these letters)' },
   { id: 1, label: 'First Letter (Anywhere)', placeholder: 'e.g. ਸ ਗ (Letters appear anywhere)' },

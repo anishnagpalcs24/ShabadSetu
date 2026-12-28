@@ -12,7 +12,6 @@ import VerseLibraryModal from '../../../Shared/Components/VerseLibraryModal';
 import { useDoubleTap } from '../../../Shared/Hooks/useDoubleTap';
 import { useScrollDirection } from '../../../Shared/Hooks/useScrollDirection';
 import { trackEvent } from '../../../Shared/Utils/analytics';
-import { BANI_AEO_FACTS } from '../../../Shared/Data/aeoContent';
 import '../../Gurbani/Styles/gurbani.scss';
 import {
   IconArrowLeft,
@@ -315,22 +314,6 @@ export const BaniReaderPage = () => {
               {baniEnglish}
             </p>
           )}
-          {BANI_AEO_FACTS[String(id)] ? (
-            <div style={{ maxWidth: '680px', margin: '0.55rem auto 0' }}>
-              <p style={{ fontSize: '0.88rem', color: 'var(--color-text-secondary)', lineHeight: 1.6, margin: 0 }}>
-                {BANI_AEO_FACTS[String(id)].summary}
-              </p>
-              {BANI_AEO_FACTS[String(id)].structure && (
-                <p style={{ fontSize: '0.8rem', color: 'var(--color-muted)', marginTop: '0.3rem', marginBottom: 0 }}>
-                  Structure: {BANI_AEO_FACTS[String(id)].structure}
-                </p>
-              )}
-            </div>
-          ) : BANI_SEO_DATA[String(id)]?.desc ? (
-            <p style={{ fontSize: '0.88rem', color: 'var(--color-text-secondary)', maxWidth: '620px', margin: '0.5rem auto 0' }}>
-              {BANI_SEO_DATA[String(id)].desc}
-            </p>
-          ) : null}
 
           {/* Ashtpadi Subheading Banner if segmented */}
           {sections && sections.length > 0 && (

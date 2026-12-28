@@ -48,6 +48,11 @@ export const Footer = () => {
                 </Link>
               </li>
               <li>
+                <Link to="/hukamnama" className="footer-nav-link">
+                  Daily Hukamnama
+                </Link>
+              </li>
+              <li>
                 <Link to="/audio" className="footer-nav-link">
                   Audio Paath
                 </Link>
@@ -84,6 +89,11 @@ export const Footer = () => {
               <li>
                 <Link to="/about" className="footer-nav-link">
                   About ShabadSetu
+                </Link>
+              </li>
+              <li>
+                <Link to="/faq" className="footer-nav-link">
+                  Gurbani Guide &amp; FAQ
                 </Link>
               </li>
               <li>

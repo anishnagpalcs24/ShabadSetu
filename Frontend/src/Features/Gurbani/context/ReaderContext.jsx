@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useCallback } from 'react';
-import { GRANTH_SOURCES } from '../../../Shared/Utils/sources';
+import { GRANTH_SOURCES, normalizeSourceCode } from '../../../Shared/Utils/sources';
 
 const ReaderContext = createContext(null);
 
@@ -10,9 +10,12 @@ export const ReaderProvider = ({ children }) => {
   const currentSourceInfo = GRANTH_SOURCES.find((s) => s.code === source) || GRANTH_SOURCES[0];
   const maxPage = currentSourceInfo.totalPages || 1430;
 
-  const setSource = useCallback((newSource) => {
-    setSourceState(newSource);
-    setPageState(1);
+  const setSource = useCallback((newSource, preservePage = false) => {
+    const safeSource = normalizeSourceCode(newSource);
+    setSourceState(safeSource);
+    if (!preservePage) {
+      setPageState(1);
+    }
   }, []);
 
   const setPage = useCallback((newPage) => {

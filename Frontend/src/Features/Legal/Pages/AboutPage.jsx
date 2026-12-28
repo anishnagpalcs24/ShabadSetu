@@ -2,15 +2,16 @@ import { Link } from 'react-router-dom';
 import InfoPageShell from '../Component/InfoPageShell';
 
 const sectionHeadingStyle = {
-  fontSize: '1.2rem',
-  marginBottom: '0.65rem',
-  color: 'var(--color-primary)',
+  fontSize: '1.3rem',
+  fontWeight: 700,
+  marginBottom: '0.75rem',
+  color: 'var(--color-text)',
 };
 
 const bodyStyle = {
   color: 'var(--color-text-secondary)',
-  fontSize: '0.95rem',
-  lineHeight: 1.7,
+  fontSize: '0.98rem',
+  lineHeight: 1.75,
 };
 
 export const AboutPage = () => {
@@ -20,7 +21,7 @@ export const AboutPage = () => {
       punjabiTitle="ਸ਼ਬਦ ਸੇਤੁ ਬਾਰੇ"
       subtitle="An independent Gurbani and Sikh scripture platform for reading Sri Guru Granth Sahib Ji, Daily Nitnem, Sundar Gutka, Gurbani search, Audio Paath, and Sehaj Paath tracking."
     >
-      <section className="panel">
+      <section>
         <h2 style={sectionHeadingStyle}>Our Purpose</h2>
         <p style={bodyStyle}>
           <strong>ShabadSetu (ਸ਼ਬਦ ਸੇਤੁ · Shabad Setu)</strong>, hosted at{' '}
@@ -31,7 +32,7 @@ export const AboutPage = () => {
         </p>
       </section>
 
-      <section className="panel">
+      <section>
         <h2 style={sectionHeadingStyle}>Core Features (Web &amp; Android)</h2>
         <ul style={{ ...bodyStyle, paddingLeft: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
           <li><strong>Gurbani Reader:</strong> Ang-by-Ang reading of Sri Guru Granth Sahib Ji (1,430 Angs) and related scriptures with Pad Chhed / Larivaar toggle, English translation, Punjabi Teeka, and transliteration.</li>
@@ -42,14 +43,14 @@ export const AboutPage = () => {
         </ul>
       </section>
 
-      <section className="panel">
+      <section>
         <h2 style={sectionHeadingStyle}>Data Sources &amp; Attribution</h2>
         <p style={bodyStyle}>
           We gratefully acknowledge publicly available Gurbani APIs and open Sikh digital resources that make sacred texts accessible online, including <strong>iGranth</strong>, <strong>BaniDB</strong>, and <strong>GurbaniNow v2</strong> (for live Hukamnama and scripture metadata lookups), along with <strong>ImageKit</strong> for audio delivery. ShabadSetu does not claim authorship or ownership over sacred Gurbani scriptures or third-party upstream datasets.
         </p>
       </section>
 
-      <section className="panel">
+      <section>
         <h2 style={sectionHeadingStyle}>Developer &amp; Contact</h2>
         <p style={bodyStyle}>
           Developer / Publisher: <strong>Anish Nagpal / ShabadSetu Project</strong> (Individual Developer).

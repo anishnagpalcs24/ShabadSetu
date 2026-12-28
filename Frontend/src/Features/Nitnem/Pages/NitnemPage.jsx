@@ -5,8 +5,6 @@ import nitnemApi from '../services/nitnem.api';
 import LoadingState from '../../../Shared/Components/LoadingState';
 import ErrorState from '../../../Shared/Components/ErrorState';
 import { IconLotus,Layers, IconBook,BookOpen, IconPrayingHands } from '../../../Shared/Components/Icons';
-import AeoSection from '../../../Shared/Components/AeoSection';
-import { NITNEM_AEO } from '../../../Shared/Data/aeoContent';
 import '../Styles/nitnem.scss';
 
 export const NitnemPage = () => {
@@ -119,23 +117,6 @@ export const NitnemPage = () => {
                 <IconBook size={16} /> Open Sundar Gutka
               </Link>
             </section>
-
-            <AeoSection
-              heading={NITNEM_AEO.heading}
-              intro={NITNEM_AEO.intro}
-              faqs={NITNEM_AEO.faqs}
-              links={[
-                { to: '/nitnem/bani/1', label: 'Japji Sahib' },
-                { to: '/nitnem/bani/2', label: 'Jaap Sahib' },
-                { to: '/nitnem/bani/3', label: 'Tav-Prasad Savaiye' },
-                { to: '/nitnem/bani/4', label: 'Chaupai Sahib' },
-                { to: '/nitnem/bani/5', label: 'Anand Sahib' },
-                { to: '/nitnem/bani/6', label: 'Rehras Sahib' },
-                { to: '/nitnem/bani/7', label: 'Kirtan Sohila' },
-                { to: '/sundargutka', label: 'Sundar Gutka' },
-                { to: '/audio', label: 'Audio Paath' },
-              ]}
-            />
           </div>
         )}
       </div>

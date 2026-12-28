@@ -18,16 +18,26 @@ export const InfoPageShell = ({
   return (
     <div style={{ padding: 'var(--space-8) 0 var(--space-10) 0' }}>
       <div className="container" style={{ maxWidth: '860px' }}>
-        <header style={{ marginBottom: 'var(--space-8)' }}>
-          <div className="badge badge-gold" style={{ marginBottom: 'var(--space-2)' }}>
+        <header style={{ marginBottom: 'var(--space-10)' }}>
+          <div
+            style={{
+              fontSize: '0.72rem',
+              fontWeight: 700,
+              letterSpacing: '0.1em',
+              textTransform: 'uppercase',
+              color: 'var(--color-text-muted, var(--color-text-secondary))',
+              marginBottom: '0.6rem',
+            }}
+          >
             {badge}
           </div>
           <h1
             style={{
               fontFamily: "var(--font-editorial, 'Lora', Georgia, serif)",
-              fontSize: 'clamp(1.75rem, 3.6vw, 2.45rem)',
+              fontSize: 'clamp(1.85rem, 3.8vw, 2.55rem)',
               lineHeight: 1.2,
-              marginBottom: 'var(--space-2)',
+              marginBottom: 'var(--space-3)',
+              color: 'var(--color-text)',
             }}
           >
             {title}
@@ -58,7 +68,7 @@ export const InfoPageShell = ({
           ) : null}
         </header>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-8)' }}>
           {children}
         </div>
 

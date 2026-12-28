@@ -17,6 +17,8 @@ const LibraryPage = lazy(() => import('./Features/Library/Pages/LibraryPage'));
 const ProgressPage = lazy(() => import('./Features/Progress/Pages/ProgressPage'));
 const SettingsPage = lazy(() => import('./Features/Settings/Pages/SettingsPage'));
 const AboutPage = lazy(() => import('./Features/Legal/Pages/AboutPage'));
+const HukamnamaPage = lazy(() => import('./Features/Hukamnama/Pages/HukamnamaPage'));
+const FaqPage = lazy(() => import('./Features/Legal/Pages/FaqPage'));
 const PrivacyPolicyPage = lazy(() => import('./Features/Legal/Pages/PrivacyPolicyPage'));
 const TermsPage = lazy(() => import('./Features/Legal/Pages/TermsPage'));
 const RefundPolicyPage = lazy(() => import('./Features/Legal/Pages/RefundPolicyPage'));
@@ -136,6 +138,22 @@ export const routes = [
         element: (
           <SuspenseWrapper>
             <SettingsPage />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: 'hukamnama',
+        element: (
+          <SuspenseWrapper>
+            <HukamnamaPage />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: 'faq',
+        element: (
+          <SuspenseWrapper>
+            <FaqPage />
           </SuspenseWrapper>
         ),
       },

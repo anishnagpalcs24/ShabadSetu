@@ -1,5 +1,7 @@
+import { normalizeSourceCode } from './sources';
+
 /**
- * Normalizes any verse/line representation returned by iGranth API.
+ * Normalizes any verse/line representation returned by GurbaniNow / BaniDB / iGranth APIs.
  * iGranth returns lines wrapped in `{ line: { id, gurmukhi: { unicode, akhar }, translation: { english: { source_1 } }, writer: { english, unicode }, raag: { english } } }`.
  */
 export const normalizeVerse = (rawItem) => {
@@ -151,13 +153,8 @@ export const normalizeVerse = (rawItem) => {
     pageNum = pageNum.page || pageNum.ang || pageNum.pageno || pageNum.pageNo || '';
   }
 
-  // Extract Source safely (can be object like { id: 1, english: "..." } or string code)
-  let sourceVal = 'G';
-  if (typeof line.source === 'string') {
-    sourceVal = line.source;
-  } else if (line.source && typeof line.source === 'object') {
-    sourceVal = line.source.code || line.source.english || 'G';
-  }
+  // Extract Source safely as a canonical single-letter code ('G', 'D', 'B', 'N', 'A')
+  const sourceVal = normalizeSourceCode(line.source);
 
   return {
     id: String(line.id || line.verse_id || line.verseId || line.orderid || ''),

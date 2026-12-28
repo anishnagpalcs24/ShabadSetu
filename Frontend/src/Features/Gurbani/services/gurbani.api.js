@@ -1,5 +1,30 @@
 import apiClient from '../../../Services/api/client';
 import { ENDPOINTS } from '../../../Services/api/endpoints';
+import { normalizeSourceCode } from '../../../Shared/Utils/sources';
+
+const SOURCE_CODE_TO_ID = {
+  G: 1,
+  D: 2,
+  B: 3,
+  N: 4,
+  A: 5,
+};
+
+const fetchAngFallback = async (page, safeSource) => {
+  const sourceId = SOURCE_CODE_TO_ID[safeSource] || 1;
+  const response = await fetch(
+    `https://api.gurbaninow.com/v2/ang/${encodeURIComponent(page)}/${encodeURIComponent(sourceId)}`,
+    { method: 'GET', headers: { Accept: 'application/json' } }
+  );
+  if (!response.ok) {
+    throw new Error(`Unable to load Ang ${page} (${response.status})`);
+  }
+  const data = await response.json();
+  if (!data || !Array.isArray(data.page)) {
+    throw new Error(`Ang ${page} data is currently unavailable.`);
+  }
+  return { success: true, data };
+};
 
 // Multi-tier cache for instant Ang and Shabad flipping with zero lag
 const memoryCache = new Map();
@@ -24,7 +49,8 @@ const setStorageItem = (key, value) => {
 export const gurbaniApi = {
   // Synchronous cache lookup for instant mount render
   getCachedAng: (page = 1, source = 'G') => {
-    const cacheKey = `ang_${source}_${page}`;
+    const safeSource = normalizeSourceCode(source);
+    const cacheKey = `ang_${safeSource}_${page}`;
     if (memoryCache.has(cacheKey)) return memoryCache.get(cacheKey);
     const stored = getStorageItem(cacheKey);
     if (stored) {
@@ -35,11 +61,12 @@ export const gurbaniApi = {
   },
 
   getAng: async (page = 1, source = 'G') => {
-    const cacheKey = `ang_${source}_${page}`;
+    const safeSource = normalizeSourceCode(source);
+    const cacheKey = `ang_${safeSource}_${page}`;
 
     // 1. Instant Memory Cache (0ms)
     if (memoryCache.has(cacheKey)) {
-      gurbaniApi.prefetchAdjacentAngs(Number(page), source);
+      gurbaniApi.prefetchAdjacentAngs(Number(page), safeSource);
       return memoryCache.get(cacheKey);
     }
 
@@ -47,12 +74,17 @@ export const gurbaniApi = {
     const stored = getStorageItem(cacheKey);
     if (stored) {
       memoryCache.set(cacheKey, stored);
-      gurbaniApi.prefetchAdjacentAngs(Number(page), source);
+      gurbaniApi.prefetchAdjacentAngs(Number(page), safeSource);
       return stored;
     }
 
-    // 3. Network Fetch
-    const res = await apiClient.get(ENDPOINTS.GURBANI.ANG(page, source));
+    // 3. Network Fetch with direct GurbaniNow fallback
+    let res;
+    try {
+      res = await apiClient.get(ENDPOINTS.GURBANI.ANG(page, safeSource));
+    } catch {
+      res = await fetchAngFallback(page, safeSource);
+    }
 
     // Limit memory cache size
     if (memoryCache.size > 200) {
@@ -63,7 +95,7 @@ export const gurbaniApi = {
     setStorageItem(cacheKey, res);
 
     // Prefetch adjacent Angs in background
-    gurbaniApi.prefetchAdjacentAngs(Number(page), source);
+    gurbaniApi.prefetchAdjacentAngs(Number(page), safeSource);
 
     return res;
   },

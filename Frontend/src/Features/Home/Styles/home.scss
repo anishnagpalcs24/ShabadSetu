@@ -696,3 +696,223 @@
     font-size: 1.65rem;
   }
 }
+
+/* ============================================================
+   DAILY HUKAMNAMA CARD (Matches Mobile App HomeScreen Photo Card)
+   ============================================================ */
+.home-hukamnama-section {
+  max-width: 720px;
+  margin: var(--space-8) auto 0;
+
+  @media (max-width: 640px) {
+    margin: var(--space-6) auto 0;
+  }
+}
+
+.home-hukamnama-section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: var(--space-3);
+  padding: 0 2px;
+}
+
+.home-hukamnama-section-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #3a4f45;
+
+  [data-theme='dark'] & {
+    color: var(--color-text-secondary);
+  }
+}
+
+.home-hukamnama-accent-bar {
+  width: 24px;
+  height: 2px;
+  border-radius: 999px;
+  background-color: var(--color-accent, #9e7330);
+  opacity: 0.85;
+
+  [data-theme='dark'] & {
+    background-color: #d6b364;
+  }
+}
+
+.home-hukamnama-card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid rgba(158, 115, 48, 0.42);
+  background-color: #112e24;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(17, 46, 36, 0.14);
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+
+  &:hover {
+    border-color: rgba(214, 179, 100, 0.78);
+    box-shadow: 0 14px 32px rgba(10, 32, 24, 0.22);
+    transform: translateY(-2px);
+  }
+
+  [data-theme='dark'] & {
+    border-color: rgba(214, 179, 100, 0.36);
+    background-color: #07162b;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+  }
+}
+
+.home-hukamnama-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.home-hukamnama-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 44%;
+  opacity: 0.85;
+  display: block;
+}
+
+.home-hukamnama-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(17, 46, 36, 0.58) 0%,
+    rgba(17, 46, 36, 0.70) 52%,
+    rgba(10, 32, 24, 0.93) 85%,
+    rgba(10, 32, 24, 0.99) 100%
+  );
+
+  [data-theme='dark'] & {
+    background: linear-gradient(
+      180deg,
+      rgba(9, 25, 48, 0.62) 0%,
+      rgba(7, 20, 38, 0.76) 55%,
+      rgba(4, 16, 34, 0.94) 86%,
+      rgba(4, 16, 34, 0.99) 100%
+    );
+  }
+}
+
+.home-hukamnama-inner {
+  position: relative;
+  z-index: 1;
+  min-height: 204px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+
+  @media (max-width: 640px) {
+    min-height: 192px;
+    padding: 16px;
+    gap: 12px;
+  }
+}
+
+.home-hukamnama-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.home-hukamnama-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.82rem;
+  border-radius: 999px;
+  background: rgba(214, 179, 100, 0.16);
+  border: 1px solid rgba(214, 179, 100, 0.55);
+  color: #e2c074;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.home-hukamnama-ang {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.26rem 0.72rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #f8fafc;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.home-hukamnama-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 2px 0;
+}
+
+.home-hukamnama-gurmukhi {
+  margin: 0;
+  font-size: clamp(1.22rem, 2.1vw, 1.44rem);
+  line-height: 1.65;
+  font-weight: 500;
+  color: #f8fafc;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
+}
+
+.home-hukamnama-meta {
+  margin: 0;
+  font-size: 0.82rem;
+  color: rgba(248, 250, 252, 0.8);
+}
+
+.home-hukamnama-heading {
+  margin: 0;
+  font-family: var(--font-editorial, 'Lora', Georgia, serif);
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  color: #f8fafc;
+}
+
+.home-hukamnama-subtext {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: rgba(248, 250, 252, 0.84);
+}
+
+.home-hukamnama-footer {
+  padding-top: 12px;
+  border-top: 1px solid rgba(248, 250, 252, 0.18);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.home-hukamnama-location {
+  font-size: 0.8rem;
+  color: rgba(248, 250, 252, 0.76);
+}
+
+.home-hukamnama-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #e2c074;
+  font-size: 0.86rem;
+  font-weight: 600;
+}

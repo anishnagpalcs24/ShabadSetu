@@ -208,6 +208,24 @@ const ROUTE_SEO = {
       { name: 'Audio Paath', path: '/audio' },
     ],
   },
+  '/hukamnama': {
+    title: 'Daily Hukamnama — Sri Harmandir Sahib | ShabadSetu',
+    description:
+      "Read today's Daily Hukamnama from Sri Harmandir Sahib (Golden Temple) in Gurmukhi with transliteration and English meaning on ShabadSetu.",
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Daily Hukamnama', path: '/hukamnama' },
+    ],
+  },
+  '/faq': {
+    title: 'Gurbani, Nitnem & Platform Guide (FAQ) — ShabadSetu',
+    description:
+      'Frequently asked questions and guide for ShabadSetu, Daily Nitnem, Sundar Gutka, Daily Hukamnama, Gurbani Search, and Audio Paath recitations.',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Guide & FAQ', path: '/faq' },
+    ],
+  },
   '/about': {
     title: 'About ShabadSetu — Gurbani & Sikh Scripture Platform',
     description:

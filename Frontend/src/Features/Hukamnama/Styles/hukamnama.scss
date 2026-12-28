@@ -1,0 +1,316 @@
+/* Daily Hukamnama View Styles — Mirrors ShabadSetu Mobile App HukamnamaScreen */
+
+.hukam-page-root {
+  padding-bottom: 5rem;
+}
+
+.hukam-container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+
+  @media (max-width: 640px) {
+    padding: var(--space-4) var(--space-3) 0;
+    gap: var(--space-4);
+  }
+}
+
+.hukam-filter-pill {
+  padding: 0.34rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(158, 115, 48, 0.28);
+  background-color: var(--color-surface-hover, #faf7f0);
+  color: var(--color-text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--transition-fast);
+
+  &.is-active {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    color: #ffffff;
+  }
+
+  [data-theme='dark'] & {
+    background-color: #081c38;
+    border-color: rgba(214, 179, 100, 0.28);
+
+    &.is-active {
+      background-color: #d6b364;
+      border-color: #e8cc84;
+      color: #06162e;
+    }
+  }
+}
+
+.hukam-notice-banner {
+  border-radius: var(--radius-md, 12px);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-hover);
+  padding: 0.75rem 1rem;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+/* Metadata Header Card */
+.hukam-meta-card {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-surface);
+  border: 1px solid rgba(158, 115, 48, 0.3);
+  border-radius: var(--radius-xl, 20px);
+  padding: var(--space-5);
+  box-shadow: 0 3px 12px rgba(30, 58, 47, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      135deg,
+      rgba(217, 190, 135, 0.16) 0%,
+      transparent 60%
+    );
+  }
+
+  [data-theme='dark'] & {
+    border-color: rgba(214, 179, 100, 0.34);
+    box-shadow: none;
+
+    &::before {
+      background: linear-gradient(
+        135deg,
+        rgba(214, 179, 100, 0.11) 0%,
+        transparent 62%
+      );
+    }
+  }
+}
+
+.hukam-meta-badge-row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hukam-gold-pill {
+  padding: 0.32rem 0.8rem;
+  border-radius: 999px;
+  background-color: rgba(158, 115, 48, 0.1);
+  border: 1px solid rgba(158, 115, 48, 0.34);
+  color: var(--color-accent, #9e7330);
+  font-size: 0.78rem;
+  font-weight: 700;
+
+  [data-theme='dark'] & {
+    background-color: rgba(214, 179, 100, 0.14);
+    border-color: rgba(214, 179, 100, 0.44);
+    color: #d6b364;
+  }
+}
+
+.hukam-ang-pill {
+  padding: 0.32rem 0.75rem;
+  border-radius: 999px;
+  background-color: var(--color-surface-hover, #faf7f0);
+  border: 1px solid rgba(158, 115, 48, 0.26);
+  color: var(--color-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+
+  [data-theme='dark'] & {
+    background-color: #081c38;
+    border-color: rgba(214, 179, 100, 0.28);
+    color: #f3dc9a;
+  }
+}
+
+.hukam-date-block {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.hukam-date-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.hukam-date-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background-color: rgba(158, 115, 48, 0.1);
+  border: 1px solid rgba(158, 115, 48, 0.26);
+  color: var(--color-accent, #9e7330);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  [data-theme='dark'] & {
+    background-color: rgba(214, 179, 100, 0.12);
+    border-color: rgba(214, 179, 100, 0.28);
+    color: #d6b364;
+  }
+}
+
+.hukam-date-title {
+  margin: 0;
+  font-family: var(--font-editorial, 'Lora', Georgia, serif);
+  font-size: clamp(1.2rem, 2.4vw, 1.48rem);
+  font-weight: 600;
+  color: var(--color-text);
+  line-height: 1.3;
+}
+
+.hukam-nanakshahi-line,
+.hukam-raag-writer {
+  margin: 0;
+  padding-left: calc(30px + 0.65rem);
+  font-size: 0.88rem;
+  color: var(--color-text-secondary);
+}
+
+.hukam-raag-writer {
+  font-size: 0.82rem;
+  color: var(--color-muted);
+}
+
+.hukam-open-ang-btn {
+  position: relative;
+  margin-top: 0.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius-lg, 14px);
+  background-color: #edf4f0;
+  border: 1px solid rgba(30, 70, 57, 0.28);
+  color: var(--color-primary);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: opacity var(--transition-fast), border-color var(--transition-fast);
+
+  &:hover {
+    opacity: 0.9;
+    border-color: var(--color-primary);
+  }
+
+  [data-theme='dark'] & {
+    background-color: rgba(214, 179, 100, 0.14);
+    border-color: rgba(214, 179, 100, 0.48);
+    color: #f5df9e;
+  }
+}
+
+/* Scripture Sanctuary Card */
+.hukam-scripture-card {
+  background-color: #fffefa;
+  border: 1px solid rgba(158, 115, 48, 0.26);
+  border-radius: var(--radius-xl, 20px);
+  padding: var(--space-5) var(--space-6) var(--space-4);
+  box-shadow: 0 3px 12px rgba(30, 58, 47, 0.06);
+
+  [data-theme='dark'] & {
+    background-color: var(--color-surface);
+    border-color: rgba(214, 179, 100, 0.28);
+    box-shadow: none;
+  }
+
+  @media (max-width: 640px) {
+    padding: var(--space-4) var(--space-3);
+  }
+}
+
+.hukam-ornament-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+  padding: 0 0.5rem;
+}
+
+.hukam-ornament-line {
+  flex: 1;
+  height: 1px;
+  background-color: rgba(158, 115, 48, 0.26);
+
+  [data-theme='dark'] & {
+    background-color: rgba(214, 179, 100, 0.28);
+  }
+}
+
+.hukam-ornament-mark {
+  color: var(--color-accent, #9e7330);
+  font-size: 1.1rem;
+  font-weight: 700;
+
+  [data-theme='dark'] & {
+    color: #d6b364;
+  }
+}
+
+.hukam-verses-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.hukam-verse-item {
+  padding: 1.1rem 0.5rem;
+  text-align: center;
+  border-bottom: 1px solid rgba(158, 115, 48, 0.14);
+  border-radius: var(--radius-sm, 8px);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--transition-fast);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:hover {
+    background-color: rgba(158, 115, 48, 0.04);
+  }
+
+  [data-theme='dark'] & {
+    border-bottom-color: rgba(214, 179, 100, 0.14);
+
+    &:hover {
+      background-color: rgba(214, 179, 100, 0.06);
+    }
+  }
+}
+
+.hukam-footer-hint-pill {
+  align-self: center;
+  padding: 0.45rem 1.15rem;
+  border-radius: 999px;
+  background-color: var(--color-surface);
+  border: 1px solid rgba(158, 115, 48, 0.26);
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  text-align: center;
+
+  [data-theme='dark'] & {
+    border-color: rgba(214, 179, 100, 0.28);
+  }
+}

@@ -198,12 +198,39 @@ export const BANI_AEO_FACTS = {
   },
 };
 
+export const HUKAMNAMA_AEO = {
+  heading: 'About Daily Hukamnama (Sri Harmandir Sahib, Amritsar)',
+  intro: [
+    'The Daily Hukamnama (ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ) is the daily sacred command (Mukhwak) read from Sri Guru Granth Sahib Ji at Sachkhand Sri Harmandir Sahib (Golden Temple), Amritsar.',
+    'On ShabadSetu, you can read today’s Hukamnama in Gurmukhi with transliteration and English or Punjabi meanings, inspect the Raag, author, and Ang number, or open the full Ang directly in the Gurbani Reader.',
+  ],
+  faqs: [
+    {
+      q: 'What is the Daily Hukamnama?',
+      a: 'The Daily Hukamnama is the daily Shabad read from Sri Guru Granth Sahib Ji at Sri Harmandir Sahib, Amritsar, offering spiritual guidance and reflection for the day.',
+    },
+    {
+      q: 'Can I read today’s Hukamnama with English and Punjabi meanings on ShabadSetu?',
+      a: 'Yes. The ShabadSetu Daily Hukamnama view displays the Gurmukhi text alongside optional Hindi/English transliteration, English translation, Punjabi Teeka, and a direct link to the corresponding Ang in the Gurbani Reader.',
+    },
+  ],
+};
+
 export function getRouteAeoData(pathname = '/') {
   const clean = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
-  if (clean === '/') return HOME_AEO;
-  if (clean === '/nitnem') return NITNEM_AEO;
-  if (clean === '/sundargutka') return SUNDAR_GUTKA_AEO;
-  if (clean === '/search') return SEARCH_AEO;
-  if (clean === '/audio') return AUDIO_AEO;
+  if (clean === '/faq') {
+    return {
+      heading: 'ShabadSetu Gurbani, Nitnem & Platform FAQ',
+      intro: [...HOME_AEO.intro, ...NITNEM_AEO.intro],
+      faqs: [
+        ...HOME_AEO.faqs,
+        ...NITNEM_AEO.faqs,
+        ...SUNDAR_GUTKA_AEO.faqs,
+        ...HUKAMNAMA_AEO.faqs,
+        ...SEARCH_AEO.faqs,
+        ...AUDIO_AEO.faqs,
+      ],
+    };
+  }
   return null;
 }

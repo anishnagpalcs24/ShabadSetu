@@ -5,7 +5,7 @@ import { useUserPreferences } from '../../Settings/hooks/useUserPreferences';
 import ReaderSettingsDrawer from '../Component/ReaderSettingsDrawer';
 import BaniAudioOption from '../../AudioPaath/Component/BaniAudioOption';
 import gurbaniApi from '../services/gurbani.api';
-import { GRANTH_SOURCES } from '../../../Shared/Utils/sources';
+import { GRANTH_SOURCES, normalizeSourceCode } from '../../../Shared/Utils/sources';
 import { normalizeVerse } from '../../../Shared/Utils/gurbani';
 import LoadingState from '../../../Shared/Components/LoadingState';
 import ErrorState from '../../../Shared/Components/ErrorState';
@@ -61,8 +61,15 @@ export const ReaderPage = () => {
         setPage(parsedAng);
       }
     }
-    if (urlSource && urlSource !== source) {
-      setSource(urlSource);
+    if (urlSource) {
+      const safeSource = normalizeSourceCode(urlSource);
+      if (safeSource !== source) {
+        setSource(safeSource, Boolean(urlAng));
+      } else if (urlSource !== safeSource) {
+        const next = new URLSearchParams(searchParams);
+        next.set('source', safeSource);
+        setSearchParams(next, { replace: true });
+      }
     }
     if (highlightId || highlightLineNo) {
       setActiveHighlight(highlightId || highlightLineNo);

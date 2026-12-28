@@ -21,6 +21,11 @@ export const ENDPOINTS = {
     LINE: (id) => `/gurbani/line/${encodeURIComponent(id)}`,
   },
 
+  // Daily Hukamnama
+  HUKAMNAMA: {
+    TODAY: '/hukamnama/today',
+  },
+
   // Search
   SEARCH: (query) => `/search/${encodeURIComponent(query)}`,
 

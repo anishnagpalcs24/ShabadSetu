@@ -10,8 +10,6 @@ import ErrorState from "../../../Shared/Components/ErrorState";
 import VerseLibraryModal from "../../../Shared/Components/VerseLibraryModal";
 import { useDoubleTap } from "../../../Shared/Hooks/useDoubleTap";
 import { trackEvent } from "../../../Shared/Utils/analytics";
-import AeoSection from "../../../Shared/Components/AeoSection";
-import { SUNDAR_GUTKA_AEO, BANI_AEO_FACTS } from "../../../Shared/Data/aeoContent";
 import {
   IconSearch,
   IconSettings,
@@ -583,21 +581,6 @@ export const SundarGutkaPage = () => {
               ))}
             </div>
           )}
-
-          <AeoSection
-            heading={SUNDAR_GUTKA_AEO.heading}
-            intro={SUNDAR_GUTKA_AEO.intro}
-            faqs={SUNDAR_GUTKA_AEO.faqs}
-            links={[
-              { to: "/sundargutka/bani/8", label: "Sukhmani Sahib" },
-              { to: "/sundargutka/bani/9", label: "Asa Ki Vaar" },
-              { to: "/sundargutka/bani/12", label: "Salok Mahalla 9" },
-              { to: "/sundargutka/bani/13", label: "Dukh Bhanjani Sahib" },
-              { to: "/sundargutka/bani/15", label: "Ardaas" },
-              { to: "/nitnem", label: "Daily Nitnem" },
-              { to: "/audio", label: "Audio Paath" },
-            ]}
-          />
         </div>
       </div>
     );
@@ -1126,26 +1109,6 @@ export const SundarGutkaPage = () => {
               </div>
             )}
           </div>
-
-          {BANI_AEO_FACTS[String(activeBaniId)] && (
-            <div
-              className="panel-subtle"
-              style={{
-                padding: "0.85rem 1.1rem",
-                marginTop: "0.5rem",
-                fontSize: "0.86rem",
-                color: "var(--color-text-secondary)",
-                lineHeight: 1.58,
-              }}
-            >
-              <p style={{ margin: 0 }}>{BANI_AEO_FACTS[String(activeBaniId)].summary}</p>
-              {BANI_AEO_FACTS[String(activeBaniId)].structure && (
-                <p style={{ margin: "0.25rem 0 0 0", fontSize: "0.8rem", color: "var(--color-muted)" }}>
-                  Structure: {BANI_AEO_FACTS[String(activeBaniId)].structure}
-                </p>
-              )}
-            </div>
-          )}
 
           {/* ========================================================
               SCRIPTURE READING AREA WITH REDESIGNED DISPLAY OPTIONS

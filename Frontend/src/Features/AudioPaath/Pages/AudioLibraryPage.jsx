@@ -4,8 +4,6 @@ import useAudioCatalog from '../hooks/useAudioCatalog';
 import { useAudioPlayer } from '../hooks/useAudioPlayer';
 import { formatAudioTime } from '../utils/audioFormatters';
 import { trackEvent } from '../../../Shared/Utils/analytics';
-import AeoSection from '../../../Shared/Components/AeoSection';
-import { AUDIO_AEO } from '../../../Shared/Data/aeoContent';
 import LoadingState from '../../../Shared/Components/LoadingState';
 import ErrorState from '../../../Shared/Components/ErrorState';
 import {
@@ -322,19 +320,6 @@ export const AudioLibraryPage = () => {
             </button>
           </div>
         )}
-
-        <AeoSection
-          heading={AUDIO_AEO.heading}
-          intro={AUDIO_AEO.intro}
-          faqs={AUDIO_AEO.faqs}
-          links={[
-            { to: '/nitnem/bani/1', label: 'Read Japji Sahib' },
-            { to: '/nitnem/bani/6', label: 'Read Rehras Sahib' },
-            { to: '/nitnem/bani/7', label: 'Read Kirtan Sohila' },
-            { to: '/sundargutka/bani/8', label: 'Read Sukhmani Sahib' },
-            { to: '/nitnem', label: 'Daily Nitnem' },
-          ]}
-        />
       </div>
     </div>
   );

@@ -10,6 +10,7 @@
 - [Home](https://www.shabadsetu.in/): Main sanctuary with quick Gurbani search and links to all public sections.
 - [Gurbani Reader](https://www.shabadsetu.in/reader): Read Sri Guru Granth Sahib Ji online by Ang (1–1430) with Gurmukhi, transliteration, and English/Punjabi translations.
 - [Gurbani Search](https://www.shabadsetu.in/search): Search Gurbani in Punjabi (Gurmukhi), Hindi (Devanagari), or English by first letters, full words, or Ang number.
+- [Daily Hukamnama](https://www.shabadsetu.in/hukamnama): Read today's Daily Hukamnama from Sri Harmandir Sahib in Gurmukhi with transliteration and English meaning.
 - [Daily Nitnem](https://www.shabadsetu.in/nitnem): Core daily Sikh prayers.
   - [Japji Sahib](https://www.shabadsetu.in/nitnem/bani/1)
   - [Jaap Sahib](https://www.shabadsetu.in/nitnem/bani/2)
@@ -43,6 +44,7 @@
 ## Public Information & Policies
 
 - [About ShabadSetu](https://www.shabadsetu.in/about)
+- [Gurbani Guide & FAQ](https://www.shabadsetu.in/faq)
 - [Contact](https://www.shabadsetu.in/contact)
 - [Privacy Policy](https://www.shabadsetu.in/privacy)
 - [Terms of Service](https://www.shabadsetu.in/terms)

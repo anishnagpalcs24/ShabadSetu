@@ -2,15 +2,16 @@ import { Link } from 'react-router-dom';
 import InfoPageShell from '../Component/InfoPageShell';
 
 const sectionHeadingStyle = {
-  fontSize: '1.2rem',
-  marginBottom: '0.65rem',
-  color: 'var(--color-primary)',
+  fontSize: '1.3rem',
+  fontWeight: 700,
+  marginBottom: '0.75rem',
+  color: 'var(--color-text)',
 };
 
 const bodyStyle = {
   color: 'var(--color-text-secondary)',
-  fontSize: '0.95rem',
-  lineHeight: 1.7,
+  fontSize: '0.98rem',
+  lineHeight: 1.75,
 };
 
 export const ContactPage = () => {
@@ -20,7 +21,7 @@ export const ContactPage = () => {
       punjabiTitle="ਸੰਪਰਕ ਅਤੇ ਸਹਾਇਤਾ"
       subtitle="Reach the ShabadSetu developer for technical support, scripture accuracy reports, privacy inquiries, or mobile Seva payment questions."
     >
-      <section className="panel">
+      <section>
         <h2 style={sectionHeadingStyle}>Official Developer Contact</h2>
         <p style={bodyStyle}>
           <strong>Project / App Name:</strong> ShabadSetu (ਸ਼ਬਦ ਸੇਤੁ) — Website &amp; Shabad Setu Android App
@@ -39,7 +40,7 @@ export const ContactPage = () => {
         </p>
       </section>
 
-      <section className="panel">
+      <section>
         <h2 style={sectionHeadingStyle}>How We Can Help</h2>
         <ul style={{ ...bodyStyle, paddingLeft: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
           <li><strong>Technical Support &amp; Bug Reports:</strong> Describe your device/browser, Android version, and what screen had an issue. You may also use the in-app <em>Feedback &amp; Support</em> screen on Android.</li>
