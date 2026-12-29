@@ -44,6 +44,17 @@
       ]
     }
   ],
+  "redirects": [
+    { "source": "/audio/japji-sahib", "destination": "/nitnem/bani/1", "permanent": true },
+    { "source": "/audio/jaap-sahib", "destination": "/nitnem/bani/2", "permanent": true },
+    { "source": "/audio/tav-prasad-savaiye", "destination": "/nitnem/bani/3", "permanent": true },
+    { "source": "/audio/chaupai-sahib", "destination": "/nitnem/bani/4", "permanent": true },
+    { "source": "/audio/anand-sahib", "destination": "/nitnem/bani/5", "permanent": true },
+    { "source": "/audio/rehras-sahib", "destination": "/nitnem/bani/6", "permanent": true },
+    { "source": "/audio/kirtan-sohila", "destination": "/nitnem/bani/7", "permanent": true },
+    { "source": "/audio/sukhmani-sahib", "destination": "/sundargutka/bani/8", "permanent": true },
+    { "source": "/audio/mool-mantar", "destination": "/reader?ang=1", "permanent": true }
+  ],
   "rewrites": [
     {
       "source": "/api/:path*",

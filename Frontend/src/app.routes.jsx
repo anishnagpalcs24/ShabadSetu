@@ -1,9 +1,10 @@
 import { lazy, Suspense } from 'react';
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, Navigate, useParams } from 'react-router-dom';
 import MainLayout from './Layouts/MainLayout';
 import HomePage from './Features/Home/Pages/HomePage';
 import LoadingState from './Shared/Components/LoadingState';
 import { RouteError } from './Shared/Components/ErrorBoundary';
+import { getBaniRouteForAudio } from './Features/AudioPaath/utils/findBaniAudio';
 
 // Lazy-loaded feature page components for high-performance chunking
 const ReaderPage = lazy(() => import('./Features/Gurbani/Pages/ReaderPage'));
@@ -12,7 +13,6 @@ const NitnemPage = lazy(() => import('./Features/Nitnem/Pages/NitnemPage'));
 const BaniReaderPage = lazy(() => import('./Features/Nitnem/Pages/BaniReaderPage'));
 const SundarGutkaPage = lazy(() => import('./Features/SundarGutka/Pages/SundarGutkaPage'));
 const AudioLibraryPage = lazy(() => import('./Features/AudioPaath/Pages/AudioLibraryPage'));
-const AudioPlayerPage = lazy(() => import('./Features/AudioPaath/Pages/AudioPlayerPage'));
 const LibraryPage = lazy(() => import('./Features/Library/Pages/LibraryPage'));
 const ProgressPage = lazy(() => import('./Features/Progress/Pages/ProgressPage'));
 const SimranCounterPage = lazy(() => import('./Features/Simran/Pages/SimranCounterPage'));
@@ -31,6 +31,11 @@ const RouteFallback = () => (
     <LoadingState compact={true} message="Opening sanctuary..." />
   </div>
 );
+
+const AudioSlugRedirect = () => {
+  const { baniSlug } = useParams();
+  return <Navigate to={getBaniRouteForAudio(baniSlug)} replace />;
+};
 
 const SuspenseWrapper = ({ children }) => (
   <Suspense fallback={<RouteFallback />}>{children}</Suspense>
@@ -82,7 +87,7 @@ export const routes = [
         path: 'sundargutka/bani/:id',
         element: (
           <SuspenseWrapper>
-            <SundarGutkaPage />
+            <BaniReaderPage />
           </SuspenseWrapper>
         ),
       },
@@ -112,11 +117,7 @@ export const routes = [
       },
       {
         path: 'audio/:baniSlug',
-        element: (
-          <SuspenseWrapper>
-            <AudioPlayerPage />
-          </SuspenseWrapper>
-        ),
+        element: <AudioSlugRedirect />,
       },
       {
         path: 'library',

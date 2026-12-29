@@ -158,6 +158,45 @@ const AUDIO_SEO_DATA = {
   },
 };
 
+const AUDIO_SLUG_TO_BANI_ROUTE = {
+  'japji-sahib': '/nitnem/bani/1',
+  'jaap-sahib': '/nitnem/bani/2',
+  'tav-prasad-savaiye': '/nitnem/bani/3',
+  'chaupai-sahib': '/nitnem/bani/4',
+  'anand-sahib': '/nitnem/bani/5',
+  'rehras-sahib': '/nitnem/bani/6',
+  'kirtan-sohila': '/nitnem/bani/7',
+  'sukhmani-sahib': '/sundargutka/bani/8',
+  'mool-mantar': '/reader?ang=1',
+};
+
+const BANI_ID_TO_AUDIO_SLUG = {
+  '1': 'japji-sahib',
+  '2': 'jaap-sahib',
+  '3': 'tav-prasad-savaiye',
+  '4': 'chaupai-sahib',
+  '5': 'anand-sahib',
+  '6': 'rehras-sahib',
+  '7': 'kirtan-sohila',
+  '8': 'sukhmani-sahib',
+};
+
+function buildAudioObjectSchema(track) {
+  if (!track) return null;
+  const audioInfo = AUDIO_SEO_DATA[track.slug];
+  const targetRoute = AUDIO_SLUG_TO_BANI_ROUTE[track.slug] || '/audio';
+  return {
+    '@type': 'AudioObject',
+    name: audioInfo?.name || `${track.english_name} Audio Paath`,
+    description: audioInfo?.desc || track.description,
+    url: `${SITE_ORIGIN}${targetRoute}`,
+    ...(track.audio_url ? { contentUrl: track.audio_url } : {}),
+    encodingFormat: 'audio/mpeg',
+    inLanguage: 'pa',
+    publisher: { '@id': `${SITE_ORIGIN}/#organization` },
+  };
+}
+
 const ROUTE_SEO = {
   '/': {
     title: 'ShabadSetu — Read Gurbani, Nitnem & Audio Paath Online',
@@ -209,6 +248,15 @@ const ROUTE_SEO = {
       { name: 'Home', path: '/' },
       { name: 'Audio Paath', path: '/audio' },
     ],
+    extraSchema: {
+      '@type': 'CollectionPage',
+      name: 'Audio Paath Library — ShabadSetu',
+      description:
+        'Collection of nine Gurbani Audio Paath recordings including Japji Sahib, Jaap Sahib, Tav-Prasad Savaiye, Chaupai Sahib, Anand Sahib, Rehras Sahib, Kirtan Sohila, Sukhmani Sahib, and Mool Mantar.',
+      url: `${SITE_ORIGIN}/audio`,
+      isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+      hasPart: AUDIO_CATALOG_FALLBACK.map(buildAudioObjectSchema).filter(Boolean),
+    },
   },
   '/hukamnama': {
     title: 'Daily Hukamnama — Sri Harmandir Sahib | ShabadSetu',
@@ -448,54 +496,39 @@ export function resolveRouteSeo(pathname = '/') {
         },
         { name, path: canonicalPath },
       ],
-      extraSchema: {
-        '@type': 'CreativeWork',
-        name,
-        ...(info?.gurmukhi ? { alternateName: info.gurmukhi } : {}),
-        description,
-        inLanguage: ['pa', 'en'],
-        mainEntityOfPage: `${SITE_ORIGIN}${canonicalPath}`,
-        ...(info?.author && SINGLE_GURU_AUTHORS.has(info.author)
-          ? { author: { '@type': 'Person', name: info.author } }
-          : {}),
-        publisher: { '@id': `${SITE_ORIGIN}/#organization` },
-      },
+      extraSchema: (() => {
+        const audioSlug = BANI_ID_TO_AUDIO_SLUG[id];
+        const track = audioSlug
+          ? AUDIO_CATALOG_FALLBACK.find((b) => b.slug === audioSlug)
+          : null;
+        const audioObj = track ? buildAudioObjectSchema(track) : null;
+        return {
+          '@type': 'CreativeWork',
+          name,
+          ...(info?.gurmukhi ? { alternateName: info.gurmukhi } : {}),
+          description,
+          inLanguage: ['pa', 'en'],
+          mainEntityOfPage: `${SITE_ORIGIN}${canonicalPath}`,
+          ...(info?.author && SINGLE_GURU_AUTHORS.has(info.author)
+            ? { author: { '@type': 'Person', name: info.author } }
+            : {}),
+          ...(audioObj ? { audio: audioObj } : {}),
+          publisher: { '@id': `${SITE_ORIGIN}/#organization` },
+        };
+      })(),
     };
   }
 
   const audioMatch = cleanPath.match(/^\/audio\/([^/]+)$/);
   if (audioMatch) {
     const slug = audioMatch[1];
-    const audioInfo = AUDIO_SEO_DATA[slug];
-    const track = AUDIO_CATALOG_FALLBACK.find((b) => b.slug === slug);
-    const fallbackName = slug
-      .split('-')
-      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-      .join(' ');
-    const name = audioInfo?.name || `${fallbackName} Audio Paath`;
-    const description =
-      audioInfo?.desc ||
-      `Listen to ${fallbackName} Audio Paath online in peaceful quality on ShabadSetu.`;
-
+    const targetRoute = AUDIO_SLUG_TO_BANI_ROUTE[slug] || '/audio';
+    const targetPathOnly = targetRoute.split('?')[0];
+    const targetMeta = resolveRouteSeo(targetPathOnly);
     return {
-      title: `${name} — Listen Online | ShabadSetu`,
-      description,
-      canonicalPath: cleanPath,
-      breadcrumbs: [
-        { name: 'Home', path: '/' },
-        { name: 'Audio Paath', path: '/audio' },
-        { name, path: cleanPath },
-      ],
-      extraSchema: {
-        '@type': 'AudioObject',
-        name,
-        description,
-        url: `${SITE_ORIGIN}${cleanPath}`,
-        ...(track?.audio_url ? { contentUrl: track.audio_url } : {}),
-        encodingFormat: 'audio/mpeg',
-        inLanguage: 'pa',
-        publisher: { '@id': `${SITE_ORIGIN}/#organization` },
-      },
+      ...targetMeta,
+      canonicalPath: targetPathOnly,
+      noindex: true,
     };
   }
 

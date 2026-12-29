@@ -25,6 +25,43 @@ const NITNEM_ID_MAP = {
 };
 
 /**
+ * Canonical reading screen route for each Audio Paath slug.
+ */
+export const AUDIO_SLUG_TO_BANI_ROUTE = {
+  'japji-sahib': '/nitnem/bani/1',
+  'jaap-sahib': '/nitnem/bani/2',
+  'tav-prasad-savaiye': '/nitnem/bani/3',
+  'chaupai-sahib': '/nitnem/bani/4',
+  'anand-sahib': '/nitnem/bani/5',
+  'rehras-sahib': '/nitnem/bani/6',
+  'kirtan-sohila': '/nitnem/bani/7',
+  'sukhmani-sahib': '/sundargutka/bani/8',
+  'mool-mantar': '/reader?ang=1',
+};
+
+/**
+ * Resolves the Bani reading route for an audio track or slug.
+ */
+export const getBaniRouteForAudio = (trackOrSlug) => {
+  if (!trackOrSlug) return '/audio';
+  const slug =
+    typeof trackOrSlug === 'string'
+      ? trackOrSlug.trim().toLowerCase()
+      : (trackOrSlug.slug || '').trim().toLowerCase();
+
+  if (slug && AUDIO_SLUG_TO_BANI_ROUTE[slug]) {
+    return AUDIO_SLUG_TO_BANI_ROUTE[slug];
+  }
+
+  const numericId = typeof trackOrSlug === 'object' ? Number(trackOrSlug.id) : NaN;
+  if (!Number.isNaN(numericId) && NITNEM_ID_MAP[numericId]) {
+    return AUDIO_SLUG_TO_BANI_ROUTE[NITNEM_ID_MAP[numericId]] || '/audio';
+  }
+
+  return '/audio';
+};
+
+/**
  * Finds an audio track for a Bani by id, slug, english name, or punjabi name.
  * Strictly returns the track ONLY if it is available in our library (`is_available: true` and `audio_url`).
  * If not available or no match, returns null.

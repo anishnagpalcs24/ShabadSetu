@@ -136,51 +136,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.shabadsetu.in/audio/japji-sahib</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.shabadsetu.in/audio/jaap-sahib</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.shabadsetu.in/audio/tav-prasad-savaiye</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.shabadsetu.in/audio/chaupai-sahib</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.shabadsetu.in/audio/anand-sahib</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.shabadsetu.in/audio/rehras-sahib</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.shabadsetu.in/audio/kirtan-sohila</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.shabadsetu.in/audio/sukhmani-sahib</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.shabadsetu.in/audio/mool-mantar</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://www.shabadsetu.in/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

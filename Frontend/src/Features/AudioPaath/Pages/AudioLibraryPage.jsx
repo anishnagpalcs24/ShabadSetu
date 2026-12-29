@@ -1,5 +1,4 @@
 import { useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
 import useAudioCatalog from '../hooks/useAudioCatalog';
 import { useAudioPlayer } from '../hooks/useAudioPlayer';
 import { formatAudioTime } from '../utils/audioFormatters';
@@ -17,7 +16,6 @@ import '../Styles/audio-paath.scss';
 export const AudioLibraryPage = () => {
   const { banis, loading, error } = useAudioCatalog();
   const { currentTrack, isPlaying, isLoading, duration, playTrack, togglePlayPause } = useAudioPlayer();
-  const navigate = useNavigate();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All Banis'); // 'All Banis' | 'Nitnem' | 'Bani' | 'Other'
@@ -75,8 +73,11 @@ export const AudioLibraryPage = () => {
   };
 
   const handleCardClick = (bani) => {
-    if (bani.is_available) {
-      navigate(`/audio/${bani.slug}`);
+    if (!bani.is_available) return;
+    if (currentTrack?.slug === bani.slug) {
+      togglePlayPause();
+    } else {
+      playTrack(bani);
     }
   };
 

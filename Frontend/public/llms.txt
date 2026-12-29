@@ -35,16 +35,7 @@
   - [Ardaas](https://www.shabadsetu.in/sundargutka/bani/15)
   - [Barah Maha](https://www.shabadsetu.in/sundargutka/bani/16)
   - [Sidh Gosht](https://www.shabadsetu.in/sundargutka/bani/17)
-- [Audio Paath](https://www.shabadsetu.in/audio): Listen to Audio Paath recitations online.
-  - [Japji Sahib Audio Paath](https://www.shabadsetu.in/audio/japji-sahib)
-  - [Jaap Sahib Audio Paath](https://www.shabadsetu.in/audio/jaap-sahib)
-  - [Tav-Prasad Savaiye Audio Paath](https://www.shabadsetu.in/audio/tav-prasad-savaiye)
-  - [Chaupai Sahib Audio Paath](https://www.shabadsetu.in/audio/chaupai-sahib)
-  - [Anand Sahib Audio Paath](https://www.shabadsetu.in/audio/anand-sahib)
-  - [Rehras Sahib Audio Paath](https://www.shabadsetu.in/audio/rehras-sahib)
-  - [Kirtan Sohila Audio Paath](https://www.shabadsetu.in/audio/kirtan-sohila)
-  - [Sukhmani Sahib Audio Paath](https://www.shabadsetu.in/audio/sukhmani-sahib)
-  - [Mool Mantar Audio Paath](https://www.shabadsetu.in/audio/mool-mantar)
+- [Audio Paath](https://www.shabadsetu.in/audio): Listen to Audio Paath recitations online with the persistent bottom audio player while reading any Bani. Available recordings: Japji Sahib, Jaap Sahib, Tav-Prasad Savaiye, Chaupai Sahib, Anand Sahib, Rehras Sahib, Kirtan Sohila, Sukhmani Sahib, and Mool Mantar.
 
 ## Public Information & Policies
 

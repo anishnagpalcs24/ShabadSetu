@@ -24,9 +24,7 @@ export const MainLayout = () => {
     }
   }, [location.pathname, location.hash]);
 
-  const hasActiveMiniPlayer = Boolean(
-    currentTrack && isMiniPlayerVisible && location.pathname !== `/audio/${currentTrack?.slug}`
-  );
+  const hasActiveMiniPlayer = Boolean(currentTrack && isMiniPlayerVisible);
 
   return (
     <div className={`app-layout ${hasActiveMiniPlayer ? 'has-active-miniplayer' : ''}`}>

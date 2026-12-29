@@ -159,7 +159,7 @@ function buildStaticMainInnerHtml(routePath, meta) {
     extraSection = `
       <nav aria-label="Related Banis and Audio">
         <p style="margin:0.75rem 0;">
-          <a href="${collectionHref}">Browse ${collectionLabel}</a>${audioSlug ? ` · <a href="/audio/${audioSlug}">Listen to ${escapeHtml(baniInfo.name)} Audio Paath</a>` : ''} · <a href="/reader">Gurbani Reader</a> · <a href="/hukamnama">Daily Hukamnama</a>
+          <a href="${collectionHref}">Browse ${collectionLabel}</a>${audioSlug ? ` · <a href="/audio">Listen to ${escapeHtml(baniInfo.name)} Audio Paath</a>` : ''} · <a href="/reader">Gurbani Reader</a> · <a href="/hukamnama">Daily Hukamnama</a>
         </p>
         <h2>Related ${collectionLabel} Banis</h2>
         <ul style="margin:0.75rem 0 0 1.25rem;display:flex;flex-direction:column;gap:0.4rem;">
@@ -172,23 +172,16 @@ function buildStaticMainInnerHtml(routePath, meta) {
             .join('\n          ')}
         </ul>
       </nav>`;
-  } else if (routePath.startsWith('/audio/')) {
-    const slug = routePath.replace('/audio/', '');
-    const track = AUDIO_CATALOG_FALLBACK.find((b) => b.slug === slug);
-    const textLink = AUDIO_SLUG_TO_TEXT_ROUTE[slug];
-    const otherTracks = AUDIO_CATALOG_FALLBACK.filter((b) => b.slug !== slug);
+  } else if (routePath === '/audio') {
     extraSection = `
       <section>
-        ${track ? `<p style="margin:0.75rem 0;">${escapeHtml(track.description)}</p>` : ''}
-        ${track?.author ? `<p style="margin:0.5rem 0;">Attribution: ${escapeHtml(track.author)} · Category: ${escapeHtml(track.category || 'Gurbani Audio Paath')}.</p>` : ''}
-        <p style="margin:0.75rem 0;">
-          ${textLink ? `<a href="${textLink.href}">${escapeHtml(textLink.label)}</a> · ` : ''}<a href="/audio">All Audio Paath Recordings</a> · <a href="/nitnem">Daily Nitnem</a>
-        </p>
-        <h2>More Audio Paath Recordings</h2>
-        <ul style="margin:0.75rem 0 0 1.25rem;display:flex;flex-direction:column;gap:0.4rem;">
-          ${otherTracks
-            .map((t) => `<li><a href="/audio/${escapeAttr(t.slug)}">${escapeHtml(t.english_name)} (${escapeHtml(t.punjabi_name)}) Audio Paath</a></li>`)
-            .join('\n          ')}
+        <h2>Available Audio Paath Recordings</h2>
+        <ul style="margin:0.75rem 0 0 1.25rem;display:flex;flex-direction:column;gap:0.45rem;">
+          ${AUDIO_CATALOG_FALLBACK.map((t) => {
+            const textLink = AUDIO_SLUG_TO_TEXT_ROUTE[t.slug];
+            const href = textLink ? textLink.href : '/audio';
+            return `<li><a href="${escapeAttr(href)}">${escapeHtml(t.english_name)} (${escapeHtml(t.punjabi_name)})</a> — ${escapeHtml(t.description)}</li>`;
+          }).join('\n          ')}
         </ul>
       </section>`;
   }

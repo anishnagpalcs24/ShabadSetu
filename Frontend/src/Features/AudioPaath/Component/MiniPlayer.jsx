@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAudioPlayer } from '../hooks/useAudioPlayer';
 import { formatAudioTime } from '../utils/audioFormatters';
+import { getBaniRouteForAudio } from '../utils/findBaniAudio';
 import {
   IconPlay,
   IconPause,
@@ -50,16 +51,22 @@ export const MiniPlayer = () => {
     return null;
   }
 
-  // Hide the mini-player when already on that track's full audio page
-  if (location.pathname === `/audio/${currentTrack.slug}`) {
-    return null;
-  }
-
   const activeDuration = duration > 0 ? duration : currentTrack.duration_seconds || 0;
   const progressPercent = activeDuration > 0 ? Math.min(100, Math.max(0, (currentTime / activeDuration) * 100)) : 0;
+  const baniRoute = getBaniRouteForAudio(currentTrack);
+  const trackLabel = currentTrack.english_name || currentTrack.title || 'Bani';
 
-  const handleOpenFullPlayer = () => {
-    navigate(`/audio/${currentTrack.slug}`);
+  const handleOpenBaniScreen = () => {
+    if (!baniRoute) return;
+    if (location.pathname + location.search !== baniRoute) {
+      navigate(baniRoute);
+    }
+  };
+
+  const handleBarClick = (e) => {
+    // Allow interactive buttons, links, and range sliders to handle their own actions
+    if (e.target.closest('button, input, a')) return;
+    handleOpenBaniScreen();
   };
 
   const speedCycle = [0.75, 1, 1.25, 1.5, 2];
@@ -70,34 +77,39 @@ export const MiniPlayer = () => {
   };
 
   return (
-    <aside className="shabadsetu-mini-player" aria-label="Audio Paath Player">
+    <aside
+      className="shabadsetu-mini-player"
+      aria-label="Audio Paath Player"
+      onClick={handleBarClick}
+    >
       <div className="mini-player-inner-wrapper">
         {/* Left Section: Caret, Headphone Badge, Titles & Heart */}
         <div className="mini-player-left-col">
-          {/* Caret to expand */}
+          {/* Caret to open currently playing Bani */}
           <button
             type="button"
-            onClick={handleOpenFullPlayer}
+            onClick={handleOpenBaniScreen}
             className="mini-player-icon-btn"
-            title="Open Full Screen Player"
-            aria-label="Expand player"
+            title={`Read ${trackLabel}`}
+            aria-label={`Open ${trackLabel}`}
           >
             <IconChevronUp size={20} />
           </button>
 
           {/* Golden Circled Headphone Badge */}
           <div
-            onClick={handleOpenFullPlayer}
+            onClick={handleOpenBaniScreen}
             className="mini-player-headphone-badge"
-            title="Open Audio Paath"
+            title={`Read ${trackLabel}`}
           >
             <IconHeadphones size={17} />
           </div>
 
           {/* Titles */}
           <div
-            onClick={handleOpenFullPlayer}
+            onClick={handleOpenBaniScreen}
             className="mini-player-titles-group"
+            title={`Read ${trackLabel}`}
           >
             <div className="mini-player-title-gurmukhi gurbani-text">
               {currentTrack.punjabi_name || currentTrack.gurmukhi_title}

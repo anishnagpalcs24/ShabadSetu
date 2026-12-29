@@ -136,7 +136,7 @@ export const BaniReaderPage = () => {
       const seoInfo = BANI_SEO_DATA[String(id)];
       trackEvent('bani_opened', {
         bani_id: String(id),
-        bani_name: seoInfo?.english || `Bani ${id}`,
+        bani_name: seoInfo?.name || `Bani ${id}`,
         source: isFromSundarGutka ? 'sundar_gutka' : 'nitnem',
       });
     }
@@ -198,16 +198,19 @@ export const BaniReaderPage = () => {
     }
   };
 
+  const seoMeta = BANI_SEO_DATA[String(id)];
   const baniTitle =
     baniData?.baniinfo?.gurmukhiUni ||
     baniData?.baniinfo?.unicode ||
     baniData?.baniinfo?.name ||
     baniData?.name ||
+    seoMeta?.gurmukhi ||
     `Bani #${id}`;
   const baniEnglish =
     baniData?.baniinfo?.english ||
     baniData?.baniinfo?.name ||
     baniData?.english ||
+    seoMeta?.name ||
     '';
 
   const isAnandSahib = Number(id) === 5 || baniEnglish.toLowerCase().includes('anand sahib');
@@ -385,7 +388,7 @@ export const BaniReaderPage = () => {
                     setSelectedLibraryVerse({
                       ...verse,
                       id: verseId,
-                      source: 'NITNEM',
+                      source: isFromSundarGutka ? 'SUNDARGUTKA' : 'NITNEM',
                       baniId: id,
                       baniTitle,
                       pageNumber: verse.pageNumber || '',
