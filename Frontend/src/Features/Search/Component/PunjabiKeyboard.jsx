@@ -1,7 +1,8 @@
+
 import { IconBackspace, IconClose } from '../../../Shared/Components/Icons';
 import '../Styles/search.scss';
 
-// Standard 35 Gurmukhi base letters (7 rows of 5) — no matras or extra symbols
+// Standard 35 Gurmukhi base letters
 const GURMUKHI_ROWS = [
   ['ੳ', 'ਅ', 'ੲ', 'ਸ', 'ਹ'],
   ['ਕ', 'ਖ', 'ਗ', 'ਘ', 'ਙ'],
@@ -12,22 +13,50 @@ const GURMUKHI_ROWS = [
   ['ਯ', 'ਰ', 'ਲ', 'ਵ', 'ੜ'],
 ];
 
-export const PunjabiKeyboard = ({ onKeyPress, onBackspace, onClose }) => {
+export const PunjabiKeyboard = ({
+  onKeyPress,
+  onBackspace,
+  onClose,
+}) => {
   return (
     <div className="panel punjabi-keyboard-panel">
+
+      {/* Top Bar: Space, Backspace and Close */}
       <div className="punjabi-keyboard-header">
-        <span className="punjabi-keyboard-title">ਗੁਰਮੁਖੀ ਕੀਬੋਰਡ</span>
+
+        <div className="punjabi-keyboard-bottom-bar">
+          <button
+            type="button"
+            onClick={() => onKeyPress(' ')}
+            className="btn btn-secondary btn-sm punjabi-keyboard-space-btn"
+          >
+            ਖਾਲੀ ਥਾਂ
+          </button>
+
+          <button
+            type="button"
+            onClick={onBackspace}
+            className="btn btn-outline btn-sm punjabi-keyboard-backspace-btn"
+            title="Delete last letter"
+            aria-label="Delete last letter"
+          >
+            <IconBackspace size={20} />
+          </button>
+        </div>
+
         <button
           type="button"
           onClick={onClose}
-          className="btn btn-icon btn-ghost btn-sm"
+          className="btn btn-icon btn-ghost btn-sm punjabi-keyboard-close-btn"
           title="Close Punjabi Keyboard"
           aria-label="Close Punjabi Keyboard"
         >
           <IconClose size={16} />
         </button>
+
       </div>
 
+      {/* Punjabi Keyboard Letters */}
       <div className="punjabi-keyboard-keys-stack">
         {GURMUKHI_ROWS.map((row, rIdx) => (
           <div key={rIdx} className="punjabi-keyboard-grid-5">
@@ -43,26 +72,8 @@ export const PunjabiKeyboard = ({ onKeyPress, onBackspace, onClose }) => {
             ))}
           </div>
         ))}
-
-        <div className="punjabi-keyboard-bottom-bar">
-          <button
-            type="button"
-            onClick={() => onKeyPress(' ')}
-            className="btn btn-secondary btn-sm punjabi-keyboard-space-btn"
-          >
-            ਖਾਲੀ ਥਾਂ
-          </button>
-          <button
-            type="button"
-            onClick={onBackspace}
-            className="btn btn-outline btn-sm punjabi-keyboard-backspace-btn"
-            title="Delete last letter"
-            aria-label="Delete last letter"
-          >
-            <IconBackspace size={20} />
-          </button>
-        </div>
       </div>
+
     </div>
   );
 };
