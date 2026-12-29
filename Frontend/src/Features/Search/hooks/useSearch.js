@@ -16,7 +16,8 @@ export const useSearch = (initialQuery = '', initialType = 0, language = 'punjab
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  const debouncedQuery = useDebounce(query, 400);
+  // Wait for the user to pause typing before querying the API
+  const debouncedQuery = useDebounce(query, 700);
   const abortControllerRef = useRef(null);
   const requestIdRef = useRef(0);
 

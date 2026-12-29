@@ -110,7 +110,7 @@ export const SearchPage = () => {
 
   const lastTrackedSearchRef = useRef('');
 
-  // When results load, ensure smooth positioning from top (header to footer) and track search_used safely
+  // Track search_used safely without hijacking scroll while the user is still typing letters
   useEffect(() => {
     const trimmed = query.trim();
     if (!loading && trimmed) {
@@ -124,10 +124,13 @@ export const SearchPage = () => {
         });
       }
     }
-    if (results.length > 0 && resultsRef.current) {
-      resultsRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
   }, [results, loading, query, searchType, language, totalCount]);
+
+  const scrollToResults = () => {
+    if (resultsRef.current) {
+      resultsRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   const angJumpMatch = query.trim().match(/^(?:ang\s*)?(\d{1,4})$/i);
   const parsedAngJump = angJumpMatch ? parseInt(angJumpMatch[1], 10) : null;
@@ -238,6 +241,17 @@ export const SearchPage = () => {
                 const filtered = filterQueryByLanguage(e.target.value, language);
                 setQuery(filtered);
                 setSkip(0);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && query.trim()) {
+                  e.preventDefault();
+                  setShowKeyboard(false);
+                  if (validAngJump) {
+                    handleNavigateToAng(validAngJump, source);
+                  } else {
+                    scrollToResults();
+                  }
+                }
               }}
               placeholder={activeLanguageInfo.placeholder}
               aria-label="Search Gurbani"
@@ -480,7 +494,10 @@ export const SearchPage = () => {
                   <button
                     type="button"
                     disabled={skip <= 0}
-                    onClick={() => setSkip((prev) => Math.max(prev - resultsLimit, 0))}
+                    onClick={() => {
+                      setSkip((prev) => Math.max(prev - resultsLimit, 0));
+                      scrollToResults();
+                    }}
                     className="btn btn-secondary btn-sm"
                   >
                     Previous Page
@@ -491,7 +508,10 @@ export const SearchPage = () => {
                   <button
                     type="button"
                     disabled={skip + resultsLimit >= totalCount}
-                    onClick={() => setSkip((prev) => prev + resultsLimit)}
+                    onClick={() => {
+                      setSkip((prev) => prev + resultsLimit);
+                      scrollToResults();
+                    }}
                     className="btn btn-secondary btn-sm"
                   >
                     Next Page
