@@ -3,6 +3,30 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BANI_SEO_DATA, buildRouteJsonLdData, resolveRouteSeo } from '../src/Shared/Utils/seo.js';
 import { BANI_AEO_FACTS, getRouteAeoData } from '../src/Shared/Data/aeoContent.js';
+import AUDIO_CATALOG_FALLBACK from '../src/Features/AudioPaath/config/audioCatalogFallback.js';
+
+const BANI_ID_TO_AUDIO_SLUG = {
+  '1': 'japji-sahib',
+  '2': 'jaap-sahib',
+  '3': 'tav-prasad-savaiye',
+  '4': 'chaupai-sahib',
+  '5': 'anand-sahib',
+  '6': 'rehras-sahib',
+  '7': 'kirtan-sohila',
+  '8': 'sukhmani-sahib',
+};
+
+const AUDIO_SLUG_TO_TEXT_ROUTE = {
+  'japji-sahib': { href: '/nitnem/bani/1', label: 'Read Japji Sahib Text' },
+  'jaap-sahib': { href: '/nitnem/bani/2', label: 'Read Jaap Sahib Text' },
+  'tav-prasad-savaiye': { href: '/nitnem/bani/3', label: 'Read Tav-Prasad Savaiye Text' },
+  'chaupai-sahib': { href: '/nitnem/bani/4', label: 'Read Chaupai Sahib Text' },
+  'anand-sahib': { href: '/nitnem/bani/5', label: 'Read Anand Sahib Text' },
+  'rehras-sahib': { href: '/nitnem/bani/6', label: 'Read Rehras Sahib Text' },
+  'kirtan-sohila': { href: '/nitnem/bani/7', label: 'Read Kirtan Sohila Text' },
+  'sukhmani-sahib': { href: '/sundargutka/bani/8', label: 'Read Sukhmani Sahib Text' },
+  'mool-mantar': { href: '/reader?ang=1', label: 'Read Mool Mantar on Ang 1' },
+};
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -142,6 +166,50 @@ function buildStaticBodyHtml(routePath, meta) {
         <ul>
           ${Object.entries(BANI_SEO_DATA)
             .map(([id, b]) => `<li><a href="/sundargutka/bani/${id}">${escapeHtml(b.name)} (${escapeHtml(b.gurmukhi)})</a></li>`)
+            .join('\n          ')}
+        </ul>
+      </section>`;
+  } else if (baniInfo && baniId) {
+    const numId = Number(baniId);
+    const isCoreNitnem = numId >= 1 && numId <= 7;
+    const collectionHref = isCoreNitnem ? '/nitnem' : '/sundargutka';
+    const collectionLabel = isCoreNitnem ? 'Daily Nitnem' : 'Sundar Gutka';
+    const audioSlug = BANI_ID_TO_AUDIO_SLUG[baniId];
+    const relatedIds = isCoreNitnem
+      ? [1, 2, 3, 4, 5, 6, 7].filter((id) => id !== numId)
+      : [8, 9, 10, 11, 12, 13, 14, 15, 16, 17].filter((id) => id !== numId);
+    extraSection = `
+      <nav aria-label="Related Banis and Audio">
+        <p style="margin:0.75rem 0;">
+          <a href="${collectionHref}">Browse ${collectionLabel}</a>${audioSlug ? ` · <a href="/audio/${audioSlug}">Listen to ${escapeHtml(baniInfo.name)} Audio Paath</a>` : ''} · <a href="/reader">Gurbani Reader</a> · <a href="/hukamnama">Daily Hukamnama</a>
+        </p>
+        <h2>Related ${collectionLabel} Banis</h2>
+        <ul>
+          ${relatedIds
+            .map((id) => {
+              const rel = BANI_SEO_DATA[String(id)];
+              const relBase = id <= 7 ? '/nitnem/bani' : '/sundargutka/bani';
+              return `<li><a href="${relBase}/${id}">${escapeHtml(rel.name)} (${escapeHtml(rel.gurmukhi)})</a></li>`;
+            })
+            .join('\n          ')}
+        </ul>
+      </nav>`;
+  } else if (routePath.startsWith('/audio/')) {
+    const slug = routePath.replace('/audio/', '');
+    const track = AUDIO_CATALOG_FALLBACK.find((b) => b.slug === slug);
+    const textLink = AUDIO_SLUG_TO_TEXT_ROUTE[slug];
+    const otherTracks = AUDIO_CATALOG_FALLBACK.filter((b) => b.slug !== slug);
+    extraSection = `
+      <section>
+        ${track ? `<p style="margin:0.75rem 0;">${escapeHtml(track.description)}</p>` : ''}
+        ${track?.author ? `<p style="margin:0.5rem 0;">Attribution: ${escapeHtml(track.author)} · Category: ${escapeHtml(track.category || 'Gurbani Audio Paath')}.</p>` : ''}
+        <p style="margin:0.75rem 0;">
+          ${textLink ? `<a href="${textLink.href}">${escapeHtml(textLink.label)}</a> · ` : ''}<a href="/audio">All Audio Paath Recordings</a> · <a href="/nitnem">Daily Nitnem</a>
+        </p>
+        <h2>More Audio Paath Recordings</h2>
+        <ul>
+          ${otherTracks
+            .map((t) => `<li><a href="/audio/${escapeAttr(t.slug)}">${escapeHtml(t.english_name)} (${escapeHtml(t.punjabi_name)}) Audio Paath</a></li>`)
             .join('\n          ')}
         </ul>
       </section>`;

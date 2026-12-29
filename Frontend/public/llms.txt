@@ -1,9 +1,10 @@
 # ShabadSetu
 
-> Digital Gurbani Sanctuary for reading Sri Guru Granth Sahib Ji, searching Gurbani, reciting Daily Nitnem, exploring Sundar Gutka, and listening to Audio Paath.
+> ShabadSetu (also searched as Shabad Setu) is an independent Gurbani and Sikh scripture platform providing free online access to Sri Guru Granth Sahib Ji, Gurbani search, Daily Hukamnama, Daily Nitnem, Sundar Gutka, Audio Paath, Sehaj Paath tracking, and Waheguru Simran.
 
-- Canonical Website: https://www.shabadsetu.in
+- Canonical Website: https://www.shabadsetu.in/
 - Sitemap: https://www.shabadsetu.in/sitemap.xml
+- Platform Scope: Free public Gurbani reading, search, recitation, and listening platform (no account required for public features).
 
 ## Public Features & Pages
 

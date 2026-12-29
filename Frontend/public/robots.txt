@@ -1,6 +1,44 @@
+# Search engine crawlers
+User-agent: Googlebot
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /library
+Disallow: /settings
+
+User-agent: Googlebot-Image
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /library
+Disallow: /settings
+
+User-agent: Bingbot
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /library
+Disallow: /settings
+
+# OpenAI ChatGPT Search discovery (separate from GPTBot training crawler)
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /library
+Disallow: /settings
+
+# OpenAI model training crawler (managed separately from OAI-SearchBot)
+User-agent: GPTBot
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /library
+Disallow: /settings
+
+# Default policy for all other crawlers
 User-agent: *
 Allow: /
-
 Disallow: /api/
 Disallow: /admin/
 Disallow: /library

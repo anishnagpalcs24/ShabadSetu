@@ -29,6 +29,12 @@
       ]
     },
     {
+      "source": "/(favicon\\.ico|favicon-.*\\.png|apple-touch-icon\\.png|og-image\\.jpg|logo\\.png|logo-96\\.webp)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }
+      ]
+    },
+    {
       "source": "/(.*)",
       "headers": [
         { "key": "X-Content-Type-Options", "value": "nosniff" },
@@ -44,7 +50,7 @@
       "destination": "https://api.shabadsetu.in/api/:path*"
     },
     {
-      "source": "/((?!api/|sitemap\\.xml$|robots\\.txt$|llms\\.txt$|app-ads\\.txt$|\\.well-known/|assets/).*)",
+      "source": "/((?!api/|sitemap\\.xml$|robots\\.txt$|llms\\.txt$|app-ads\\.txt$|favicon\\.ico$|favicon-.*\\.png$|apple-touch-icon\\.png$|og-image\\.jpg$|logo\\.png$|logo-96\\.webp$|\\.well-known/|assets/).*)",
       "destination": "/index.html"
     }
   ]

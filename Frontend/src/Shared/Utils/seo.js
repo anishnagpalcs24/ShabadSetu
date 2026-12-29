@@ -2,7 +2,9 @@ import AUDIO_CATALOG_FALLBACK from '../../Features/AudioPaath/config/audioCatalo
 import { getRouteAeoData } from '../Data/aeoContent.js';
 
 const SITE_ORIGIN = 'https://www.shabadsetu.in';
-const DEFAULT_IMAGE = `${SITE_ORIGIN}/golden-temple.jpg`;
+const DEFAULT_IMAGE = `${SITE_ORIGIN}/og-image.jpg`;
+const DEFAULT_IMAGE_ALT =
+  'ShabadSetu — Digital Gurbani Sanctuary for Sri Guru Granth Sahib Ji, Daily Nitnem, Sundar Gutka, and Audio Paath';
 
 const SINGLE_GURU_AUTHORS = new Set([
   'Guru Nanak Dev Ji',
@@ -524,9 +526,12 @@ export function applyRouteSeo(pathname = '/') {
   upsertMeta('meta[property="og:description"]', 'property', 'og:description', meta.description);
   upsertMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
   upsertMeta('meta[property="og:image"]', 'property', 'og:image', DEFAULT_IMAGE);
+  upsertMeta('meta[property="og:image:alt"]', 'property', 'og:image:alt', DEFAULT_IMAGE_ALT);
 
   upsertMeta('meta[name="twitter:title"]', 'name', 'twitter:title', meta.title);
   upsertMeta('meta[name="twitter:description"]', 'name', 'twitter:description', meta.description);
+  upsertMeta('meta[name="twitter:image"]', 'name', 'twitter:image', DEFAULT_IMAGE);
+  upsertMeta('meta[name="twitter:image:alt"]', 'name', 'twitter:image:alt', DEFAULT_IMAGE_ALT);
 
   if (meta.noindex) {
     removeRouteJsonLd();
