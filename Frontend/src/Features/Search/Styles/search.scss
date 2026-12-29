@@ -85,7 +85,7 @@
 
 
 /* =================================
-   Punjabi Keyboard
+   Punjabi & Hindi Keyboard
 ================================= */
 
 .punjabi-keyboard-panel {
@@ -99,18 +99,19 @@
   animation: fadeIn 0.2s ease-out;
 }
 
-/* Top bar */
+
+/* Top Bar: Space and Backspace */
 
 .punjabi-keyboard-header {
   display: flex;
   align-items: center;
-  gap: 8px;
   margin-bottom: var(--space-2);
   padding-bottom: var(--space-2);
   border-bottom: 1px solid var(--color-border-subtle);
 }
 
-/* Space and Backspace */
+
+/* Space and Backspace Buttons */
 
 .punjabi-keyboard-bottom-bar {
   flex: 1;
@@ -133,13 +134,8 @@
   padding: 0;
 }
 
-/* Close button */
 
-.punjabi-keyboard-close-btn {
-  flex-shrink: 0;
-}
-
-/* Keyboard rows */
+/* Keyboard Rows */
 
 .punjabi-keyboard-keys-stack {
   display: flex;
@@ -153,7 +149,8 @@
   gap: 6px;
 }
 
-/* Individual Punjabi letters */
+
+/* Individual Punjabi & Hindi Letters */
 
 .punjabi-keyboard-key {
   height: 38px;

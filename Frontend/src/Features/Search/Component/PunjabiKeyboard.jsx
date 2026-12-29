@@ -1,5 +1,5 @@
 
-import { IconBackspace, IconClose } from '../../../Shared/Components/Icons';
+import { IconBackspace } from '../../../Shared/Components/Icons';
 import '../Styles/search.scss';
 
 // Standard 35 Gurmukhi base letters
@@ -16,15 +16,15 @@ const GURMUKHI_ROWS = [
 export const PunjabiKeyboard = ({
   onKeyPress,
   onBackspace,
-  onClose,
 }) => {
   return (
     <div className="panel punjabi-keyboard-panel">
 
-      {/* Top Bar: Space, Backspace and Close */}
+      {/* Top Bar: Space and Backspace */}
       <div className="punjabi-keyboard-header">
 
         <div className="punjabi-keyboard-bottom-bar">
+
           <button
             type="button"
             onClick={() => onKeyPress(' ')}
@@ -42,17 +42,8 @@ export const PunjabiKeyboard = ({
           >
             <IconBackspace size={20} />
           </button>
-        </div>
 
-        <button
-          type="button"
-          onClick={onClose}
-          className="btn btn-icon btn-ghost btn-sm punjabi-keyboard-close-btn"
-          title="Close Punjabi Keyboard"
-          aria-label="Close Punjabi Keyboard"
-        >
-          <IconClose size={16} />
-        </button>
+        </div>
 
       </div>
 
