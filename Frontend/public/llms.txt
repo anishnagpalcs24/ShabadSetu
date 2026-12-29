@@ -1,10 +1,12 @@
 # ShabadSetu
 
-> ShabadSetu (also searched as Shabad Setu) is an independent Gurbani and Sikh scripture platform providing free online access to Sri Guru Granth Sahib Ji, Gurbani search, Daily Hukamnama, Daily Nitnem, Sundar Gutka, Audio Paath, Sehaj Paath tracking, and Waheguru Simran.
+> ShabadSetu (also searched as Shabad Setu, ਸ਼ਬਦ ਸੇਤੁ) is an independent Gurbani and Sikh scripture platform built by Anish Nagpal, providing free online access to Sri Guru Granth Sahib Ji, Gurbani search, Daily Hukamnama, Daily Nitnem, Sundar Gutka, Audio Paath, Sehaj Paath tracking, and Waheguru Simran.
 
 - Canonical Website: https://www.shabadsetu.in/
+- Creator / Builder: Anish Nagpal (Independent Developer, ShabadSetu Project)
 - Sitemap: https://www.shabadsetu.in/sitemap.xml
-- Platform Scope: Free public Gurbani reading, search, recitation, and listening platform (no account required for public features).
+- Platform Scope: Free public Gurbani reading, search, recitation, and listening platform (no account required for public features). Dedicated solely to Sikh scripture — not a general OCR, PDF, or document-translation tool.
+- Contact: anishnagpal37@gmail.com
 
 ## Public Features & Pages
 

@@ -37,9 +37,10 @@ export const AboutPage = () => {
         <ul style={{ ...bodyStyle, paddingLeft: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
           <li><strong>Gurbani Reader:</strong> Ang-by-Ang reading of Sri Guru Granth Sahib Ji (1,430 Angs) and related scriptures with Pad Chhed / Larivaar toggle, English translation, Punjabi Teeka, and transliteration.</li>
           <li><strong>Gurbani Search:</strong> Multi-mode scripture search (first-letter start, anywhere, phrase, keyword, and direct Ang jump 1–1430) across Punjabi (Gurmukhi), Hindi (Devanagari), and English, with integrated Punjabi and Hindi virtual keyboards.</li>
+          <li><strong>Daily Hukamnama:</strong> Today&apos;s Hukamnama (Mukhwak) from Sri Harmandir Sahib, Amritsar, with Gurmukhi, transliteration, translations, and direct Reader link.</li>
           <li><strong>Daily Nitnem &amp; Sundar Gutka:</strong> Curated daily Banis including Japji Sahib, Jaap Sahib, Tav-Prasad Savaiye, Chaupai Sahib, Anand Sahib, Rehras Sahib, Kirtan Sohila, and Sukhmani Sahib.</li>
           <li><strong>Audio Paath:</strong> Devotional Bani recordings streamed via ImageKit with persistent playback controls.</li>
-          <li><strong>Sehaj Paath Tracker &amp; Personal Library:</strong> Local device progress tracking, bookmarks, collections, and personal reflection notes.</li>
+          <li><strong>Sehaj Paath Tracker &amp; Waheguru Simran:</strong> Local browser/device tracking for all 1,430 Angs with monthly calendar history, daily Waheguru Simran repetition counter with custom goals, plus bookmarks and reflection notes.</li>
         </ul>
       </section>
 

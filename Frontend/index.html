@@ -54,6 +54,14 @@
         "@context": "https://schema.org",
         "@graph": [
           {
+            "@type": "Person",
+            "@id": "https://www.shabadsetu.in/#creator",
+            "name": "Anish Nagpal",
+            "url": "https://www.shabadsetu.in/about",
+            "email": "anishnagpal37@gmail.com",
+            "jobTitle": "Creator and Independent Developer"
+          },
+          {
             "@type": "Organization",
             "@id": "https://www.shabadsetu.in/#organization",
             "name": "ShabadSetu",
@@ -61,15 +69,20 @@
             "url": "https://www.shabadsetu.in/",
             "logo": "https://www.shabadsetu.in/logo.png",
             "email": "anishnagpal37@gmail.com",
-            "description": "ShabadSetu is an independent Gurbani and Sikh scripture platform providing access to Sri Guru Granth Sahib Ji, Daily Nitnem, Sundar Gutka, Gurbani search, Audio Paath, and Sehaj Paath tracking.",
+            "founder": {
+              "@id": "https://www.shabadsetu.in/#creator"
+            },
+            "description": "ShabadSetu is an independent Gurbani and Sikh scripture platform providing access to Sri Guru Granth Sahib Ji, Daily Hukamnama, Daily Nitnem, Sundar Gutka, Gurbani search, Audio Paath, Sehaj Paath tracking, and Waheguru Simran.",
             "knowsAbout": [
               "Gurbani",
               "Sikh Scriptures",
               "Sri Guru Granth Sahib Ji",
+              "Daily Hukamnama",
               "Daily Nitnem",
               "Sundar Gutka",
               "Audio Paath",
-              "Sehaj Paath"
+              "Sehaj Paath",
+              "Waheguru Simran"
             ]
           },
           {
@@ -78,7 +91,10 @@
             "url": "https://www.shabadsetu.in/",
             "name": "ShabadSetu",
             "alternateName": "Shabad Setu",
-            "description": "ShabadSetu is an independent Gurbani and Sikh scripture platform providing access to Sri Guru Granth Sahib Ji, Daily Nitnem, Sundar Gutka, Gurbani search, Audio Paath, and Sehaj Paath tracking.",
+            "description": "ShabadSetu is an independent Gurbani and Sikh scripture platform providing access to Sri Guru Granth Sahib Ji, Daily Hukamnama, Daily Nitnem, Sundar Gutka, Gurbani search, Audio Paath, Sehaj Paath tracking, and Waheguru Simran.",
+            "creator": {
+              "@id": "https://www.shabadsetu.in/#creator"
+            },
             "publisher": {
               "@id": "https://www.shabadsetu.in/#organization"
             },

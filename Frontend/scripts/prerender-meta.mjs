@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { BANI_SEO_DATA, buildRouteJsonLdData, resolveRouteSeo } from '../src/Shared/Utils/seo.js';
 import { BANI_AEO_FACTS, getRouteAeoData } from '../src/Shared/Data/aeoContent.js';
 import AUDIO_CATALOG_FALLBACK from '../src/Features/AudioPaath/config/audioCatalogFallback.js';
@@ -32,9 +32,25 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const FRONTEND_ROOT = path.resolve(__dirname, '..');
 const DIST_DIR = path.join(FRONTEND_ROOT, 'dist');
+const SSR_DIR = path.join(FRONTEND_ROOT, '.ssr');
 const ASSETS_DIR = path.join(DIST_DIR, 'assets');
 const SITEMAP_PATH = path.join(FRONTEND_ROOT, 'public', 'sitemap.xml');
 const SITE_ORIGIN = 'https://www.shabadsetu.in';
+
+const ROUTE_CHUNK_CSS_PREFIX = {
+  '/progress': 'ProgressPage-',
+  '/simran': 'SimranCounterPage-',
+};
+
+function resolveRouteChunkCssTag(routePath) {
+  const prefix = ROUTE_CHUNK_CSS_PREFIX[routePath];
+  if (!prefix || !fs.existsSync(ASSETS_DIR)) return '';
+  const files = fs.readdirSync(ASSETS_DIR);
+  const cssFile = files.find((f) => f.startsWith(prefix) && f.endsWith('.css'));
+  if (!cssFile) return '';
+  const cssContent = fs.readFileSync(path.join(ASSETS_DIR, cssFile), 'utf8');
+  return `<style>${cssContent}</style>`;
+}
 
 function resolveHeroPreloadTag() {
   if (!fs.existsSync(ASSETS_DIR)) return '';
@@ -78,7 +94,7 @@ function replaceTag(html, regex, replacement) {
   return regex.test(html) ? html.replace(regex, replacement) : html;
 }
 
-function buildStaticBodyHtml(routePath, meta) {
+function buildStaticMainInnerHtml(routePath, meta) {
   const aeo = getRouteAeoData(routePath);
   const baniMatch = routePath.match(/^\/(?:nitnem|sundargutka)\/bani\/(\d+)$/);
   const baniId = baniMatch ? baniMatch[1] : null;
@@ -108,49 +124,11 @@ function buildStaticBodyHtml(routePath, meta) {
   }
 
   let extraSection = '';
-  if (routePath === '/') {
-    extraSection = `
-      <section>
-        <h2>Explore ShabadSetu — Gurbani Online, Daily Nitnem, Sundar Gutka, and Audio Paath</h2>
-        <ul>
-          <li><a href="/reader">Gurbani Reader</a> — Read Sri Guru Granth Sahib Ji (Ang 1–1430)</li>
-          <li><a href="/nitnem">Daily Nitnem</a> — Morning, evening, and nighttime Sikh prayers</li>
-          <li><a href="/sundargutka">Sundar Gutka</a> — 17 sacred Banis including Sukhmani Sahib and Asa Ki Vaar</li>
-          <li><a href="/search">Gurbani Search</a> — Search in Punjabi (Gurmukhi), Hindi (Devanagari), or English</li>
-          <li><a href="/audio">Audio Paath</a> — Listen to devotional Bani recitations online</li>
-          <li><a href="/progress">Sehaj Paath Tracker</a> — Track reading across all 1,430 Angs locally</li>
-          <li><a href="/simran">Waheguru Simran Counter</a> — Daily reflection counter with custom goals</li>
-        </ul>
-      </section>`;
-  } else if (routePath === '/progress') {
-    extraSection = `
-      <section>
-        <h2>Features</h2>
-        <ul>
-          <li>Track completed Angs across all 1,430 Angs of Sri Guru Granth Sahib Ji</li>
-          <li>Jump to or mark any Ang complete directly from the tracker or Reader</li>
-          <li>Monthly calendar reading log and recent daily history</li>
-          <li>Archive Sampooran completions and begin a fresh Sehaj Paath</li>
-        </ul>
-        <p><a href="/reader">Open Gurbani Reader</a> · <a href="/simran">Waheguru Simran Counter</a> · <a href="/faq">Sehaj Paath FAQ</a></p>
-      </section>`;
-  } else if (routePath === '/simran') {
-    extraSection = `
-      <section>
-        <h2>Features</h2>
-        <ul>
-          <li>Interactive circular repetition counter with goal progress ring</li>
-          <li>Preset daily goals (13, 130, 1300) or custom target up to 99,999</li>
-          <li>Saved privately on your device with automatic local-day reset</li>
-          <li>Keyboard support (Spacebar) on desktop</li>
-        </ul>
-        <p><a href="/progress">Sehaj Paath Tracker</a> · <a href="/nitnem">Daily Nitnem</a> · <a href="/faq">Simran FAQ</a></p>
-      </section>`;
-  } else if (routePath === '/nitnem') {
+  if (routePath === '/nitnem') {
     extraSection = `
       <section>
         <h2>Essential Daily Nitnem Banis</h2>
-        <ul>
+        <ul style="margin:0.75rem 0 0 1.25rem;display:flex;flex-direction:column;gap:0.45rem;">
           ${[1, 2, 3, 4, 5, 6, 7]
             .map((id) => {
               const b = BANI_SEO_DATA[String(id)];
@@ -163,7 +141,7 @@ function buildStaticBodyHtml(routePath, meta) {
     extraSection = `
       <section>
         <h2>Sundar Gutka 17 Sacred Banis</h2>
-        <ul>
+        <ul style="margin:0.75rem 0 0 1.25rem;display:flex;flex-direction:column;gap:0.45rem;">
           ${Object.entries(BANI_SEO_DATA)
             .map(([id, b]) => `<li><a href="/sundargutka/bani/${id}">${escapeHtml(b.name)} (${escapeHtml(b.gurmukhi)})</a></li>`)
             .join('\n          ')}
@@ -184,7 +162,7 @@ function buildStaticBodyHtml(routePath, meta) {
           <a href="${collectionHref}">Browse ${collectionLabel}</a>${audioSlug ? ` · <a href="/audio/${audioSlug}">Listen to ${escapeHtml(baniInfo.name)} Audio Paath</a>` : ''} · <a href="/reader">Gurbani Reader</a> · <a href="/hukamnama">Daily Hukamnama</a>
         </p>
         <h2>Related ${collectionLabel} Banis</h2>
-        <ul>
+        <ul style="margin:0.75rem 0 0 1.25rem;display:flex;flex-direction:column;gap:0.4rem;">
           ${relatedIds
             .map((id) => {
               const rel = BANI_SEO_DATA[String(id)];
@@ -207,33 +185,26 @@ function buildStaticBodyHtml(routePath, meta) {
           ${textLink ? `<a href="${textLink.href}">${escapeHtml(textLink.label)}</a> · ` : ''}<a href="/audio">All Audio Paath Recordings</a> · <a href="/nitnem">Daily Nitnem</a>
         </p>
         <h2>More Audio Paath Recordings</h2>
-        <ul>
+        <ul style="margin:0.75rem 0 0 1.25rem;display:flex;flex-direction:column;gap:0.4rem;">
           ${otherTracks
             .map((t) => `<li><a href="/audio/${escapeAttr(t.slug)}">${escapeHtml(t.english_name)} (${escapeHtml(t.punjabi_name)}) Audio Paath</a></li>`)
             .join('\n          ')}
         </ul>
-      </section>`;
-  } else if (routePath === '/about') {
-    extraSection = `
-      <section>
-        <h2>Publisher &amp; Data Sources</h2>
-        <p>ShabadSetu (ਸ਼ਬਦ ਸੇਤੁ) is an independent spiritual and educational project built by Anish Nagpal (ShabadSetu Project). Gurbani search supports Punjabi (Gurmukhi), Hindi (Devanagari), and English, with direct Ang navigation (1–1430).</p>
-        <p>Upstream data attribution: iGranth, BaniDB, GurbaniNow v2, and ImageKit.</p>
       </section>`;
   }
 
   let faqHtml = '';
   if (aeo?.faqs?.length) {
     faqHtml = `
-      <section class="panel" style="margin-top:2rem;">
+      <section style="margin-top:1.75rem;">
         <h2>Frequently Asked Questions</h2>
-        <dl>
+        <dl style="margin-top:0.75rem;">
           ${aeo.faqs
             .map(
               (f) => `
           <div style="margin-bottom:0.75rem;">
             <dt><strong>${escapeHtml(f.q)}</strong></dt>
-            <dd>${escapeHtml(f.a)}</dd>
+            <dd style="margin-top:0.2rem;color:var(--color-text-secondary);">${escapeHtml(f.a)}</dd>
           </div>`
             )
             .join('')}
@@ -241,47 +212,29 @@ function buildStaticBodyHtml(routePath, meta) {
       </section>`;
   }
 
-  return `<div class="app-layout">
-      <header class="navbar-header">
-        <div class="container navbar-container">
-          <a href="/" class="navbar-brand"><strong>ShabadSetu</strong></a>
-          <nav aria-label="Primary navigation" class="navbar-desktop-nav">
-            <a href="/" class="navbar-link">Home</a>
-            <a href="/reader" class="navbar-link">Gurbani Reader</a>
-            <a href="/search" class="navbar-link">Search</a>
-            <a href="/nitnem" class="navbar-link">Nitnem</a>
-            <a href="/sundargutka" class="navbar-link">Sundar Gutka</a>
-            <a href="/audio" class="navbar-link">Audio Paath</a>
-          </nav>
-        </div>
-      </header>
-      <main class="main-content">
-        <div class="container" style="padding:2rem 1rem;max-width:1120px;">
-          <h1>${escapeHtml(h1Text)}</h1>
-          ${introParas.map((p) => `<p style="margin:0.75rem 0;">${escapeHtml(p)}</p>`).join('\n          ')}
+  return `<div class="container" style="padding:2rem 1rem 3rem;max-width:960px;">
+        <div class="panel">
+          <h1 style="margin-bottom:0.75rem;">${escapeHtml(h1Text)}</h1>
+          ${introParas.map((p) => `<p style="margin:0.65rem 0;color:var(--color-text-secondary);line-height:1.65;">${escapeHtml(p)}</p>`).join('\n          ')}
           ${extraSection}
           ${faqHtml}
         </div>
-      </main>
-      <footer class="footer-wrapper">
-        <div class="container">
-          <p>ShabadSetu (Shabad Setu) — Digital Gurbani Sanctuary · Built by Anish Nagpal</p>
-          <nav aria-label="Footer navigation">
-            <a href="/hukamnama">Daily Hukamnama</a> ·
-            <a href="/progress">Sehaj Paath</a> ·
-            <a href="/simran">Waheguru Simran</a> ·
-            <a href="/faq">Guide &amp; FAQ</a> ·
-            <a href="/about">About ShabadSetu</a> ·
-            <a href="/privacy">Privacy Policy</a> ·
-            <a href="/terms">Terms</a> ·
-            <a href="/contact">Contact</a>
-          </nav>
-        </div>
-      </footer>
-    </div>`;
+      </div>`;
 }
 
-function renderHtmlForRoute(baseHtml, routePath) {
+function buildBodyHtml(routePath, meta, ssr) {
+  if (ssr?.hasExactSsrRoute?.(routePath)) {
+    return ssr.renderRoute(routePath);
+  }
+  const inner = buildStaticMainInnerHtml(routePath, meta);
+  const shellHtml = ssr.renderShell(routePath);
+  return shellHtml.replace(
+    /<main class="main-content"><\/main>/i,
+    `<main class="main-content">${inner}</main>`
+  );
+}
+
+function renderHtmlForRoute(baseHtml, routePath, ssr) {
   const meta = resolveRouteSeo(routePath);
   if (meta.noindex) {
     return null;
@@ -349,7 +302,8 @@ function renderHtmlForRoute(baseHtml, routePath) {
 
   const routeScriptTag = `<script type="application/ld+json" id="shabadsetu-route-jsonld">${routeJsonLd}</script>`;
   const heroPreloadTag = routePath === '/' ? resolveHeroPreloadTag() : '';
-  const headAdditions = [heroPreloadTag, routeScriptTag].filter(Boolean).join('\n    ');
+  const chunkCssTag = resolveRouteChunkCssTag(routePath);
+  const headAdditions = [heroPreloadTag, chunkCssTag, routeScriptTag].filter(Boolean).join('\n    ');
 
   if (/<script[^>]*id="shabadsetu-route-jsonld"[^>]*>[\s\S]*?<\/script>/i.test(out)) {
     out = out.replace(
@@ -360,51 +314,61 @@ function renderHtmlForRoute(baseHtml, routePath) {
     out = out.replace('</head>', `    ${headAdditions}\n  </head>`);
   }
 
-  const staticBody = buildStaticBodyHtml(routePath, meta);
-  out = out.replace(/<div id="root"><\/div>/i, `<div id="root">${staticBody}</div>`);
+  const bodyHtml = buildBodyHtml(routePath, meta, ssr);
+  out = out.replace(/<div id="root"><\/div>/i, `<div id="root">${bodyHtml}</div>`);
 
   return out;
 }
 
-const baseHtmlPath = path.join(DIST_DIR, 'index.html');
-const baseHtml = inlineEntryCss(fs.readFileSync(baseHtmlPath, 'utf8'));
-const sitemapXml = fs.readFileSync(SITEMAP_PATH, 'utf8');
-const locs = [...sitemapXml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
+const ssrEntryPath = path.join(SSR_DIR, 'entry-server.js');
+try {
+  const ssr = await import(pathToFileURL(ssrEntryPath).href);
+  const baseHtmlPath = path.join(DIST_DIR, 'index.html');
+  const baseHtml = inlineEntryCss(fs.readFileSync(baseHtmlPath, 'utf8'));
+  const sitemapXml = fs.readFileSync(SITEMAP_PATH, 'utf8');
+  const locs = [...sitemapXml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
 
-let generatedCount = 0;
-for (const loc of locs) {
-  const routePath = loc.replace(SITE_ORIGIN, '') || '/';
-  const rendered = renderHtmlForRoute(baseHtml, routePath);
-  if (!rendered) continue;
+  let generatedCount = 0;
+  let exactSsrCount = 0;
+  for (const loc of locs) {
+    const routePath = loc.replace(SITE_ORIGIN, '') || '/';
+    const rendered = renderHtmlForRoute(baseHtml, routePath, ssr);
+    if (!rendered) continue;
+    if (ssr.hasExactSsrRoute(routePath)) exactSsrCount += 1;
 
-  if (routePath === '/') {
-    fs.writeFileSync(baseHtmlPath, rendered, 'utf8');
-  } else {
-    const cleanRel = routePath.replace(/^\/+/, '');
+    if (routePath === '/') {
+      fs.writeFileSync(baseHtmlPath, rendered, 'utf8');
+    } else {
+      const cleanRel = routePath.replace(/^\/+/, '');
+      const targetDir = path.join(DIST_DIR, cleanRel);
+      fs.mkdirSync(targetDir, { recursive: true });
+      fs.writeFileSync(path.join(targetDir, 'index.html'), rendered, 'utf8');
+    }
+    generatedCount += 1;
+  }
+
+  console.log(
+    `Prerendered metadata & HTML for ${generatedCount} canonical sitemap routes (${exactSsrCount} exact React SSR routes).`
+  );
+
+  // Also prerender alternate Bani routes so crawlers never receive the homepage fallback canonical
+  const alternateBaniRoutes = [
+    ...Array.from({ length: 10 }, (_, i) => `/nitnem/bani/${i + 8}`),
+    ...Array.from({ length: 7 }, (_, i) => `/sundargutka/bani/${i + 1}`),
+  ];
+
+  let altGeneratedCount = 0;
+  for (const altRoute of alternateBaniRoutes) {
+    const rendered = renderHtmlForRoute(baseHtml, altRoute, ssr);
+    if (!rendered) continue;
+    const cleanRel = altRoute.replace(/^\/+/, '');
     const targetDir = path.join(DIST_DIR, cleanRel);
     fs.mkdirSync(targetDir, { recursive: true });
     fs.writeFileSync(path.join(targetDir, 'index.html'), rendered, 'utf8');
+    altGeneratedCount += 1;
   }
-  generatedCount += 1;
+
+  console.log(`Prerendered metadata & primary canonicals for ${altGeneratedCount} alternate Bani routes.`);
+} finally {
+  fs.rmSync(SSR_DIR, { recursive: true, force: true });
 }
-
-console.log(`Prerendered metadata & static HTML for ${generatedCount} canonical sitemap routes.`);
-
-// Also prerender alternate Bani routes so crawlers never receive the homepage fallback canonical
-const alternateBaniRoutes = [
-  ...Array.from({ length: 10 }, (_, i) => `/nitnem/bani/${i + 8}`),
-  ...Array.from({ length: 7 }, (_, i) => `/sundargutka/bani/${i + 1}`),
-];
-
-let altGeneratedCount = 0;
-for (const altRoute of alternateBaniRoutes) {
-  const rendered = renderHtmlForRoute(baseHtml, altRoute);
-  if (!rendered) continue;
-  const cleanRel = altRoute.replace(/^\/+/, '');
-  const targetDir = path.join(DIST_DIR, cleanRel);
-  fs.mkdirSync(targetDir, { recursive: true });
-  fs.writeFileSync(path.join(targetDir, 'index.html'), rendered, 'utf8');
-  altGeneratedCount += 1;
-}
-
-console.log(`Prerendered metadata & primary canonicals for ${altGeneratedCount} alternate Bani routes.`);

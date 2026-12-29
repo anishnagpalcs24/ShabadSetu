@@ -30,7 +30,7 @@ export const MainLayout = () => {
 
   return (
     <div className={`app-layout ${hasActiveMiniPlayer ? 'has-active-miniplayer' : ''}`}>
-      <ScrollRestoration />
+      {typeof window !== 'undefined' ? <ScrollRestoration /> : null}
       <Navbar />
       <main className="main-content">
         <Outlet />
