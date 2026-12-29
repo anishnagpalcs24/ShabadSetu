@@ -5,7 +5,12 @@ import {
   IconSettings,
 } from '../../../Shared/Components/Icons';
 
-export const ReaderSettingsDrawer = ({ isOpen, onClose }) => {
+export const ReaderSettingsDrawer = ({
+  isOpen,
+  onClose,
+  displayOverrides = null,
+  onOverrideChange = null,
+}) => {
   const {
     fontSize,
     setFontSize,
@@ -22,6 +27,24 @@ export const ReaderSettingsDrawer = ({ isOpen, onClose }) => {
     hindiTransliteration,
     setHindiTransliteration,
   } = useUserPreferences();
+
+  const activeShowGurbani = displayOverrides ? displayOverrides.showGurbani : showGurbani;
+  const activePunjlish = displayOverrides ? displayOverrides.punjlish : punjlish;
+  const activeHindi = displayOverrides
+    ? displayOverrides.hindiTransliteration
+    : hindiTransliteration;
+  const activeEnglishTranslation = displayOverrides
+    ? displayOverrides.englishTranslation
+    : englishTranslation;
+  const activePunjabiTeeka = displayOverrides ? displayOverrides.punjabiTeeka : punjabiTeeka;
+
+  const toggleDisplay = (key, value, fallbackSetter) => {
+    if (displayOverrides && onOverrideChange) {
+      onOverrideChange(key, value);
+    } else {
+      fallbackSetter(value);
+    }
+  };
 
   // Handle ESC key to close drawer
   useEffect(() => {
@@ -180,15 +203,15 @@ export const ReaderSettingsDrawer = ({ isOpen, onClose }) => {
                   padding: 'var(--space-3)',
                   borderRadius: 'var(--radius-sm)',
                   border: '1px solid var(--color-border)',
-                  backgroundColor: showGurbani ? 'var(--color-accent-soft)' : 'var(--color-surface)',
+                  backgroundColor: activeShowGurbani ? 'var(--color-accent-soft)' : 'var(--color-surface)',
                   cursor: 'pointer',
                   transition: 'background-color var(--transition-fast)',
                 }}
               >
                 <input
                   type="checkbox"
-                  checked={showGurbani}
-                  onChange={(e) => setShowGurbani(e.target.checked)}
+                  checked={activeShowGurbani}
+                  onChange={(e) => toggleDisplay('showGurbani', e.target.checked, setShowGurbani)}
                   style={{ marginTop: '0.2rem', accentColor: 'var(--color-accent)' }}
                 />
                 <div>
@@ -207,15 +230,15 @@ export const ReaderSettingsDrawer = ({ isOpen, onClose }) => {
                   padding: 'var(--space-3)',
                   borderRadius: 'var(--radius-sm)',
                   border: '1px solid var(--color-border)',
-                  backgroundColor: punjlish ? 'var(--color-accent-soft)' : 'var(--color-surface)',
+                  backgroundColor: activePunjlish ? 'var(--color-accent-soft)' : 'var(--color-surface)',
                   cursor: 'pointer',
                   transition: 'background-color var(--transition-fast)',
                 }}
               >
                 <input
                   type="checkbox"
-                  checked={punjlish}
-                  onChange={(e) => setPunjlish(e.target.checked)}
+                  checked={activePunjlish}
+                  onChange={(e) => toggleDisplay('punjlish', e.target.checked, setPunjlish)}
                   style={{ marginTop: '0.2rem', accentColor: 'var(--color-accent)' }}
                 />
                 <div>
@@ -235,15 +258,17 @@ export const ReaderSettingsDrawer = ({ isOpen, onClose }) => {
                   padding: 'var(--space-3)',
                   borderRadius: 'var(--radius-sm)',
                   border: '1px solid var(--color-border)',
-                  backgroundColor: hindiTransliteration ? 'var(--color-accent-soft)' : 'var(--color-surface)',
+                  backgroundColor: activeHindi ? 'var(--color-accent-soft)' : 'var(--color-surface)',
                   cursor: 'pointer',
                   transition: 'background-color var(--transition-fast)',
                 }}
               >
                 <input
                   type="checkbox"
-                  checked={hindiTransliteration}
-                  onChange={(e) => setHindiTransliteration(e.target.checked)}
+                  checked={activeHindi}
+                  onChange={(e) =>
+                    toggleDisplay('hindiTransliteration', e.target.checked, setHindiTransliteration)
+                  }
                   style={{ marginTop: '0.2rem', accentColor: 'var(--color-accent)' }}
                 />
                 <div>
@@ -262,14 +287,16 @@ export const ReaderSettingsDrawer = ({ isOpen, onClose }) => {
                   padding: 'var(--space-3)',
                   borderRadius: 'var(--radius-sm)',
                   border: '1px solid var(--color-border)',
-                  backgroundColor: englishTranslation ? 'var(--color-surface-hover)' : 'var(--color-surface)',
+                  backgroundColor: activeEnglishTranslation ? 'var(--color-surface-hover)' : 'var(--color-surface)',
                   cursor: 'pointer',
                 }}
               >
                 <input
                   type="checkbox"
-                  checked={englishTranslation}
-                  onChange={(e) => setEnglishTranslation(e.target.checked)}
+                  checked={activeEnglishTranslation}
+                  onChange={(e) =>
+                    toggleDisplay('englishTranslation', e.target.checked, setEnglishTranslation)
+                  }
                   style={{ marginTop: '0.2rem', accentColor: 'var(--color-primary)' }}
                 />
                 <div>
@@ -288,14 +315,14 @@ export const ReaderSettingsDrawer = ({ isOpen, onClose }) => {
                   padding: 'var(--space-3)',
                   borderRadius: 'var(--radius-sm)',
                   border: '1px solid var(--color-border)',
-                  backgroundColor: punjabiTeeka ? 'var(--color-surface-hover)' : 'var(--color-surface)',
+                  backgroundColor: activePunjabiTeeka ? 'var(--color-surface-hover)' : 'var(--color-surface)',
                   cursor: 'pointer',
                 }}
               >
                 <input
                   type="checkbox"
-                  checked={punjabiTeeka}
-                  onChange={(e) => setPunjabiTeeka(e.target.checked)}
+                  checked={activePunjabiTeeka}
+                  onChange={(e) => toggleDisplay('punjabiTeeka', e.target.checked, setPunjabiTeeka)}
                   style={{ marginTop: '0.2rem', accentColor: 'var(--color-primary)' }}
                 />
                 <div>

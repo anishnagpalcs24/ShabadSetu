@@ -25,6 +25,14 @@ import {
   toggleAngCompleted,
 } from '../../Progress/services/sehajPaathStorage';
 
+const buildInitialLangDisplay = (lang) => ({
+  showGurbani: lang === 'punjabi',
+  hindiTransliteration: lang === 'hindi',
+  punjlish: lang === 'english',
+  englishTranslation: false,
+  punjabiTeeka: false,
+});
+
 export const ReaderPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const urlAng = searchParams.get('ang');
@@ -48,20 +56,47 @@ export const ReaderPage = () => {
     hindiTransliteration,
   } = useUserPreferences();
 
-  // When opened from Search (?lang=...), strictly show ONLY that selected script
-  const effectiveShowGurbani = onlyScriptLanguage
-    ? onlyScriptLanguage === 'punjabi'
+  // When opened from Search (?lang=...), start with ONLY that selected script,
+  // while still letting the user toggle any transliteration/translation freely in Settings.
+  const [langDisplayState, setLangDisplayState] = useState(() =>
+    onlyScriptLanguage
+      ? { lang: onlyScriptLanguage, values: buildInitialLangDisplay(onlyScriptLanguage) }
+      : null
+  );
+
+  const activeLangOverrides = onlyScriptLanguage
+    ? langDisplayState?.lang === onlyScriptLanguage
+      ? langDisplayState.values
+      : buildInitialLangDisplay(onlyScriptLanguage)
+    : null;
+
+  const handleLangOverrideChange = (key, val) => {
+    if (!onlyScriptLanguage) return;
+    const base =
+      langDisplayState?.lang === onlyScriptLanguage
+        ? langDisplayState.values
+        : buildInitialLangDisplay(onlyScriptLanguage);
+    setLangDisplayState({
+      lang: onlyScriptLanguage,
+      values: { ...base, [key]: Boolean(val) },
+    });
+  };
+
+  const effectiveShowGurbani = activeLangOverrides
+    ? activeLangOverrides.showGurbani
     : showGurbani;
-  const effectiveHindi = onlyScriptLanguage
-    ? onlyScriptLanguage === 'hindi'
+  const effectiveHindi = activeLangOverrides
+    ? activeLangOverrides.hindiTransliteration
     : hindiTransliteration;
-  const effectivePunjlish = onlyScriptLanguage
-    ? onlyScriptLanguage === 'english'
+  const effectivePunjlish = activeLangOverrides
+    ? activeLangOverrides.punjlish
     : punjlish;
-  const effectiveEnglishTranslation = onlyScriptLanguage
-    ? false
+  const effectiveEnglishTranslation = activeLangOverrides
+    ? activeLangOverrides.englishTranslation
     : englishTranslation;
-  const effectivePunjabiTeeka = onlyScriptLanguage ? false : punjabiTeeka;
+  const effectivePunjabiTeeka = activeLangOverrides
+    ? activeLangOverrides.punjabiTeeka
+    : punjabiTeeka;
 
   const displayCfg = getScriptureDisplayConfig({
     showGurbani: effectiveShowGurbani,
@@ -735,6 +770,8 @@ export const ReaderPage = () => {
       <ReaderSettingsDrawer
         isOpen={showSettingsDrawer}
         onClose={() => setShowSettingsDrawer(false)}
+        displayOverrides={activeLangOverrides}
+        onOverrideChange={handleLangOverrideChange}
       />
     </div>
   );
