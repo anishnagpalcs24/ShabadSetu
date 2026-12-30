@@ -10,6 +10,8 @@ export const ReaderSettingsDrawer = ({
   onClose,
   displayOverrides = null,
   onOverrideChange = null,
+  availability = null,
+  isHindiMode = false,
 }) => {
   const {
     fontSize,
@@ -28,6 +30,11 @@ export const ReaderSettingsDrawer = ({
     setHindiTransliteration,
   } = useUserPreferences();
 
+  const isOptionAvailable = (key) => {
+    if (!availability) return true;
+    return Boolean(availability[key]);
+  };
+
   const activeShowGurbani = displayOverrides ? displayOverrides.showGurbani : showGurbani;
   const activePunjlish = displayOverrides ? displayOverrides.punjlish : punjlish;
   const activeHindi = displayOverrides
@@ -39,12 +46,33 @@ export const ReaderSettingsDrawer = ({
   const activePunjabiTeeka = displayOverrides ? displayOverrides.punjabiTeeka : punjabiTeeka;
 
   const toggleDisplay = (key, value, fallbackSetter) => {
+    if (!isOptionAvailable(key)) return;
     if (displayOverrides && onOverrideChange) {
       onOverrideChange(key, value);
     } else {
       fallbackSetter(value);
     }
   };
+
+  const getOptionLabelStyle = (available, checked, useAccent = true) => ({
+    display: 'flex',
+    alignItems: 'flex-start',
+    gap: '0.75rem',
+    padding: 'var(--space-3)',
+    borderRadius: 'var(--radius-sm)',
+    border: '1px solid var(--color-border)',
+    backgroundColor:
+      !available
+        ? 'var(--color-surface)'
+        : checked
+          ? useAccent
+            ? 'var(--color-accent-soft)'
+            : 'var(--color-surface-hover)'
+          : 'var(--color-surface)',
+    opacity: available ? 1 : 0.55,
+    cursor: available ? 'pointer' : 'not-allowed',
+    transition: 'background-color var(--transition-fast), opacity var(--transition-fast)',
+  });
 
   // Handle ESC key to close drawer
   useEffect(() => {
@@ -141,7 +169,7 @@ export const ReaderSettingsDrawer = ({
             {/* Font Size Selector */}
             <div style={{ marginBottom: 'var(--space-4)' }}>
               <label style={{ fontSize: '0.85rem', color: 'var(--color-text)', display: 'block', marginBottom: '0.4rem', fontWeight: 500 }}>
-                Gurmukhi Font Size
+                {isHindiMode ? 'Text Font Size' : 'Gurmukhi Font Size'}
               </label>
               <div
                 style={{
@@ -194,169 +222,212 @@ export const ReaderSettingsDrawer = ({
             </h3>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-              {/* Original Gurmukhi */}
-              <label
-                style={{
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '0.75rem',
-                  padding: 'var(--space-3)',
-                  borderRadius: 'var(--radius-sm)',
-                  border: '1px solid var(--color-border)',
-                  backgroundColor: activeShowGurbani ? 'var(--color-accent-soft)' : 'var(--color-surface)',
-                  cursor: 'pointer',
-                  transition: 'background-color var(--transition-fast)',
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={activeShowGurbani}
-                  onChange={(e) => toggleDisplay('showGurbani', e.target.checked, setShowGurbani)}
-                  style={{ marginTop: '0.2rem', accentColor: 'var(--color-accent)' }}
-                />
-                <div>
-                  <div style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--color-text)' }}>
-                    Original Gurbani
-                  </div>
-                </div>
-              </label>
+              {/* Original Gurmukhi (hidden on dedicated /hindi transliteration pages) */}
+              {!isHindiMode && (() => {
+                const available = isOptionAvailable('showGurbani');
+                return (
+                  <label
+                    aria-disabled={!available}
+                    title={available ? undefined : 'Not available for this Bani'}
+                    style={getOptionLabelStyle(available, activeShowGurbani, true)}
+                  >
+                    <input
+                      type="checkbox"
+                      disabled={!available}
+                      checked={available ? activeShowGurbani : false}
+                      onChange={(e) => toggleDisplay('showGurbani', e.target.checked, setShowGurbani)}
+                      style={{ marginTop: '0.2rem', accentColor: 'var(--color-accent)', cursor: available ? 'pointer' : 'not-allowed' }}
+                    />
+                    <div>
+                      <div style={{ fontSize: '0.875rem', fontWeight: 600, color: available ? 'var(--color-text)' : 'var(--color-muted)' }}>
+                        Original Gurbani
+                      </div>
+                      {!available && (
+                        <div style={{ fontSize: '0.72rem', color: 'var(--color-muted)', marginTop: '0.1rem' }}>
+                          Not available for this Bani
+                        </div>
+                      )}
+                    </div>
+                  </label>
+                );
+              })()}
 
               {/* Punjlish (English Transliteration) */}
-              <label
-                style={{
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '0.75rem',
-                  padding: 'var(--space-3)',
-                  borderRadius: 'var(--radius-sm)',
-                  border: '1px solid var(--color-border)',
-                  backgroundColor: activePunjlish ? 'var(--color-accent-soft)' : 'var(--color-surface)',
-                  cursor: 'pointer',
-                  transition: 'background-color var(--transition-fast)',
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={activePunjlish}
-                  onChange={(e) => toggleDisplay('punjlish', e.target.checked, setPunjlish)}
-                  style={{ marginTop: '0.2rem', accentColor: 'var(--color-accent)' }}
-                />
-                <div>
-                  <div style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--color-text)' }}>
-                    English Transliteration
-                  </div>
-                  
-                </div>
-              </label>
+              {(() => {
+                const available = isOptionAvailable('punjlish');
+                return (
+                  <label
+                    aria-disabled={!available}
+                    title={available ? undefined : 'Not available for this Bani'}
+                    style={getOptionLabelStyle(available, activePunjlish, true)}
+                  >
+                    <input
+                      type="checkbox"
+                      disabled={!available}
+                      checked={available ? activePunjlish : false}
+                      onChange={(e) => toggleDisplay('punjlish', e.target.checked, setPunjlish)}
+                      style={{ marginTop: '0.2rem', accentColor: 'var(--color-accent)', cursor: available ? 'pointer' : 'not-allowed' }}
+                    />
+                    <div>
+                      <div style={{ fontSize: '0.875rem', fontWeight: 600, color: available ? 'var(--color-text)' : 'var(--color-muted)' }}>
+                        English Transliteration
+                      </div>
+                      {!available && (
+                        <div style={{ fontSize: '0.72rem', color: 'var(--color-muted)', marginTop: '0.1rem' }}>
+                          Not available for this Bani
+                        </div>
+                      )}
+                    </div>
+                  </label>
+                );
+              })()}
 
               {/* Hindi Transliteration */}
-              <label
-                style={{
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '0.75rem',
-                  padding: 'var(--space-3)',
-                  borderRadius: 'var(--radius-sm)',
-                  border: '1px solid var(--color-border)',
-                  backgroundColor: activeHindi ? 'var(--color-accent-soft)' : 'var(--color-surface)',
-                  cursor: 'pointer',
-                  transition: 'background-color var(--transition-fast)',
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={activeHindi}
-                  onChange={(e) =>
-                    toggleDisplay('hindiTransliteration', e.target.checked, setHindiTransliteration)
-                  }
-                  style={{ marginTop: '0.2rem', accentColor: 'var(--color-accent)' }}
-                />
-                <div>
-                  <div style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--color-text)' }}>
-                    Hindi Transliteration
-                  </div>
-                </div>
-              </label>
+              {(() => {
+                const available = isOptionAvailable('hindiTransliteration');
+                const lockedOnHindiPage = isHindiMode && available;
+                const interactive = available && !lockedOnHindiPage;
+                return (
+                  <label
+                    aria-disabled={!interactive}
+                    title={
+                      !available
+                        ? 'Not available for this Bani'
+                        : lockedOnHindiPage
+                          ? 'Primary script on Hindi pages'
+                          : undefined
+                    }
+                    style={{
+                      ...getOptionLabelStyle(available, activeHindi, true),
+                      cursor: interactive ? 'pointer' : lockedOnHindiPage ? 'default' : 'not-allowed',
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      disabled={!interactive}
+                      checked={available ? activeHindi : false}
+                      onChange={(e) =>
+                        toggleDisplay('hindiTransliteration', e.target.checked, setHindiTransliteration)
+                      }
+                      style={{
+                        marginTop: '0.2rem',
+                        accentColor: 'var(--color-accent)',
+                        cursor: interactive ? 'pointer' : lockedOnHindiPage ? 'default' : 'not-allowed',
+                      }}
+                    />
+                    <div>
+                      <div style={{ fontSize: '0.875rem', fontWeight: 600, color: available ? 'var(--color-text)' : 'var(--color-muted)' }}>
+                        Hindi Transliteration
+                      </div>
+                      {!available && (
+                        <div style={{ fontSize: '0.72rem', color: 'var(--color-muted)', marginTop: '0.1rem' }}>
+                          Not available for this Bani
+                        </div>
+                      )}
+                      {lockedOnHindiPage && (
+                        <div style={{ fontSize: '0.72rem', color: 'var(--color-text-secondary)', marginTop: '0.1rem' }}>
+                          Primary script on this page
+                        </div>
+                      )}
+                    </div>
+                  </label>
+                );
+              })()}
 
               {/* English Translation */}
-              <label
-                style={{
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '0.75rem',
-                  padding: 'var(--space-3)',
-                  borderRadius: 'var(--radius-sm)',
-                  border: '1px solid var(--color-border)',
-                  backgroundColor: activeEnglishTranslation ? 'var(--color-surface-hover)' : 'var(--color-surface)',
-                  cursor: 'pointer',
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={activeEnglishTranslation}
-                  onChange={(e) =>
-                    toggleDisplay('englishTranslation', e.target.checked, setEnglishTranslation)
-                  }
-                  style={{ marginTop: '0.2rem', accentColor: 'var(--color-primary)' }}
-                />
-                <div>
-                  <div style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--color-text)' }}>
-                    English Translation
-                  </div>
-                </div>
-              </label>
+              {(() => {
+                const available = isOptionAvailable('englishTranslation');
+                return (
+                  <label
+                    aria-disabled={!available}
+                    title={available ? undefined : 'Not available for this Bani'}
+                    style={getOptionLabelStyle(available, activeEnglishTranslation, false)}
+                  >
+                    <input
+                      type="checkbox"
+                      disabled={!available}
+                      checked={available ? activeEnglishTranslation : false}
+                      onChange={(e) =>
+                        toggleDisplay('englishTranslation', e.target.checked, setEnglishTranslation)
+                      }
+                      style={{ marginTop: '0.2rem', accentColor: 'var(--color-primary)', cursor: available ? 'pointer' : 'not-allowed' }}
+                    />
+                    <div>
+                      <div style={{ fontSize: '0.875rem', fontWeight: 500, color: available ? 'var(--color-text)' : 'var(--color-muted)' }}>
+                        English Translation
+                      </div>
+                      {!available && (
+                        <div style={{ fontSize: '0.72rem', color: 'var(--color-muted)', marginTop: '0.1rem' }}>
+                          Not available for this Bani
+                        </div>
+                      )}
+                    </div>
+                  </label>
+                );
+              })()}
 
               {/* Punjabi Teeka */}
-              <label
-                style={{
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '0.75rem',
-                  padding: 'var(--space-3)',
-                  borderRadius: 'var(--radius-sm)',
-                  border: '1px solid var(--color-border)',
-                  backgroundColor: activePunjabiTeeka ? 'var(--color-surface-hover)' : 'var(--color-surface)',
-                  cursor: 'pointer',
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={activePunjabiTeeka}
-                  onChange={(e) => toggleDisplay('punjabiTeeka', e.target.checked, setPunjabiTeeka)}
-                  style={{ marginTop: '0.2rem', accentColor: 'var(--color-primary)' }}
-                />
-                <div>
-                  <div style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--color-text)' }}>
-                    Punjabi Translation
-                  </div>
-                </div>
-              </label>
+              {(() => {
+                const available = isOptionAvailable('punjabiTeeka');
+                return (
+                  <label
+                    aria-disabled={!available}
+                    title={available ? undefined : 'Not available for this Bani'}
+                    style={getOptionLabelStyle(available, activePunjabiTeeka, false)}
+                  >
+                    <input
+                      type="checkbox"
+                      disabled={!available}
+                      checked={available ? activePunjabiTeeka : false}
+                      onChange={(e) => toggleDisplay('punjabiTeeka', e.target.checked, setPunjabiTeeka)}
+                      style={{ marginTop: '0.2rem', accentColor: 'var(--color-primary)', cursor: available ? 'pointer' : 'not-allowed' }}
+                    />
+                    <div>
+                      <div style={{ fontSize: '0.875rem', fontWeight: 500, color: available ? 'var(--color-text)' : 'var(--color-muted)' }}>
+                        Punjabi Translation
+                      </div>
+                      {!available && (
+                        <div style={{ fontSize: '0.72rem', color: 'var(--color-muted)', marginTop: '0.1rem' }}>
+                          Not available for this Bani
+                        </div>
+                      )}
+                    </div>
+                  </label>
+                );
+              })()}
 
-              {/* Larivaar Continuous Script */}
-              <label
-                style={{
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '0.75rem',
-                  padding: 'var(--space-3)',
-                  borderRadius: 'var(--radius-sm)',
-                  border: '1px solid var(--color-border)',
-                  backgroundColor: larivaar ? 'var(--color-surface-hover)' : 'var(--color-surface)',
-                  cursor: 'pointer',
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={larivaar}
-                  onChange={(e) => setLarivaar(e.target.checked)}
-                  style={{ marginTop: '0.2rem', accentColor: 'var(--color-primary)' }}
-                />
-                <div>
-                  <div style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--color-text)' }}>
-                    Larivaar Script
-                  </div>
-                </div>
-              </label>
+              {/* Larivaar Continuous Script (hidden on dedicated /hindi transliteration pages) */}
+              {!isHindiMode && (() => {
+                const available = isOptionAvailable('larivaar');
+                return (
+                  <label
+                    aria-disabled={!available}
+                    title={available ? undefined : 'Not available for this Bani'}
+                    style={getOptionLabelStyle(available, larivaar, false)}
+                  >
+                    <input
+                      type="checkbox"
+                      disabled={!available}
+                      checked={available ? larivaar : false}
+                      onChange={(e) => {
+                        if (!available) return;
+                        setLarivaar(e.target.checked);
+                      }}
+                      style={{ marginTop: '0.2rem', accentColor: 'var(--color-primary)', cursor: available ? 'pointer' : 'not-allowed' }}
+                    />
+                    <div>
+                      <div style={{ fontSize: '0.875rem', fontWeight: 500, color: available ? 'var(--color-text)' : 'var(--color-muted)' }}>
+                        Larivaar Script
+                      </div>
+                      {!available && (
+                        <div style={{ fontSize: '0.72rem', color: 'var(--color-muted)', marginTop: '0.1rem' }}>
+                          Not available for this Bani
+                        </div>
+                      )}
+                    </div>
+                  </label>
+                );
+              })()}
             </div>
           </div>
         </div>

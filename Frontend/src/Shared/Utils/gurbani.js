@@ -204,4 +204,34 @@ export const getScriptureDisplayConfig = ({
   };
 };
 
+/**
+ * Inspects actual loaded verse data for a single Bani and reports which
+ * scripture display options genuinely have content available.
+ */
+export const getLanguageAvailability = (verses = []) => {
+  const list = Array.isArray(verses) ? verses : [];
+  const hasGurbani = list.some((v) => Boolean(v?.verse && String(v.verse).trim()));
+  const hasHindiTransliteration = list.some((v) =>
+    Boolean(v?.hindiTransliteration && String(v.hindiTransliteration).trim())
+  );
+  const hasPunjlish = list.some((v) =>
+    Boolean(v?.transliteration && String(v.transliteration).trim())
+  );
+  const hasEnglishTranslation = list.some((v) =>
+    Boolean(v?.translation && String(v.translation).trim())
+  );
+  const hasPunjabiTeeka = list.some((v) =>
+    Boolean(v?.teeka && String(v.teeka).trim())
+  );
+
+  return {
+    showGurbani: hasGurbani,
+    hindiTransliteration: hasHindiTransliteration,
+    punjlish: hasPunjlish,
+    englishTranslation: hasEnglishTranslation,
+    punjabiTeeka: hasPunjabiTeeka,
+    larivaar: hasGurbani,
+  };
+};
+
 export default normalizeVerse;

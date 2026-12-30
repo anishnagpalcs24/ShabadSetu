@@ -4,7 +4,7 @@ import nitnemApi from '../services/nitnem.api';
 import { useUserPreferences } from '../../Settings/hooks/useUserPreferences';
 import ReaderSettingsDrawer from '../../Gurbani/Component/ReaderSettingsDrawer';
 import BaniAudioOption from '../../AudioPaath/Component/BaniAudioOption';
-import { normalizeVerse, getScriptureDisplayConfig } from '../../../Shared/Utils/gurbani';
+import { normalizeVerse, getScriptureDisplayConfig, getLanguageAvailability } from '../../../Shared/Utils/gurbani';
 import { BANI_SEO_DATA } from '../../../Shared/Utils/seo';
 import {
   HINDI_BANI_BY_ID,
@@ -90,23 +90,21 @@ export const BaniReaderPage = ({ baniIdOverride = null, scriptMode = 'default' }
     hindiTransliteration,
   } = useUserPreferences();
 
-  // On dedicated Hindi transliteration routes, select Devanagari automatically,
-  // keep original Gurmukhi toggleable, and keep English transliteration OFF by default
-  // without overwriting the user's global reading preferences.
-  const [hindiShowGurbani, setHindiShowGurbani] = useState(true);
-  const effectiveShowGurbani = isHindiMode ? hindiShowGurbani : showGurbani;
-  const effectiveHindi = isHindiMode ? true : hindiTransliteration;
-  const effectivePunjlish = isHindiMode ? false : punjlish;
-  const effectiveEnglishTranslation = isHindiMode ? false : englishTranslation;
-  const effectivePunjabiTeeka = isHindiMode ? false : punjabiTeeka;
-
-  const displayCfg = getScriptureDisplayConfig({
-    showGurbani: effectiveShowGurbani,
-    hindiTransliteration: effectiveHindi,
-    punjlish: effectivePunjlish,
-    englishTranslation: effectiveEnglishTranslation,
-    punjabiTeeka: effectivePunjabiTeeka,
+  // On dedicated Hindi transliteration routes, display Devanagari ONLY
+  // (hide original Gurmukhi completely) with page-scoped optional overlays
+  // so the user's global reading preferences are never overwritten.
+  const [hindiOverrides, setHindiOverrides] = useState({
+    showGurbani: false,
+    hindiTransliteration: true,
+    punjlish: false,
+    englishTranslation: false,
+    punjabiTeeka: false,
   });
+
+  const handleHindiOverrideChange = (key, value) => {
+    if (key === 'showGurbani' || key === 'hindiTransliteration') return;
+    setHindiOverrides((prev) => ({ ...prev, [key]: Boolean(value) }));
+  };
 
   const cachedInitial = nitnemApi.getCachedBani(id);
   const [baniData, setBaniData] = useState(() => (cachedInitial?.data || cachedInitial || null));
@@ -180,6 +178,51 @@ export const BaniReaderPage = ({ baniIdOverride = null, scriptMode = 'default' }
     return rawVerses.map(normalizeVerse);
   }, [rawVerses]);
 
+  // Per-Bani language option availability derived strictly from actual verse data
+  const languageAvailability = useMemo(() => {
+    if (loading || allVerses.length === 0) return null;
+    return getLanguageAvailability(allVerses);
+  }, [loading, allVerses]);
+
+  const rawShowGurbani = isHindiMode ? false : showGurbani;
+  const rawHindi = isHindiMode ? true : hindiTransliteration;
+  const rawPunjlish = isHindiMode ? hindiOverrides.punjlish : punjlish;
+  const rawEnglishTranslation = isHindiMode
+    ? hindiOverrides.englishTranslation
+    : englishTranslation;
+  const rawPunjabiTeeka = isHindiMode ? hindiOverrides.punjabiTeeka : punjabiTeeka;
+
+  const canShowGurbani = !isHindiMode && (!languageAvailability || languageAvailability.showGurbani);
+  const canShowHindi = !languageAvailability || languageAvailability.hindiTransliteration;
+  const canShowPunjlish = !languageAvailability || languageAvailability.punjlish;
+  const canShowEnglishTr = !languageAvailability || languageAvailability.englishTranslation;
+  const canShowPunjabiTk = !languageAvailability || languageAvailability.punjabiTeeka;
+
+  const effectiveHindi = rawHindi && canShowHindi;
+  const effectivePunjlish = rawPunjlish && canShowPunjlish;
+  const effectiveEnglishTranslation = rawEnglishTranslation && canShowEnglishTr;
+  const effectivePunjabiTeeka = rawPunjabiTeeka && canShowPunjabiTk;
+  // On normal pages, prevent a blank reader if saved global prefs only had an unavailable script ON
+  const fallbackToGurbani =
+    !isHindiMode &&
+    canShowGurbani &&
+    !rawShowGurbani &&
+    !effectiveHindi &&
+    !effectivePunjlish &&
+    !effectiveEnglishTranslation &&
+    !effectivePunjabiTeeka;
+  const effectiveShowGurbani = isHindiMode
+    ? false
+    : (rawShowGurbani && canShowGurbani) || fallbackToGurbani;
+
+  const displayCfg = getScriptureDisplayConfig({
+    showGurbani: effectiveShowGurbani,
+    hindiTransliteration: effectiveHindi,
+    punjlish: effectivePunjlish,
+    englishTranslation: effectiveEnglishTranslation,
+    punjabiTeeka: effectivePunjabiTeeka,
+  });
+
   // Section / Ashtpadi segmentation
   const sections = useMemo(() => {
     return detectAshtpadis(allVerses);
@@ -232,7 +275,7 @@ export const BaniReaderPage = ({ baniIdOverride = null, scriptMode = 'default' }
     seoMeta?.name ||
     '';
 
-  const isAnandSahib = Number(id) === 5 || baniEnglish.toLowerCase().includes('anand sahib');
+  const toolbarHeading = isHindiMode && hindiEntry ? hindiEntry.hindiName : baniTitle;
 
   return (
     <div style={{ paddingBottom: '6rem' }} ref={topAnchorRef}>
@@ -246,8 +289,11 @@ export const BaniReaderPage = ({ baniIdOverride = null, scriptMode = 'default' }
             >
               <IconArrowLeft size={15} /> {isFromSundarGutka ? 'Sundar Gutka' : 'All Banis'}
             </Link>
-            <span className="gurbani-text bani-reader-title-text">
-              {baniTitle}
+            <span
+              className={isHindiMode ? 'gurbani-hindi-transliteration bani-reader-title-text' : 'gurbani-text bani-reader-title-text'}
+              lang={isHindiMode ? 'hi' : undefined}
+            >
+              {toolbarHeading}
             </span>
           </div>
 
@@ -273,7 +319,7 @@ export const BaniReaderPage = ({ baniIdOverride = null, scriptMode = 'default' }
                 >
                   {sections.map((sec) => (
                     <option key={sec.number} value={sec.number}>
-                      {sec.englishTitle} ({sec.verses.length})
+                      {isHindiMode ? `अष्टपदी ${sec.number}` : sec.englishTitle} ({sec.verses.length})
                     </option>
                   ))}
                 </select>
@@ -307,27 +353,17 @@ export const BaniReaderPage = ({ baniIdOverride = null, scriptMode = 'default' }
               ))}
             </div>
 
-            {/* Hindi-route quick toggle: Hindi Only vs Original Gurmukhi + Hindi */}
-            {isHindiMode && hindiEntry?.hasVerifiedHindi && (
+            {/* Larivaar toggle (applies to Gurmukhi script only; hidden on /hindi pages) */}
+            {!isHindiMode && (
               <button
                 type="button"
-                onClick={() => setHindiShowGurbani((prev) => !prev)}
-                className={`btn btn-sm ${hindiShowGurbani ? 'btn-secondary' : 'btn-primary'}`}
-                title="Switch between Hindi only and Gurmukhi + Hindi transliteration"
+                onClick={() => setLarivaar(!larivaar)}
+                className={`btn btn-sm reader-larivaar-btn ${larivaar ? 'btn-primary' : 'btn-secondary'}`}
+                title="Toggle Larivaar continuous script mode"
               >
-                {hindiShowGurbani ? 'केवल हिंदी' : 'गुरमुखी + हिंदी'}
+                ਲੜੀਵਾਰ {larivaar ? 'On' : 'Off'}
               </button>
             )}
-
-            {/* Larivaar toggle */}
-            <button
-              type="button"
-              onClick={() => setLarivaar(!larivaar)}
-              className={`btn btn-sm reader-larivaar-btn ${larivaar ? 'btn-primary' : 'btn-secondary'}`}
-              title="Toggle Larivaar continuous script mode"
-            >
-              ਲੜੀਵਾਰ {larivaar ? 'On' : 'Off'}
-            </button>
 
             {/* Reader Settings Drawer Button */}
             <button
@@ -355,11 +391,15 @@ export const BaniReaderPage = ({ baniIdOverride = null, scriptMode = 'default' }
           </div>
           {isHindiMode && hindiEntry ? (
             <>
-              <h1 style={{ fontSize: 'clamp(1.65rem, 3vw, 2.15rem)', color: 'var(--color-primary)', lineHeight: 1.3 }}>
-                {hindiEntry.englishName} in Hindi — {hindiEntry.hindiName}
+              <h1
+                className="gurbani-hindi-transliteration"
+                lang="hi"
+                style={{ fontSize: 'clamp(1.9rem, 3.2vw, 2.35rem)', color: 'var(--color-primary)', lineHeight: 1.3 }}
+              >
+                {hindiEntry.hindiName}
               </h1>
-              <p className="gurbani-text" style={{ fontSize: '1.05rem', color: 'var(--color-text-secondary)', marginTop: '0.25rem' }}>
-                {hindiEntry.gurmukhiName} · {hindiEntry.author}
+              <p style={{ fontSize: '1.05rem', color: 'var(--color-text-secondary)', marginTop: '0.25rem' }}>
+                {hindiEntry.englishName} · {hindiEntry.author}
               </p>
               <p
                 style={{
@@ -371,7 +411,7 @@ export const BaniReaderPage = ({ baniIdOverride = null, scriptMode = 'default' }
                 }}
               >
                 {hindiEntry.hasVerifiedHindi
-                  ? 'Devanagari transliteration to assist reading pronunciation — not a Hindi translation. Original Gurmukhi text is preserved unchanged.'
+                  ? 'Devanagari transliteration of original Gurbani pronunciation — not a Hindi translation.'
                   : 'Verified Hindi (Devanagari) transliteration is currently unavailable for this Bani from our scripture source.'}
               </p>
               <div style={{ marginTop: '0.65rem', fontSize: '0.88rem' }}>
@@ -415,7 +455,9 @@ export const BaniReaderPage = ({ baniIdOverride = null, scriptMode = 'default' }
                   borderRadius: 'var(--radius-full)',
                 }}
               >
-                ਅਸਟਪਦੀ {activeAshtpadiNum} (Ashtpadi {activeAshtpadiNum} of {sections.length})
+                {isHindiMode
+                  ? `अष्टपदी ${activeAshtpadiNum} of ${sections.length}`
+                  : `ਅਸਟਪਦੀ ${activeAshtpadiNum} (Ashtpadi ${activeAshtpadiNum} of ${sections.length})`}
               </span>
             </div>
           )}
@@ -434,7 +476,7 @@ export const BaniReaderPage = ({ baniIdOverride = null, scriptMode = 'default' }
             </Link>
           </div>
         ) : loading ? (
-          <LoadingState message={`Preparing sacred verses of ${baniTitle}...`} />
+          <LoadingState message={`Preparing sacred verses of ${toolbarHeading}...`} />
         ) : error ? (
           <ErrorState message={error} onRetry={() => fetchBani(id)} />
         ) : displayVerses.length === 0 ? (
@@ -611,7 +653,9 @@ export const BaniReaderPage = ({ baniIdOverride = null, scriptMode = 'default' }
 
                 <div style={{ textAlign: 'center' }}>
                   <span className="badge badge-gold" style={{ fontSize: '0.82rem' }}>
-                    ਅਸਟਪਦੀ {activeAshtpadiNum} of {sections.length}
+                    {isHindiMode
+                      ? `अष्टपदी ${activeAshtpadiNum} of ${sections.length}`
+                      : `ਅਸਟਪਦੀ ${activeAshtpadiNum} of ${sections.length}`}
                   </span>
                 </div>
 
@@ -630,7 +674,7 @@ export const BaniReaderPage = ({ baniIdOverride = null, scriptMode = 'default' }
                   </button>
                 ) : (
                   <div className="badge badge-sage" style={{ fontSize: '0.82rem' }}>
-                    ਸੰਪੂਰਨ ਸਮਾਪਤ (Bani Complete)
+                    {isHindiMode ? 'संपूर्ण समाप्त' : 'ਸੰਪੂਰਨ ਸਮਾਪਤ (Bani Complete)'}
                   </div>
                 )}
               </div>
@@ -702,7 +746,11 @@ export const BaniReaderPage = ({ baniIdOverride = null, scriptMode = 'default' }
       {/* Double-Tap Verse Library Actions Modal */}
       <VerseLibraryModal
         verse={selectedLibraryVerse}
-        contextLabel={`${baniTitle}${baniEnglish ? ` • ${baniEnglish}` : ''}`}
+        contextLabel={
+          isHindiMode && hindiEntry
+            ? `${hindiEntry.hindiName} • ${hindiEntry.englishName}`
+            : `${baniTitle}${baniEnglish ? ` • ${baniEnglish}` : ''}`
+        }
         onClose={() => setSelectedLibraryVerse(null)}
       />
 
@@ -710,6 +758,10 @@ export const BaniReaderPage = ({ baniIdOverride = null, scriptMode = 'default' }
       <ReaderSettingsDrawer
         isOpen={showSettingsDrawer}
         onClose={() => setShowSettingsDrawer(false)}
+        availability={languageAvailability}
+        isHindiMode={isHindiMode}
+        displayOverrides={isHindiMode ? hindiOverrides : null}
+        onOverrideChange={isHindiMode ? handleHindiOverrideChange : null}
       />
     </div>
   );

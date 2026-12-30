@@ -157,11 +157,11 @@ function buildStaticMainInnerHtml(routePath, meta, hindiVersesMap = new Map()) {
     const verses = hindiVersesMap.get(String(hindiEntry.id)) || [];
     const verseHtml =
       hindiEntry.hasVerifiedHindi && verses.length > 0
-        ? `<div lang="hi" style="margin-top:1.5rem;display:flex;flex-direction:column;gap:0.65rem;text-align:center;">
+        ? `<div lang="hi" style="margin-top:1.5rem;display:flex;flex-direction:column;gap:0.55rem;text-align:center;">
           ${verses
             .map(
               (v) =>
-                `<div>${v.gu ? `<div lang="pa" class="gurbani-text" style="font-size:1.25rem;color:var(--color-scripture, #1e3a30);line-height:1.65;">${escapeHtml(v.gu)}</div>` : ''}<div style="font-size:1.15rem;color:var(--color-scripture, #1e3a30);line-height:1.6;">${escapeHtml(v.hi)}</div></div>`
+                `<div style="font-size:1.25rem;color:var(--color-scripture, #1e3a30);line-height:1.75;">${escapeHtml(v.hi)}</div>`
             )
             .join('\n          ')}
         </div>`
@@ -178,8 +178,8 @@ function buildStaticMainInnerHtml(routePath, meta, hindiVersesMap = new Map()) {
 
     return `<div class="container" style="padding:2rem 1rem 3rem;max-width:860px;">
         <article class="panel">
-          <h1 style="margin-bottom:0.5rem;text-align:center;">${escapeHtml(hindiEntry.englishName)} in Hindi — ${escapeHtml(hindiEntry.hindiName)}</h1>
-          <p lang="pa" class="gurbani-text" style="text-align:center;color:var(--color-text-secondary);margin:0 0 0.5rem;">${escapeHtml(hindiEntry.gurmukhiName)} · ${escapeHtml(hindiEntry.author)}</p>
+          <h1 lang="hi" class="gurbani-hindi-transliteration" style="margin-bottom:0.35rem;text-align:center;">${escapeHtml(hindiEntry.hindiName)}</h1>
+          <p style="text-align:center;color:var(--color-text-secondary);margin:0 0 0.5rem;">${escapeHtml(hindiEntry.englishName)} · ${escapeHtml(hindiEntry.author)}</p>
           <p style="margin:0.65rem 0;color:var(--color-text-secondary);line-height:1.65;text-align:center;">${escapeHtml(hindiEntry.intro)}</p>
           <p style="text-align:center;margin:0.5rem 0 1rem;"><a href="${escapeAttr(primaryHref)}">Read original Gurmukhi (${escapeHtml(hindiEntry.englishName)})</a> · <a href="/sundargutka">Sundar Gutka (17 Banis)</a> · <a href="/nitnem">Daily Nitnem</a></p>
           ${verseHtml}

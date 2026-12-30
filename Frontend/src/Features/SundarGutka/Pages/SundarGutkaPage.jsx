@@ -4,7 +4,7 @@ import nitnemApi from "../../Nitnem/services/nitnem.api";
 import { useUserPreferences } from "../../Settings/hooks/useUserPreferences";
 import ReaderSettingsDrawer from "../../Gurbani/Component/ReaderSettingsDrawer";
 import BaniAudioOption from "../../AudioPaath/Component/BaniAudioOption";
-import { normalizeVerse, getScriptureDisplayConfig } from "../../../Shared/Utils/gurbani";
+import { normalizeVerse, getScriptureDisplayConfig, getLanguageAvailability } from "../../../Shared/Utils/gurbani";
 import LoadingState from "../../../Shared/Components/LoadingState";
 import ErrorState from "../../../Shared/Components/ErrorState";
 import VerseLibraryModal from "../../../Shared/Components/VerseLibraryModal";
@@ -290,14 +290,6 @@ export const SundarGutkaPage = () => {
     hindiTransliteration,
   } = useUserPreferences();
 
-  const displayCfg = getScriptureDisplayConfig({
-    showGurbani,
-    hindiTransliteration,
-    punjlish,
-    englishTranslation,
-    punjabiTeeka,
-  });
-
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
   const cachedInitial = nitnemApi.getCachedBani(activeBaniId);
@@ -440,6 +432,39 @@ export const SundarGutkaPage = () => {
   const allVerses = useMemo(() => {
     return rawVerses.map(normalizeVerse);
   }, [rawVerses]);
+
+  // Per-Bani language option availability derived strictly from actual verse data
+  const languageAvailability = useMemo(() => {
+    if (loading || allVerses.length === 0) return null;
+    return getLanguageAvailability(allVerses);
+  }, [loading, allVerses]);
+
+  const canShowGurbani = !languageAvailability || languageAvailability.showGurbani;
+  const canShowHindi = !languageAvailability || languageAvailability.hindiTransliteration;
+  const canShowPunjlish = !languageAvailability || languageAvailability.punjlish;
+  const canShowEnglishTr = !languageAvailability || languageAvailability.englishTranslation;
+  const canShowPunjabiTk = !languageAvailability || languageAvailability.punjabiTeeka;
+
+  const effectiveHindi = hindiTransliteration && canShowHindi;
+  const effectivePunjlish = punjlish && canShowPunjlish;
+  const effectiveEnglishTranslation = englishTranslation && canShowEnglishTr;
+  const effectivePunjabiTeeka = punjabiTeeka && canShowPunjabiTk;
+  const fallbackToGurbani =
+    canShowGurbani &&
+    !showGurbani &&
+    !effectiveHindi &&
+    !effectivePunjlish &&
+    !effectiveEnglishTranslation &&
+    !effectivePunjabiTeeka;
+  const effectiveShowGurbani = (showGurbani && canShowGurbani) || fallbackToGurbani;
+
+  const displayCfg = getScriptureDisplayConfig({
+    showGurbani: effectiveShowGurbani,
+    hindiTransliteration: effectiveHindi,
+    punjlish: effectivePunjlish,
+    englishTranslation: effectiveEnglishTranslation,
+    punjabiTeeka: effectivePunjabiTeeka,
+  });
 
   // Ashtpadi segmentation
   const sections = useMemo(() => {
@@ -1258,11 +1283,11 @@ export const SundarGutkaPage = () => {
                       const verseId = verse.id || idx;
                       const hasSubLines = Boolean(
                         (displayCfg.showGurbaniLine &&
-                          ((punjlish && verse.transliteration) ||
-                            (hindiTransliteration && verse.hindiTransliteration))) ||
-                          (displayCfg.hindiIsPrimary && punjlish && verse.transliteration) ||
-                          (englishTranslation && verse.translation) ||
-                          (punjabiTeeka && verse.teeka)
+                          ((effectivePunjlish && verse.transliteration) ||
+                            (effectiveHindi && verse.hindiTransliteration))) ||
+                          (displayCfg.hindiIsPrimary && effectivePunjlish && verse.transliteration) ||
+                          (effectiveEnglishTranslation && verse.translation) ||
+                          (effectivePunjabiTeeka && verse.teeka)
                       );
 
                       return (
@@ -1304,7 +1329,7 @@ export const SundarGutkaPage = () => {
                           )}
 
                           {/* 2. Hindi Transliteration - Primary Medium when Gurmukhi is OFF */}
-                          {Boolean(hindiTransliteration) &&
+                          {Boolean(effectiveHindi) &&
                             verse.hindiTransliteration && (
                               <div
                                 className="gurbani-hindi-transliteration"
@@ -1323,7 +1348,7 @@ export const SundarGutkaPage = () => {
                             )}
 
                           {/* 2b. Roman Transliteration */}
-                          {Boolean(punjlish) && verse.transliteration && (
+                          {Boolean(effectivePunjlish) && verse.transliteration && (
                             <div
                               className="gurbani-transliteration"
                               style={{
@@ -1342,7 +1367,7 @@ export const SundarGutkaPage = () => {
                           )}
 
                           {/* 3. English Translation (Meaning) - ONLY rendered when user toggles ON */}
-                          {Boolean(englishTranslation) && verse.translation && (
+                          {Boolean(effectiveEnglishTranslation) && verse.translation && (
                             <div
                               className="gurbani-translation"
                               style={{
@@ -1357,7 +1382,7 @@ export const SundarGutkaPage = () => {
                           )}
 
                           {/* 4. Punjabi Teeka (Exposition) - ONLY rendered when user toggles ON */}
-                          {Boolean(punjabiTeeka) && verse.teeka && (
+                          {Boolean(effectivePunjabiTeeka) && verse.teeka && (
                             <div
                               className="gurbani-punjabi-teeka gurbani-text"
                               style={{
@@ -1440,6 +1465,7 @@ export const SundarGutkaPage = () => {
       <ReaderSettingsDrawer
         isOpen={showSettingsDrawer}
         onClose={() => setShowSettingsDrawer(false)}
+        availability={languageAvailability}
       />
     </div>
   );
