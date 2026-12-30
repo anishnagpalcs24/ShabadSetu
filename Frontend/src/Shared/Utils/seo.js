@@ -1,5 +1,11 @@
 import AUDIO_CATALOG_FALLBACK from '../../Features/AudioPaath/config/audioCatalogFallback.js';
 import { getRouteAeoData } from '../Data/aeoContent.js';
+import {
+  HINDI_BANI_BY_ID,
+  HINDI_BANI_BY_PATH,
+  getHindiBaniPath,
+  getPrimaryBaniPath,
+} from '../Data/hindiBaniSeo.js';
 
 const SITE_ORIGIN = 'https://www.shabadsetu.in';
 const DEFAULT_IMAGE = `${SITE_ORIGIN}/og-image.jpg`;
@@ -400,6 +406,23 @@ function upsertCanonical(href) {
   link.setAttribute('href', href);
 }
 
+function upsertAlternateLinks(alternates) {
+  if (typeof document === 'undefined') return;
+  document.head
+    .querySelectorAll('link[rel="alternate"][data-shabadsetu-hreflang="true"]')
+    .forEach((el) => el.remove());
+
+  if (!Array.isArray(alternates)) return;
+  alternates.forEach(({ hreflang, href }) => {
+    const link = document.createElement('link');
+    link.setAttribute('rel', 'alternate');
+    link.setAttribute('hreflang', hreflang);
+    link.setAttribute('href', href);
+    link.setAttribute('data-shabadsetu-hreflang', 'true');
+    document.head.appendChild(link);
+  });
+}
+
 export function buildRouteJsonLdData({ title, description, canonicalUrl, breadcrumbs, extraSchema, canonicalPath }) {
   const graph = [
     {
@@ -478,10 +501,66 @@ export function resolveRouteSeo(pathname = '/') {
     return { ...ROUTE_SEO[cleanPath], canonicalPath: cleanPath };
   }
 
+  // Dedicated Hindi transliteration (Devanagari) landing pages for all 17 Banis
+  const hindiEntry = HINDI_BANI_BY_PATH[cleanPath];
+  if (hindiEntry) {
+    const canonicalPath = getHindiBaniPath(hindiEntry);
+    const primaryPath = getPrimaryBaniPath(hindiEntry);
+    const isCoreNitnem = hindiEntry.baseSection === 'nitnem';
+    const audioSlug = BANI_ID_TO_AUDIO_SLUG[hindiEntry.id];
+    const track = audioSlug
+      ? AUDIO_CATALOG_FALLBACK.find((b) => b.slug === audioSlug)
+      : null;
+    const audioObj = track ? buildAudioObjectSchema(track) : null;
+
+    return {
+      title: hindiEntry.title,
+      description: hindiEntry.description,
+      keywords: hindiEntry.keywords,
+      locale: 'hi_IN',
+      htmlLang: 'hi',
+      canonicalPath,
+      noindex: !hindiEntry.hasVerifiedHindi,
+      alternates: hindiEntry.hasVerifiedHindi
+        ? [
+            { hreflang: 'hi', href: `${SITE_ORIGIN}${canonicalPath}` },
+            { hreflang: 'pa', href: `${SITE_ORIGIN}${primaryPath}` },
+            { hreflang: 'x-default', href: `${SITE_ORIGIN}${primaryPath}` },
+          ]
+        : [],
+      breadcrumbs: [
+        { name: 'Home', path: '/' },
+        {
+          name: isCoreNitnem ? 'Daily Nitnem' : 'Sundar Gutka',
+          path: isCoreNitnem ? '/nitnem' : '/sundargutka',
+        },
+        { name: hindiEntry.englishName, path: primaryPath },
+        { name: 'Hindi', path: canonicalPath },
+      ],
+      extraSchema: hindiEntry.hasVerifiedHindi
+        ? {
+            '@type': 'CreativeWork',
+            name: `${hindiEntry.englishName} in Hindi`,
+            alternateName: [hindiEntry.hindiName, hindiEntry.gurmukhiName],
+            description: hindiEntry.description,
+            inLanguage: ['hi', 'pa'],
+            mainEntityOfPage: `${SITE_ORIGIN}${canonicalPath}`,
+            isBasedOn: `${SITE_ORIGIN}${primaryPath}`,
+            ...(hindiEntry.author && SINGLE_GURU_AUTHORS.has(hindiEntry.author)
+              ? { author: { '@type': 'Person', name: hindiEntry.author } }
+              : {}),
+            ...(audioObj ? { audio: audioObj } : {}),
+            publisher: { '@id': `${SITE_ORIGIN}/#organization` },
+          }
+        : undefined,
+    };
+  }
+
   const baniMatch = cleanPath.match(/^\/(?:nitnem|sundargutka)\/(?:bani|sundergutka)\/([^/]+)$/);
   if (baniMatch) {
     const id = baniMatch[1];
     const info = BANI_SEO_DATA[id];
+    const hindiAlt = HINDI_BANI_BY_ID[id];
     const numId = Number(id);
     const isCoreNitnem = numId >= 1 && numId <= 7;
     const canonicalPath = isCoreNitnem ? `/nitnem/bani/${id}` : `/sundargutka/bani/${id}`;
@@ -497,6 +576,13 @@ export function resolveRouteSeo(pathname = '/') {
       title,
       description,
       canonicalPath,
+      alternates: hindiAlt?.hasVerifiedHindi
+        ? [
+            { hreflang: 'pa', href: `${SITE_ORIGIN}${canonicalPath}` },
+            { hreflang: 'hi', href: `${SITE_ORIGIN}${getHindiBaniPath(hindiAlt)}` },
+            { hreflang: 'x-default', href: `${SITE_ORIGIN}${canonicalPath}` },
+          ]
+        : [],
       breadcrumbs: [
         { name: 'Home', path: '/' },
         {
@@ -555,15 +641,21 @@ export function applyRouteSeo(pathname = '/') {
   const canonicalUrl = `${SITE_ORIGIN}${meta.canonicalPath === '/' ? '/' : meta.canonicalPath}`;
 
   document.title = meta.title;
+  document.documentElement.lang = meta.htmlLang || 'en';
   upsertCanonical(canonicalUrl);
+  upsertAlternateLinks(meta.alternates || []);
   upsertMeta('meta[name="description"]', 'name', 'description', meta.description);
+  if (meta.keywords) {
+    upsertMeta('meta[name="keywords"]', 'name', 'keywords', meta.keywords);
+  }
   upsertMeta(
     'meta[name="robots"]',
     'name',
     'robots',
-    meta.noindex ? 'noindex, nofollow' : 'index, follow'
+    meta.noindex ? 'noindex, follow' : 'index, follow'
   );
 
+  upsertMeta('meta[property="og:locale"]', 'property', 'og:locale', meta.locale || 'en_IN');
   upsertMeta('meta[property="og:title"]', 'property', 'og:title', meta.title);
   upsertMeta('meta[property="og:description"]', 'property', 'og:description', meta.description);
   upsertMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);

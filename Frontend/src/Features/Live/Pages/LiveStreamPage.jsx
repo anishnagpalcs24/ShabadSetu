@@ -21,6 +21,20 @@ function formatStreamTime(iso) {
   }
 }
 
+function formatStreamDateParts(iso) {
+  if (!iso) return { date: '', time: '' };
+  const dt = new Date(iso);
+  if (Number.isNaN(dt.getTime())) return { date: '', time: '' };
+  try {
+    return {
+      date: dt.toLocaleDateString(undefined, { dateStyle: 'medium' }),
+      time: dt.toLocaleTimeString(undefined, { timeStyle: 'short' }),
+    };
+  } catch {
+    return { date: dt.toISOString().slice(0, 10), time: '' };
+  }
+}
+
 export const LiveStreamPage = () => {
   const [activeStream, setActiveStream] = useState(null);
   const [upcomingStreams, setUpcomingStreams] = useState([]);
@@ -140,36 +154,39 @@ export const LiveStreamPage = () => {
         )}
 
         {upcomingStreams.length > 0 && (
-          <section className="live-upcoming-section" aria-label="Upcoming scheduled streams">
-            <h2 className="live-upcoming-heading">Upcoming Scheduled Broadcasts</h2>
-            <div className="live-upcoming-grid">
-              {upcomingStreams.map((item) => (
-                <article key={item.id} className="live-upcoming-card">
-                  {item.thumbnail_url ? (
-                    <img
-                      src={item.thumbnail_url}
-                      alt={item.title}
-                      className="live-upcoming-thumb"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  ) : null}
-                  <div className="live-upcoming-body">
-                    <span className="live-status-pill is-scheduled" style={{ alignSelf: 'flex-start' }}>
-                      Scheduled
-                    </span>
-                    <h3 className="live-upcoming-title">{item.title}</h3>
-                    {item.scheduled_start_at ? (
-                      <div className="live-upcoming-time">
-                        {formatStreamTime(item.scheduled_start_at)}
+          <section className="live-upcoming-section" aria-label="Upcoming broadcasts">
+            <h2 className="live-upcoming-heading">Upcoming Broadcasts</h2>
+            <div className="live-upcoming-list">
+              {upcomingStreams.map((item) => {
+                const { date, time } = formatStreamDateParts(item.scheduled_start_at);
+                return (
+                  <article key={item.id} className="live-upcoming-row">
+                    {item.thumbnail_url ? (
+                      <img
+                        src={item.thumbnail_url}
+                        alt={item.title}
+                        className="live-upcoming-thumb"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ) : null}
+
+                    <div className="live-upcoming-body">
+                      <h3 className="live-upcoming-title">{item.title}</h3>
+                      {item.description ? (
+                        <p className="live-upcoming-desc">{item.description}</p>
+                      ) : null}
+                    </div>
+
+                    {date || time ? (
+                      <div className="live-upcoming-when">
+                        {date ? <span className="live-upcoming-date">{date}</span> : null}
+                        {time ? <span className="live-upcoming-time">{time}</span> : null}
                       </div>
                     ) : null}
-                    {item.description ? (
-                      <p className="live-upcoming-desc">{item.description}</p>
-                    ) : null}
-                  </div>
-                </article>
-              ))}
+                  </article>
+                );
+              })}
             </div>
           </section>
         )}

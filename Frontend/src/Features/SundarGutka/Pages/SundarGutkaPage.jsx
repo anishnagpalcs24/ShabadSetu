@@ -11,6 +11,10 @@ import VerseLibraryModal from "../../../Shared/Components/VerseLibraryModal";
 import { useDoubleTap } from "../../../Shared/Hooks/useDoubleTap";
 import { trackEvent } from "../../../Shared/Utils/analytics";
 import {
+  VERIFIED_HINDI_BANI_ENTRIES,
+  getHindiBaniPath,
+} from "../../../Shared/Data/hindiBaniSeo";
+import {
   IconSearch,
   IconSettings,
   IconChevronRight,
@@ -590,6 +594,51 @@ export const SundarGutkaPage = () => {
               ))}
             </div>
           )}
+
+          {/* Subtle internal links to verified Hindi transliteration (Devanagari) landing pages */}
+          <section
+            aria-label="Read Sundar Gutka Banis in Hindi Transliteration"
+            style={{
+              marginTop: "var(--space-10)",
+              paddingTop: "var(--space-6)",
+              borderTop: "1px solid var(--color-border)",
+              textAlign: "center",
+            }}
+          >
+            <h2
+              style={{
+                fontSize: "1.15rem",
+                color: "var(--color-primary)",
+                marginBottom: "0.35rem",
+              }}
+            >
+              Read Banis in Hindi (देवनागरी लिप्यंतरण)
+            </h2>
+            <p
+              style={{
+                fontSize: "0.86rem",
+                color: "var(--color-text-secondary)",
+                marginBottom: "0.85rem",
+              }}
+            >
+              Hindi script transliteration of 15 available Sundar Gutka &amp; Nitnem Banis (original Gurmukhi preserved).
+            </p>
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                justifyContent: "center",
+                gap: "0.5rem 1rem",
+                fontSize: "0.88rem",
+              }}
+            >
+              {VERIFIED_HINDI_BANI_ENTRIES.map((entry) => (
+                <Link key={entry.id} to={getHindiBaniPath(entry)}>
+                  {entry.englishName} ({entry.hindiName})
+                </Link>
+              ))}
+            </div>
+          </section>
         </div>
       </div>
     );

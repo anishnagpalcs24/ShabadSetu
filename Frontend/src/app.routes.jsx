@@ -5,6 +5,7 @@ import HomePage from './Features/Home/Pages/HomePage';
 import LoadingState from './Shared/Components/LoadingState';
 import { RouteError } from './Shared/Components/ErrorBoundary';
 import { getBaniRouteForAudio } from './Features/AudioPaath/utils/findBaniAudio';
+import { HINDI_BANI_ENTRIES, getHindiBaniPath } from './Shared/Data/hindiBaniSeo';
 
 // Lazy-loaded feature page components for high-performance chunking
 const ReaderPage = lazy(() => import('./Features/Gurbani/Pages/ReaderPage'));
@@ -100,6 +101,14 @@ export const routes = [
           </SuspenseWrapper>
         ),
       },
+      ...HINDI_BANI_ENTRIES.map((entry) => ({
+        path: getHindiBaniPath(entry).replace(/^\/+/, ''),
+        element: (
+          <SuspenseWrapper>
+            <BaniReaderPage baniIdOverride={entry.id} scriptMode="hindi" />
+          </SuspenseWrapper>
+        ),
+      })),
       {
         path: 'sundargutka',
         element: (

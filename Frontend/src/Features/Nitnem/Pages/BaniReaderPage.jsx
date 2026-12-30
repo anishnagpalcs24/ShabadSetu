@@ -6,6 +6,12 @@ import ReaderSettingsDrawer from '../../Gurbani/Component/ReaderSettingsDrawer';
 import BaniAudioOption from '../../AudioPaath/Component/BaniAudioOption';
 import { normalizeVerse, getScriptureDisplayConfig } from '../../../Shared/Utils/gurbani';
 import { BANI_SEO_DATA } from '../../../Shared/Utils/seo';
+import {
+  HINDI_BANI_BY_ID,
+  VERIFIED_HINDI_BANI_ENTRIES,
+  getHindiBaniPath,
+  getPrimaryBaniPath,
+} from '../../../Shared/Data/hindiBaniSeo';
 import LoadingState from '../../../Shared/Components/LoadingState';
 import ErrorState from '../../../Shared/Components/ErrorState';
 import VerseLibraryModal from '../../../Shared/Components/VerseLibraryModal';
@@ -64,8 +70,11 @@ export const detectAshtpadis = (verses) => {
   return sections.length > 1 ? sections : null;
 };
 
-export const BaniReaderPage = () => {
-  const { id } = useParams();
+export const BaniReaderPage = ({ baniIdOverride = null, scriptMode = 'default' }) => {
+  const { id: routeId } = useParams();
+  const id = baniIdOverride || routeId;
+  const isHindiMode = scriptMode === 'hindi';
+  const hindiEntry = HINDI_BANI_BY_ID[String(id)] || null;
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -81,12 +90,22 @@ export const BaniReaderPage = () => {
     hindiTransliteration,
   } = useUserPreferences();
 
+  // On dedicated Hindi transliteration routes, select Devanagari automatically,
+  // keep original Gurmukhi toggleable, and keep English transliteration OFF by default
+  // without overwriting the user's global reading preferences.
+  const [hindiShowGurbani, setHindiShowGurbani] = useState(true);
+  const effectiveShowGurbani = isHindiMode ? hindiShowGurbani : showGurbani;
+  const effectiveHindi = isHindiMode ? true : hindiTransliteration;
+  const effectivePunjlish = isHindiMode ? false : punjlish;
+  const effectiveEnglishTranslation = isHindiMode ? false : englishTranslation;
+  const effectivePunjabiTeeka = isHindiMode ? false : punjabiTeeka;
+
   const displayCfg = getScriptureDisplayConfig({
-    showGurbani,
-    hindiTransliteration,
-    punjlish,
-    englishTranslation,
-    punjabiTeeka,
+    showGurbani: effectiveShowGurbani,
+    hindiTransliteration: effectiveHindi,
+    punjlish: effectivePunjlish,
+    englishTranslation: effectiveEnglishTranslation,
+    punjabiTeeka: effectivePunjabiTeeka,
   });
 
   const cachedInitial = nitnemApi.getCachedBani(id);
@@ -288,6 +307,18 @@ export const BaniReaderPage = () => {
               ))}
             </div>
 
+            {/* Hindi-route quick toggle: Hindi Only vs Original Gurmukhi + Hindi */}
+            {isHindiMode && hindiEntry?.hasVerifiedHindi && (
+              <button
+                type="button"
+                onClick={() => setHindiShowGurbani((prev) => !prev)}
+                className={`btn btn-sm ${hindiShowGurbani ? 'btn-secondary' : 'btn-primary'}`}
+                title="Switch between Hindi only and Gurmukhi + Hindi transliteration"
+              >
+                {hindiShowGurbani ? 'केवल हिंदी' : 'गुरमुखी + हिंदी'}
+              </button>
+            )}
+
             {/* Larivaar toggle */}
             <button
               type="button"
@@ -316,15 +347,57 @@ export const BaniReaderPage = () => {
       <div className="reader-container" style={{ paddingTop: 'var(--space-8)' }}>
         <header style={{ textAlign: 'center', marginBottom: 'var(--space-8)' }}>
           <div className="badge badge-gold" style={{ marginBottom: 'var(--space-2)' }}>
-            {isFromSundarGutka ? 'ਸੁੰਦਰ ਗੁਟਕਾ ਬਾਣੀ' : 'ਨਿਤਨੇਮ ਬਾਣੀ'}
+            {isHindiMode
+              ? 'देवनागरी लिप्यंतरण • Hindi Transliteration'
+              : isFromSundarGutka
+                ? 'ਸੁੰਦਰ ਗੁਟਕਾ ਬਾਣੀ'
+                : 'ਨਿਤਨੇਮ ਬਾਣੀ'}
           </div>
-          <h1 className="gurbani-text" style={{ fontSize: '2.1rem', color: 'var(--color-primary)' }}>
-            {baniTitle}
-          </h1>
-          {baniEnglish && (
-            <p style={{ fontSize: '1.05rem', color: 'var(--color-text-secondary)', marginTop: '0.25rem' }}>
-              {baniEnglish}
-            </p>
+          {isHindiMode && hindiEntry ? (
+            <>
+              <h1 style={{ fontSize: 'clamp(1.65rem, 3vw, 2.15rem)', color: 'var(--color-primary)', lineHeight: 1.3 }}>
+                {hindiEntry.englishName} in Hindi — {hindiEntry.hindiName}
+              </h1>
+              <p className="gurbani-text" style={{ fontSize: '1.05rem', color: 'var(--color-text-secondary)', marginTop: '0.25rem' }}>
+                {hindiEntry.gurmukhiName} · {hindiEntry.author}
+              </p>
+              <p
+                style={{
+                  fontSize: '0.88rem',
+                  color: 'var(--color-text-secondary)',
+                  maxWidth: '640px',
+                  margin: '0.6rem auto 0',
+                  lineHeight: 1.55,
+                }}
+              >
+                {hindiEntry.hasVerifiedHindi
+                  ? 'Devanagari transliteration to assist reading pronunciation — not a Hindi translation. Original Gurmukhi text is preserved unchanged.'
+                  : 'Verified Hindi (Devanagari) transliteration is currently unavailable for this Bani from our scripture source.'}
+              </p>
+              <div style={{ marginTop: '0.65rem', fontSize: '0.88rem' }}>
+                <Link to={getPrimaryBaniPath(hindiEntry)}>
+                  Read original Gurmukhi ({hindiEntry.englishName}) →
+                </Link>
+              </div>
+            </>
+          ) : (
+            <>
+              <h1 className="gurbani-text" style={{ fontSize: '2.1rem', color: 'var(--color-primary)' }}>
+                {baniTitle}
+              </h1>
+              {baniEnglish && (
+                <p style={{ fontSize: '1.05rem', color: 'var(--color-text-secondary)', marginTop: '0.25rem' }}>
+                  {baniEnglish}
+                </p>
+              )}
+              {hindiEntry?.hasVerifiedHindi && (
+                <div style={{ marginTop: '0.45rem', fontSize: '0.86rem' }}>
+                  <Link to={getHindiBaniPath(hindiEntry)}>
+                    Read in Hindi ({hindiEntry.hindiName}) →
+                  </Link>
+                </div>
+              )}
+            </>
           )}
 
           {/* Ashtpadi Subheading Banner if segmented */}
@@ -348,7 +421,19 @@ export const BaniReaderPage = () => {
           )}
         </header>
 
-        {loading ? (
+        {isHindiMode && hindiEntry && !hindiEntry.hasVerifiedHindi ? (
+          <div className="panel" style={{ textAlign: 'center', padding: 'var(--space-8)', maxWidth: '640px', margin: '0 auto' }}>
+            <h2 style={{ fontSize: '1.25rem', marginBottom: '0.5rem' }}>
+              Verified Hindi Transliteration Not Yet Available
+            </h2>
+            <p style={{ color: 'var(--color-text-secondary)', lineHeight: 1.6, marginBottom: '1rem' }}>
+              {hindiEntry.intro}
+            </p>
+            <Link to={getPrimaryBaniPath(hindiEntry)} className="btn btn-primary btn-sm">
+              Read {hindiEntry.englishName} in Gurmukhi
+            </Link>
+          </div>
+        ) : loading ? (
           <LoadingState message={`Preparing sacred verses of ${baniTitle}...`} />
         ) : error ? (
           <ErrorState message={error} onRetry={() => fetchBani(id)} />
@@ -373,11 +458,11 @@ export const BaniReaderPage = () => {
               const verseId = verse.id || idx;
               const hasSubLines = Boolean(
                 (displayCfg.showGurbaniLine &&
-                  ((punjlish && verse.transliteration) ||
-                    (hindiTransliteration && verse.hindiTransliteration))) ||
-                  (displayCfg.hindiIsPrimary && punjlish && verse.transliteration) ||
-                  (englishTranslation && en) ||
-                  (punjabiTeeka && verse.teeka)
+                  ((effectivePunjlish && verse.transliteration) ||
+                    (effectiveHindi && verse.hindiTransliteration))) ||
+                  (displayCfg.hindiIsPrimary && effectivePunjlish && verse.transliteration) ||
+                  (effectiveEnglishTranslation && en) ||
+                  (effectivePunjabiTeeka && verse.teeka)
               );
 
               return (
@@ -417,25 +502,32 @@ export const BaniReaderPage = () => {
                     </div>
                   )}
 
-                  {/* Hindi Transliteration (Devanagari) - Primary Medium when Gurmukhi is OFF */}
-                  {Boolean(hindiTransliteration) && verse.hindiTransliteration && (
+                  {/* Hindi Transliteration (Devanagari) - Primary Medium when Gurmukhi is OFF or on /hindi */}
+                  {Boolean(effectiveHindi) && verse.hindiTransliteration && (
                     <div
                       className="gurbani-hindi-transliteration"
+                      lang="hi"
                       style={{
                         textAlign: 'center',
-                        fontSize: displayCfg.hindiIsPrimary ? 'var(--gurbani-current-size, 1.85rem)' : '1.05rem',
-                        fontWeight: displayCfg.hindiIsPrimary ? 500 : 400,
-                        color: displayCfg.hindiIsPrimary ? 'var(--color-scripture, #1e3a30)' : 'var(--color-text-secondary)',
+                        fontSize:
+                          displayCfg.hindiIsPrimary || isHindiMode
+                            ? 'var(--gurbani-current-size, 1.45rem)'
+                            : '1.05rem',
+                        fontWeight: displayCfg.hindiIsPrimary || isHindiMode ? 500 : 400,
+                        color:
+                          displayCfg.hindiIsPrimary || isHindiMode
+                            ? 'var(--color-scripture, #1e3a30)'
+                            : 'var(--color-text-secondary)',
                         marginTop: displayCfg.hindiIsPrimary ? 0 : '0.3rem',
-                        lineHeight: displayCfg.hindiIsPrimary ? (hasSubLines ? 1.8 : 1.6) : 1.55,
+                        lineHeight: displayCfg.hindiIsPrimary || isHindiMode ? 1.7 : 1.55,
                       }}
                     >
                       {verse.hindiTransliteration}
                     </div>
                   )}
 
-                  {/* Punjlish (English Transliteration) - Bold Primary if alone when Gurmukhi & Hindi OFF */}
-                  {Boolean(punjlish) && verse.transliteration && (
+                  {/* Punjlish (English Transliteration) - OFF by default on /hindi pages */}
+                  {Boolean(effectivePunjlish) && verse.transliteration && (
                     <div
                       className="gurbani-transliteration"
                       style={{
@@ -453,7 +545,7 @@ export const BaniReaderPage = () => {
                   )}
 
                   {/* English Translation - ONLY rendered when toggled ON */}
-                  {Boolean(englishTranslation) && en && (
+                  {Boolean(effectiveEnglishTranslation) && en && (
                     <div
                       className="gurbani-translation"
                       style={{
@@ -469,7 +561,7 @@ export const BaniReaderPage = () => {
                   )}
 
                   {/* Punjabi Teeka if available - ONLY rendered when toggled ON */}
-                  {Boolean(punjabiTeeka) && verse.teeka && (
+                  {Boolean(effectivePunjabiTeeka) && verse.teeka && (
                     <div
                       className="gurbani-punjabi-teeka gurbani-text"
                       style={{
@@ -557,6 +649,21 @@ export const BaniReaderPage = () => {
                 fontSize: '0.875rem',
               }}
             >
+              {isHindiMode && hindiEntry ? (
+                <>
+                  <Link to={getPrimaryBaniPath(hindiEntry)}>
+                    {hindiEntry.englishName} (Gurmukhi)
+                  </Link>
+                  <span aria-hidden="true">·</span>
+                </>
+              ) : hindiEntry?.hasVerifiedHindi ? (
+                <>
+                  <Link to={getHindiBaniPath(hindiEntry)}>
+                    Read in Hindi ({hindiEntry.hindiName})
+                  </Link>
+                  <span aria-hidden="true">·</span>
+                </>
+              ) : null}
               <Link to="/nitnem">All Daily Nitnem Banis</Link>
               <span aria-hidden="true">·</span>
               <Link to="/sundargutka">Sundar Gutka (17 Banis)</Link>
@@ -565,6 +672,29 @@ export const BaniReaderPage = () => {
               <span aria-hidden="true">·</span>
               <Link to="/reader">Sri Guru Granth Sahib Ji</Link>
             </nav>
+
+            {isHindiMode && (
+              <section
+                aria-label="More Banis in Hindi Transliteration"
+                style={{
+                  marginTop: 'var(--space-6)',
+                  paddingTop: 'var(--space-4)',
+                  borderTop: '1px solid var(--color-border)',
+                  textAlign: 'center',
+                }}
+              >
+                <h2 style={{ fontSize: '1.05rem', color: 'var(--color-primary)', marginBottom: '0.75rem' }}>
+                  Other Banis in Hindi (देवनागरी लिप्यंतरण)
+                </h2>
+                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0.5rem 0.9rem', fontSize: '0.86rem' }}>
+                  {VERIFIED_HINDI_BANI_ENTRIES.filter((b) => b.id !== String(id)).map((b) => (
+                    <Link key={b.id} to={getHindiBaniPath(b)}>
+                      {b.englishName} ({b.hindiName})
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
         )}
       </div>

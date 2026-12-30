@@ -445,68 +445,91 @@
   margin-top: var(--space-6);
 }
 
-/* Upcoming Schedule Grid */
+/* Upcoming Broadcasts Schedule List */
 .live-upcoming-section {
-  margin-top: var(--space-6);
+  margin-top: var(--space-8);
 }
 
 .live-upcoming-heading {
   font-family: var(--font-editorial, 'Lora', Georgia, serif);
-  font-size: 1.35rem;
+  font-size: 1.25rem;
+  font-weight: 600;
   color: var(--color-primary);
-  margin: 0 0 var(--space-4);
+  margin: 0 0 var(--space-3);
 }
 
-.live-upcoming-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
-  gap: var(--space-5);
-}
-
-.live-upcoming-card {
+.live-upcoming-list {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg, 14px);
   overflow: hidden;
+}
+
+.live-upcoming-row {
   display: flex;
-  flex-direction: column;
-  box-shadow: var(--shadow-sm);
+  align-items: center;
+  gap: 1.1rem;
+  padding: 1.1rem 1.35rem;
+
+  &:not(:last-child) {
+    border-bottom: 1px solid var(--color-border);
+  }
 }
 
 .live-upcoming-thumb {
-  width: 100%;
+  width: 112px;
   aspect-ratio: 16 / 9;
+  border-radius: 8px;
   object-fit: cover;
   background-color: var(--color-surface-hover);
+  flex-shrink: 0;
   display: block;
 }
 
 .live-upcoming-body {
-  padding: var(--space-4);
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
-  flex: 1;
+  gap: 0.2rem;
 }
 
 .live-upcoming-title {
-  font-size: 1.05rem;
-  font-weight: 700;
+  font-size: 1rem;
+  font-weight: 600;
   color: var(--color-primary);
   margin: 0;
-}
-
-.live-upcoming-time {
-  font-size: 0.82rem;
-  color: var(--color-accent);
-  font-weight: 600;
+  line-height: 1.35;
 }
 
 .live-upcoming-desc {
   font-size: 0.88rem;
   color: var(--color-text-secondary);
-  line-height: 1.5;
+  line-height: 1.45;
   margin: 0;
+}
+
+.live-upcoming-when {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.12rem;
+  flex-shrink: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.live-upcoming-date {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+
+.live-upcoming-time {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
 }
 
 @media (max-width: 640px) {
@@ -520,5 +543,23 @@
 
   .live-offline-card {
     padding: var(--space-8) var(--space-4);
+  }
+
+  .live-upcoming-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.55rem;
+    padding: 1rem;
+  }
+
+  .live-upcoming-thumb {
+    width: 100%;
+  }
+
+  .live-upcoming-when {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: left;
   }
 }
