@@ -20,6 +20,7 @@ export const Navbar = () => {
     { to: '/nitnem', label: 'Nitnem' },
     { to: '/sundargutka', label: 'Sundar Gutka' },
     { to: '/audio', label: 'Audio Paath' },
+    { to: '/live', label: 'Live' },
     { to: '/library', label: 'My Library' },
   ];
 

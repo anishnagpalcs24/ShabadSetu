@@ -58,6 +58,13 @@ export const ENDPOINTS = {
     CATALOG: '/audio',
     BY_SLUG: (slug) => `/audio/${encodeURIComponent(slug)}`,
   },
+
+  // Live Kirtan Streams
+  LIVE_STREAMS: {
+    ACTIVE: '/live-streams/active',
+    STATUS: (id) => `/live-streams/${encodeURIComponent(id)}/status`,
+    PLAYBACK: (id) => `/live-streams/${encodeURIComponent(id)}/playback`,
+  },
 };
 
 export default ENDPOINTS;

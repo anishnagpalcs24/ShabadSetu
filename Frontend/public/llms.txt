@@ -36,6 +36,7 @@
   - [Barah Maha](https://www.shabadsetu.in/sundargutka/bani/16)
   - [Sidh Gosht](https://www.shabadsetu.in/sundargutka/bani/17)
 - [Audio Paath](https://www.shabadsetu.in/audio): Listen to Audio Paath recitations online with the persistent bottom audio player while reading any Bani. Available recordings: Japji Sahib, Jaap Sahib, Tav-Prasad Savaiye, Chaupai Sahib, Anand Sahib, Rehras Sahib, Kirtan Sohila, Sukhmani Sahib, and Mool Mantar.
+- [Live Kirtan](https://www.shabadsetu.in/live): Watch Live Kirtan, Gurmat Samagams, and scheduled sacred Gurbani broadcasts directly on ShabadSetu with automatic offline and upcoming schedule updates.
 
 ## Public Information & Policies
 

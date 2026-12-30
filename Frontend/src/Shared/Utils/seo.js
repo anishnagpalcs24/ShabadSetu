@@ -267,6 +267,15 @@ const ROUTE_SEO = {
       { name: 'Daily Hukamnama', path: '/hukamnama' },
     ],
   },
+  '/live': {
+    title: 'Live Kirtan — Watch Sacred Broadcasts | ShabadSetu',
+    description:
+      'Watch Live Kirtan, Gurmat Samagams, and scheduled sacred Gurbani broadcasts online directly on ShabadSetu.',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Live Kirtan', path: '/live' },
+    ],
+  },
   '/faq': {
     title: 'Gurbani, Nitnem & Platform Guide (FAQ) — ShabadSetu',
     description:

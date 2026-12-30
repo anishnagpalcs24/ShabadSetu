@@ -13,6 +13,7 @@ const NitnemPage = lazy(() => import('./Features/Nitnem/Pages/NitnemPage'));
 const BaniReaderPage = lazy(() => import('./Features/Nitnem/Pages/BaniReaderPage'));
 const SundarGutkaPage = lazy(() => import('./Features/SundarGutka/Pages/SundarGutkaPage'));
 const AudioLibraryPage = lazy(() => import('./Features/AudioPaath/Pages/AudioLibraryPage'));
+const LiveStreamPage = lazy(() => import('./Features/Live/Pages/LiveStreamPage'));
 const LibraryPage = lazy(() => import('./Features/Library/Pages/LibraryPage'));
 const ProgressPage = lazy(() => import('./Features/Progress/Pages/ProgressPage'));
 const SimranCounterPage = lazy(() => import('./Features/Simran/Pages/SimranCounterPage'));
@@ -118,6 +119,14 @@ export const routes = [
       {
         path: 'audio/:baniSlug',
         element: <AudioSlugRedirect />,
+      },
+      {
+        path: 'live',
+        element: (
+          <SuspenseWrapper>
+            <LiveStreamPage />
+          </SuspenseWrapper>
+        ),
       },
       {
         path: 'library',

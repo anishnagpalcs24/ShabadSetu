@@ -136,6 +136,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://www.shabadsetu.in/live</loc>
+    <changefreq>hourly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.shabadsetu.in/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

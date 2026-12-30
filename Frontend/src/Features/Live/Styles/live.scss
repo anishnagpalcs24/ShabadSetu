@@ -1,0 +1,524 @@
+/* Live Kirtan Page & Cinema Player Styles - ShabadSetu */
+
+.live-page-root {
+  padding: var(--space-8) 0 var(--space-16);
+}
+
+.live-page-container {
+  max-width: 1040px;
+}
+
+.live-page-header {
+  text-align: center;
+  margin-bottom: var(--space-8);
+}
+
+.live-page-title {
+  font-family: var(--font-editorial, 'Lora', Georgia, serif);
+  font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+  color: var(--color-primary);
+  margin: var(--space-2) 0 var(--space-2);
+  line-height: 1.2;
+}
+
+.live-page-subtitle {
+  color: var(--color-text-secondary);
+  font-size: 0.98rem;
+  max-width: 620px;
+  margin: 0 auto;
+  line-height: 1.55;
+}
+
+.live-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.78rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+
+  &.is-live {
+    background-color: #dc2626;
+    color: #ffffff;
+  }
+
+  &.is-reconnecting {
+    background-color: rgba(217, 119, 6, 0.14);
+    color: #b45309;
+    border: 1px solid rgba(217, 119, 6, 0.3);
+  }
+
+  &.is-scheduled {
+    background-color: var(--color-surface-hover);
+    color: var(--color-accent);
+    border: 1px solid var(--color-border);
+  }
+
+  &.is-offline {
+    background-color: var(--color-surface-hover);
+    color: var(--color-text-secondary);
+    border: 1px solid var(--color-border);
+  }
+}
+
+.live-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  animation: livePulse 1.4s ease-in-out infinite;
+}
+
+@keyframes livePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.85); }
+}
+
+.live-main-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl, 18px);
+  box-shadow: var(--shadow-lg, 0 12px 32px rgba(0, 0, 0, 0.09));
+  overflow: hidden;
+  margin-bottom: var(--space-8);
+}
+
+/* ==========================================================
+   Professional Live Video Player & Floating Controls
+   ========================================================== */
+
+.live-player-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: #060b0a;
+  overflow: hidden;
+  user-select: none;
+  cursor: pointer;
+
+  &:fullscreen {
+    width: 100vw;
+    height: 100vh;
+    aspect-ratio: auto;
+  }
+
+  .live-hud-top,
+  .live-hud-bottom {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+
+  &.controls-open .live-hud-top,
+  &.controls-open .live-hud-bottom,
+  &:focus-within .live-hud-top,
+  &:focus-within .live-hud-bottom {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.live-player-video,
+.live-player-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  object-fit: contain;
+  background-color: #000000;
+}
+
+.live-hud-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1rem 2rem;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.72), transparent);
+  pointer-events: none;
+}
+
+.live-hud-top-left {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.live-hud-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.22rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+
+  &.is-live {
+    background-color: #e11d48;
+  }
+
+  &.is-behind {
+    background-color: rgba(30, 41, 59, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+  }
+}
+
+.live-hud-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  animation: livePulse 1.4s ease-in-out infinite;
+}
+
+.live-hud-mode,
+.live-hud-timer {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+  padding: 0.22rem 0.55rem;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.live-hud-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 8;
+  padding: 2.2rem 0.95rem 0.7rem;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.86) 0%, rgba(0, 0, 0, 0.48) 55%, transparent 100%);
+  cursor: default;
+}
+
+.live-scrub-wrap {
+  margin-bottom: 0.45rem;
+  display: flex;
+  align-items: center;
+}
+
+.live-scrub-input {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  outline: none;
+  transition: height 0.12s ease;
+
+  &:hover {
+    height: 6px;
+  }
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+  }
+
+  &::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: 0;
+    border-radius: 50%;
+    background: #ffffff;
+    cursor: pointer;
+  }
+}
+
+.live-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.live-controls-left,
+.live-controls-right {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.live-ctrl-btn {
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+  }
+}
+
+.live-volume-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.live-vol-slider {
+  width: 64px;
+  height: 4px;
+  accent-color: #d4a359;
+  cursor: pointer;
+
+  @media (max-width: 520px) {
+    display: none;
+  }
+}
+
+/* Clean YouTube Live-style inline indicator (no rounded pill button) */
+.live-inline-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 0;
+  background: transparent;
+  padding: 0.25rem 0.45rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #ffffff;
+  cursor: pointer;
+  margin-left: 0.2rem;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+  }
+
+  &.is-at-live {
+    .live-inline-dot {
+      background-color: #ff0000;
+    }
+  }
+
+  &.is-behind {
+    opacity: 0.85;
+
+    .live-inline-dot {
+      background-color: #9e9e9e;
+    }
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+}
+
+.live-inline-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Overlays */
+.live-player-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  text-align: center;
+  color: #f4f1ea;
+  background: rgba(8, 16, 14, 0.62);
+  font-size: 0.94rem;
+  pointer-events: none;
+
+  p {
+    margin: 0;
+    max-width: 420px;
+  }
+
+  &.is-error {
+    background: rgba(12, 18, 16, 0.92);
+    pointer-events: auto;
+  }
+}
+
+.live-player-spinner {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3px solid rgba(212, 163, 89, 0.25);
+  border-top-color: #d4a359;
+  animation: liveSpin 0.8s linear infinite;
+}
+
+@keyframes liveSpin {
+  to { transform: rotate(360deg); }
+}
+
+.live-meta-body {
+  padding: var(--space-6);
+}
+
+.live-meta-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: var(--space-3);
+}
+
+.live-meta-time {
+  font-size: 0.86rem;
+  color: var(--color-text-secondary);
+}
+
+.live-stream-title {
+  font-family: var(--font-editorial, 'Lora', Georgia, serif);
+  font-size: clamp(1.3rem, 2.2vw, 1.7rem);
+  color: var(--color-primary);
+  margin: 0 0 var(--space-2);
+}
+
+.live-stream-desc {
+  color: var(--color-text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Offline Sanctuary Card */
+.live-offline-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl, 18px);
+  padding: var(--space-10) var(--space-6);
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: var(--space-8);
+}
+
+.live-offline-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  margin: 0 auto var(--space-4);
+  background-color: var(--color-selected-bg, rgba(27, 59, 50, 0.08));
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.live-offline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: var(--space-6);
+}
+
+/* Upcoming Schedule Grid */
+.live-upcoming-section {
+  margin-top: var(--space-6);
+}
+
+.live-upcoming-heading {
+  font-family: var(--font-editorial, 'Lora', Georgia, serif);
+  font-size: 1.35rem;
+  color: var(--color-primary);
+  margin: 0 0 var(--space-4);
+}
+
+.live-upcoming-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: var(--space-5);
+}
+
+.live-upcoming-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg, 14px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-sm);
+}
+
+.live-upcoming-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background-color: var(--color-surface-hover);
+  display: block;
+}
+
+.live-upcoming-body {
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  flex: 1;
+}
+
+.live-upcoming-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  margin: 0;
+}
+
+.live-upcoming-time {
+  font-size: 0.82rem;
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.live-upcoming-desc {
+  font-size: 0.88rem;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .live-page-root {
+    padding: var(--space-6) 0 var(--space-12);
+  }
+
+  .live-meta-body {
+    padding: var(--space-4);
+  }
+
+  .live-offline-card {
+    padding: var(--space-8) var(--space-4);
+  }
+}
