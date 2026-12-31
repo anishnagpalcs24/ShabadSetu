@@ -13,6 +13,10 @@ const MONTHS_EN = [
 ];
 
 let memoryCache = null;
+let memoryCacheDateKey = '';
+let inFlightToday = null;
+
+const HUKAMNAMA_STORAGE_PREFIX = 'shabadsetu_hukamnama_';
 
 function getAmritsarDateParts(now = new Date()) {
   const amritsarDate = new Date(now.getTime() + 330 * 60 * 1000);
@@ -21,6 +25,36 @@ function getAmritsarDateParts(now = new Date()) {
     month: amritsarDate.getUTCMonth() + 1,
     day: amritsarDate.getUTCDate(),
   };
+}
+
+function getAmritsarDateKey(parts = getAmritsarDateParts()) {
+  return `${parts.year}-${String(parts.month).padStart(2, '0')}-${String(parts.day).padStart(2, '0')}`;
+}
+
+function readStoredHukamnama(dateKey) {
+  try {
+    const raw = localStorage.getItem(`${HUKAMNAMA_STORAGE_PREFIX}${dateKey}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed?.verses?.length ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredHukamnama(dateKey, data) {
+  try {
+    localStorage.setItem(`${HUKAMNAMA_STORAGE_PREFIX}${dateKey}`, JSON.stringify(data));
+    // Clean up stale days to avoid filling storage
+    for (let i = localStorage.length - 1; i >= 0; i -= 1) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(HUKAMNAMA_STORAGE_PREFIX) && k !== `${HUKAMNAMA_STORAGE_PREFIX}${dateKey}`) {
+        localStorage.removeItem(k);
+      }
+    }
+  } catch {
+    // Ignore private mode / quota errors
+  }
 }
 
 function extractGregorianParts(payload) {
@@ -191,16 +225,38 @@ async function fetchJsonDirect(url) {
 }
 
 export const hukamnamaApi = {
-  getCachedToday: () => memoryCache,
+  getCachedToday: () => {
+    const dateKey = getAmritsarDateKey();
+    if (memoryCache && memoryCacheDateKey === dateKey) return memoryCache;
+    const stored = readStoredHukamnama(dateKey);
+    if (stored) {
+      memoryCache = stored;
+      memoryCacheDateKey = dateKey;
+      return stored;
+    }
+    return null;
+  },
 
   getToday: async (forceRefresh = false) => {
-    if (!forceRefresh && memoryCache) {
-      return memoryCache;
+    const expectedDate = getAmritsarDateParts();
+    const dateKey = getAmritsarDateKey(expectedDate);
+
+    if (!forceRefresh) {
+      const cached = hukamnamaApi.getCachedToday();
+      if (cached) return cached;
+      if (inFlightToday) return inFlightToday;
     }
 
-    const expectedDate = getAmritsarDateParts();
     const { year, month, day } = expectedDate;
+    // Check ShabadSetu's edge-cached backend first (~40ms warm) before slow external APIs (~950ms)
     const candidates = [
+      {
+        label: 'Shared Backend',
+        fetchFn: async () => {
+          const response = await apiClient.get(ENDPOINTS.HUKAMNAMA.TODAY);
+          return response?.data || response;
+        },
+      },
       {
         label: 'BaniDB API',
         fetchFn: () => fetchJsonDirect(`${BANIDB_BY_DATE}/${year}/${month}/${day}`),
@@ -210,54 +266,58 @@ export const hukamnamaApi = {
         fetchFn: () => fetchJsonDirect(BANIDB_TODAY),
       },
       {
-        label: 'Shared Backend',
-        fetchFn: async () => {
-          const response = await apiClient.get(ENDPOINTS.HUKAMNAMA.TODAY);
-          return response?.data || response;
-        },
-      },
-      {
         label: 'GurbaniNow API',
         fetchFn: () => fetchJsonDirect(GURBANINOW_TODAY),
       },
     ];
 
-    let bestRaw = null;
-    let bestLabel = 'BaniDB API';
-    let lastError = null;
+    const run = async () => {
+      let bestRaw = null;
+      let bestLabel = 'Shared Backend';
+      let lastError = null;
 
-    for (const candidate of candidates) {
-      try {
-        const raw = await candidate.fetchFn();
-        if (isBaniDbPayload(raw) || isBackendOrGurbaniNowPayload(raw)) {
-          if (isPayloadForDate(raw, expectedDate)) {
-            const normalized = {
-              ...normalizeHukamnamaPayload(raw, candidate.label),
-              isLatestPublishedDate: true,
-            };
-            memoryCache = normalized;
-            return normalized;
+      for (const candidate of candidates) {
+        try {
+          const raw = await candidate.fetchFn();
+          if (isBaniDbPayload(raw) || isBackendOrGurbaniNowPayload(raw)) {
+            if (isPayloadForDate(raw, expectedDate)) {
+              const normalized = {
+                ...normalizeHukamnamaPayload(raw, candidate.label),
+                isLatestPublishedDate: true,
+              };
+              memoryCache = normalized;
+              memoryCacheDateKey = dateKey;
+              writeStoredHukamnama(dateKey, normalized);
+              return normalized;
+            }
+            if (!bestRaw) {
+              bestRaw = raw;
+              bestLabel = candidate.label;
+            }
           }
-          if (!bestRaw) {
-            bestRaw = raw;
-            bestLabel = candidate.label;
-          }
+        } catch (err) {
+          lastError = err;
         }
-      } catch (err) {
-        lastError = err;
       }
-    }
 
-    if (bestRaw) {
-      const normalized = {
-        ...normalizeHukamnamaPayload(bestRaw, bestLabel),
-        isLatestPublishedDate: false,
-      };
-      memoryCache = normalized;
-      return normalized;
-    }
+      if (bestRaw) {
+        const normalized = {
+          ...normalizeHukamnamaPayload(bestRaw, bestLabel),
+          isLatestPublishedDate: false,
+        };
+        memoryCache = normalized;
+        memoryCacheDateKey = dateKey;
+        return normalized;
+      }
 
-    throw lastError || new Error('Unable to load Daily Hukamnama.');
+      throw lastError || new Error('Unable to load Daily Hukamnama.');
+    };
+
+    const promise = run().finally(() => {
+      if (inFlightToday === promise) inFlightToday = null;
+    });
+    if (!forceRefresh) inFlightToday = promise;
+    return promise;
   },
 };
 

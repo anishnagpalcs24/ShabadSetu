@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   IconArrowRight,
   IconBook,
-  IconCalendar,
   IconCheck,
   IconChevronLeft,
   IconChevronRight,
@@ -24,11 +23,7 @@ import {
 import { trackEvent } from '../../../Shared/Utils/analytics';
 import '../Styles/progress.scss';
 
-const WEEKDAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-const RING_SIZE = 72;
-const RING_STROKE = 5;
-const RING_RADIUS = (RING_SIZE - RING_STROKE) / 2;
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTH_NAMES = [
   'January',
   'February',
@@ -85,7 +80,6 @@ export const ProgressPage = () => {
   });
   const [selectedDateKey, setSelectedDateKey] = useState(todayKey);
 
-  // Sync across tabs when localStorage changes
   useEffect(() => {
     const handleStorage = (e) => {
       if (!e.key || e.key === SEHAJ_PAATH_STORAGE_KEY) {
@@ -110,7 +104,7 @@ export const ProgressPage = () => {
     [paathState.dailyLogs, selectedDateKey]
   );
   const recentLogDates = useMemo(
-    () => Object.keys(paathState.dailyLogs).sort((a, b) => b.localeCompare(a)).slice(0, 14),
+    () => Object.keys(paathState.dailyLogs).sort((a, b) => b.localeCompare(a)).slice(0, 10),
     [paathState.dailyLogs]
   );
 
@@ -187,8 +181,7 @@ export const ProgressPage = () => {
   };
 
   const rawPct = Math.min(100, Math.max(0, Number(stats.percentage || 0)));
-  const ringArcPct = rawPct > 0 ? Math.max(3, rawPct) : 0;
-  const ringOffset = RING_CIRCUMFERENCE * (1 - ringArcPct / 100);
+  const fillPct = rawPct > 0 ? Math.max(1.5, rawPct) : 0;
   const displayPct =
     rawPct > 0 && rawPct < 1
       ? `${Number(rawPct.toFixed(1))}%`
@@ -197,73 +190,37 @@ export const ProgressPage = () => {
   return (
     <div className="sehaj-page">
       <div className="container sehaj-container">
-        {/* Overview Progress Card */}
-        <section className="sehaj-card" aria-labelledby="sehaj-heading">
-          <div className="sehaj-overview-header">
-            <div className="sehaj-overview-title-wrap">
-              <div className="sehaj-eyebrow-row">
-                <span className="sehaj-eyebrow">SEHAJ PAATH TRACKER</span>
-                <span className="sehaj-eyebrow-bar" aria-hidden="true" />
-              </div>
-              <h1 id="sehaj-heading" className="sehaj-title">
-                Sri Guru Granth Sahib Ji
-              </h1>
-              <p className="sehaj-subtitle">
-                Track all 1,430 Angs at your own pace. Saved privately in this browser.
-              </p>
-            </div>
-
-            <div className="sehaj-ring-wrap" aria-label={`${displayPct} completed`}>
-              <svg width={RING_SIZE} height={RING_SIZE} viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}>
-                <circle
-                  cx={RING_SIZE / 2}
-                  cy={RING_SIZE / 2}
-                  r={RING_RADIUS}
-                  className="sehaj-ring-track"
-                  strokeWidth={RING_STROKE}
-                  fill="none"
-                />
-                <circle
-                  cx={RING_SIZE / 2}
-                  cy={RING_SIZE / 2}
-                  r={RING_RADIUS}
-                  className={`sehaj-ring-progress ${stats.isCompleted ? 'is-complete' : ''}`}
-                  strokeWidth={RING_STROKE}
-                  strokeDasharray={`${RING_CIRCUMFERENCE} ${RING_CIRCUMFERENCE}`}
-                  strokeDashoffset={ringOffset}
-                  strokeLinecap="round"
-                  fill="none"
-                  transform={`rotate(-90 ${RING_SIZE / 2} ${RING_SIZE / 2})`}
-                />
-              </svg>
-              <span
-                className="sehaj-ring-text"
-                style={{ fontSize: displayPct.length >= 4 ? '0.78rem' : '0.9rem' }}
-              >
-                {displayPct}
-              </span>
-            </div>
+        <header className="sehaj-header">
+          <div>
+            <h1 id="sehaj-heading" className="sehaj-title">
+              Sehaj Paath
+            </h1>
+            <p className="sehaj-subtitle">
+              Track your reading of Sri Guru Granth Sahib Ji across 1,430 Angs. Progress is saved locally in this browser.
+            </p>
           </div>
-
           {(stats.isCompleted || stats.completedPaaths > 0) && (
-            <div className="sehaj-badge-row">
+            <div className="sehaj-header-meta">
               {stats.isCompleted && (
-                <span className="sehaj-status-badge is-gold">SAMPOORAN</span>
+                <span className="sehaj-tag">Sampooran</span>
               )}
               {stats.completedPaaths > 0 && (
-                <span className="sehaj-status-badge is-green">
-                  {stats.completedPaaths} COMPLETED
+                <span className="sehaj-tag is-subtle">
+                  {stats.completedPaaths} completed
                 </span>
               )}
             </div>
           )}
+        </header>
 
-          <div className="sehaj-count-row">
-            <div className="sehaj-big-count">
-              {stats.completedCount.toLocaleString()}{' '}
-              <span className="sehaj-total-text">/ {TOTAL_ANGS.toLocaleString()} Angs</span>
+        {/* Main Progress Panel */}
+        <section className="sehaj-surface" aria-labelledby="sehaj-heading">
+          <div className="sehaj-progress-head">
+            <div className="sehaj-progress-count">
+              <span className="sehaj-count-num">{stats.completedCount.toLocaleString()}</span>
+              <span className="sehaj-count-denom">of {TOTAL_ANGS.toLocaleString()} Angs</span>
             </div>
-            <span className="sehaj-percent">{displayPct}</span>
+            <span className="sehaj-progress-pct">{displayPct}</span>
           </div>
 
           <div
@@ -276,115 +233,108 @@ export const ProgressPage = () => {
           >
             <div
               className={`sehaj-progress-fill ${stats.isCompleted ? 'is-complete' : ''}`}
-              style={{ width: `${ringArcPct}%` }}
+              style={{ width: `${fillPct}%` }}
             />
           </div>
 
-          <div className="sehaj-stat-grid">
-            <div className="sehaj-stat-tile">
-              <span className="sehaj-stat-value">{stats.remainingCount.toLocaleString()}</span>
-              <span className="sehaj-stat-label">Remaining</span>
+          <dl className="sehaj-metrics">
+            <div className="sehaj-metric-item">
+              <dt className="sehaj-metric-label">Remaining</dt>
+              <dd className="sehaj-metric-value">{stats.remainingCount.toLocaleString()}</dd>
             </div>
-            <div className="sehaj-stat-tile">
-              <span className="sehaj-stat-value">{stats.daysActive}</span>
-              <span className="sehaj-stat-label">Days Read</span>
+            <div className="sehaj-metric-item">
+              <dt className="sehaj-metric-label">Days Read</dt>
+              <dd className="sehaj-metric-value">{stats.daysActive}</dd>
             </div>
-            <div className="sehaj-stat-tile">
-              <span className="sehaj-stat-value is-accent">
+            <div className="sehaj-metric-item">
+              <dt className="sehaj-metric-label">Next Ang</dt>
+              <dd className="sehaj-metric-value">
                 {stats.isCompleted ? 'Done' : stats.nextUnreadAng}
-              </span>
-              <span className="sehaj-stat-label">Next Ang</span>
+              </dd>
             </div>
-          </div>
+          </dl>
 
-          <div className="sehaj-action-row">
+          <div className="sehaj-actions">
             <button
               type="button"
               onClick={handlePrimaryRead}
-              className="sehaj-primary-btn"
+              className="btn btn-primary sehaj-action-btn"
             >
-              <IconBook size={17} />
+              <IconBook size={16} />
               <span>
                 {stats.isCompleted
                   ? 'Review Ang 1'
                   : stats.hasStarted
-                  ? `Continue Ang ${stats.nextUnreadAng}`
-                  : 'Start Sehaj Paath'}
+                    ? `Continue Ang ${stats.nextUnreadAng}`
+                    : 'Start Reading'}
               </span>
-              <IconArrowRight size={16} />
+              <IconArrowRight size={15} />
             </button>
 
             {!stats.isCompleted && (
               <button
                 type="button"
                 onClick={() => handleMarkAng(stats.nextUnreadAng, true)}
-                className="sehaj-secondary-btn"
+                className="btn btn-secondary sehaj-action-btn"
               >
                 <IconCheck size={16} />
                 <span>Mark Ang {stats.nextUnreadAng} Complete</span>
               </button>
             )}
           </div>
+
+          <div className="sehaj-divider" />
+
+          {/* Jump or Mark Any Ang */}
+          <div className="sehaj-jump-block">
+            <label htmlFor="sehaj-ang-input" className="sehaj-block-label">
+              Jump to or mark a specific Ang
+            </label>
+            <form onSubmit={handleCustomAngOpen} className="sehaj-jump-form">
+              <input
+                id="sehaj-ang-input"
+                type="text"
+                inputMode="numeric"
+                maxLength={4}
+                value={angInput}
+                onChange={(e) => {
+                  setAngInput(e.target.value.replace(/[^0-9]/g, ''));
+                  if (feedback) setFeedback('');
+                }}
+                placeholder="Enter Ang (1–1430)"
+                className="input-field sehaj-ang-input"
+              />
+              <button type="submit" className="btn btn-secondary sehaj-jump-btn">
+                Open
+              </button>
+              <button
+                type="button"
+                onClick={handleCustomAngToggle}
+                className="btn btn-secondary sehaj-jump-btn"
+              >
+                Mark / Unmark
+              </button>
+            </form>
+            {feedback && (
+              <p role="alert" className="sehaj-feedback">
+                {feedback}
+              </p>
+            )}
+          </div>
         </section>
 
-        {/* Jump / Out-of-order Ang Tracker */}
-        <section className="sehaj-card" aria-labelledby="sehaj-jump-heading">
-          <h2 id="sehaj-jump-heading" className="sehaj-section-heading">
-            Jump or Mark Any Ang
-          </h2>
-          <p className="sehaj-section-sub">
-            Open any Ang (1–1,430) in the Reader or record out-of-order reading.
-          </p>
-
-          <form onSubmit={handleCustomAngOpen} className="sehaj-input-row">
-            <input
-              type="text"
-              inputMode="numeric"
-              maxLength={4}
-              value={angInput}
-              onChange={(e) => {
-                setAngInput(e.target.value.replace(/[^0-9]/g, ''));
-                if (feedback) setFeedback('');
-              }}
-              placeholder="Ang 1–1430"
-              aria-label="Enter Ang number between 1 and 1430"
-              className="sehaj-ang-input"
-            />
-            <button type="submit" className="sehaj-small-btn">
-              Read
-            </button>
-            <button
-              type="button"
-              onClick={handleCustomAngToggle}
-              className="sehaj-small-btn is-accent"
-            >
-              <IconCheck size={15} />
-              <span>Toggle</span>
-            </button>
-          </form>
-
-          {feedback && (
-            <p role="alert" className="sehaj-feedback">
-              {feedback}
-            </p>
-          )}
-        </section>
-
-        {/* Monthly Calendar View */}
-        <section className="sehaj-card" aria-labelledby="sehaj-calendar-heading">
-          <div className="sehaj-calendar-top">
-            <div className="sehaj-calendar-title-row">
-              <IconCalendar size={18} className="sehaj-accent-icon" />
-              <h2 id="sehaj-calendar-heading" className="sehaj-section-heading">
-                {MONTH_NAMES[viewMonth.month]} {viewMonth.year}
-              </h2>
-            </div>
-            <div className="sehaj-month-arrows">
+        {/* Calendar & Activity */}
+        <section className="sehaj-surface" aria-labelledby="sehaj-calendar-heading">
+          <div className="sehaj-calendar-header">
+            <h2 id="sehaj-calendar-heading" className="sehaj-section-title">
+              {MONTH_NAMES[viewMonth.month]} {viewMonth.year}
+            </h2>
+            <div className="sehaj-month-nav">
               <button
                 type="button"
                 onClick={() => handleShiftMonth(-1)}
                 aria-label="Previous month"
-                className="sehaj-month-nav-btn"
+                className="btn btn-secondary btn-icon btn-sm"
               >
                 <IconChevronLeft size={16} />
               </button>
@@ -392,7 +342,7 @@ export const ProgressPage = () => {
                 type="button"
                 onClick={() => handleShiftMonth(1)}
                 aria-label="Next month"
-                className="sehaj-month-nav-btn"
+                className="btn btn-secondary btn-icon btn-sm"
               >
                 <IconChevronRight size={16} />
               </button>
@@ -400,8 +350,8 @@ export const ProgressPage = () => {
           </div>
 
           <div className="sehaj-week-row" aria-hidden="true">
-            {WEEKDAY_LABELS.map((label, idx) => (
-              <span key={`wk-${idx}`} className="sehaj-weekday-label">
+            {WEEKDAY_LABELS.map((label) => (
+              <span key={label} className="sehaj-weekday">
                 {label}
               </span>
             ))}
@@ -410,7 +360,7 @@ export const ProgressPage = () => {
           <div className="sehaj-calendar-grid">
             {calendarCells.map((cell) => {
               if (!cell.day) {
-                return <div key={cell.key} className="sehaj-day-cell is-empty" />;
+                return <div key={cell.key} className="sehaj-day is-empty" />;
               }
               const count = (paathState.dailyLogs[cell.dateKey] || []).length;
               const isSelected = cell.dateKey === selectedDateKey;
@@ -424,7 +374,7 @@ export const ProgressPage = () => {
                   aria-label={`${cell.dateKey}: ${count} ${count === 1 ? 'Ang' : 'Angs'} completed`}
                   aria-pressed={isSelected}
                   className={[
-                    'sehaj-day-cell',
+                    'sehaj-day',
                     count > 0 ? 'has-logs' : '',
                     isSelected ? 'is-selected' : '',
                     isToday ? 'is-today' : '',
@@ -432,30 +382,32 @@ export const ProgressPage = () => {
                     .filter(Boolean)
                     .join(' ')}
                 >
-                  <span className="sehaj-day-text">{cell.day}</span>
+                  <span>{cell.day}</span>
                   {count > 0 && <span className="sehaj-day-dot" aria-hidden="true" />}
                 </button>
               );
             })}
           </div>
 
-          <div className="sehaj-selected-day-panel">
-            <h3 className="sehaj-selected-day-title">
-              {selectedDateKey === todayKey ? 'Today' : selectedDateKey} ·{' '}
-              {selectedDayAngs.length} {selectedDayAngs.length === 1 ? 'Ang' : 'Angs'}
-            </h3>
+          <div className="sehaj-day-detail">
+            <div className="sehaj-day-detail-head">
+              <span className="sehaj-day-detail-date">
+                {selectedDateKey === todayKey ? 'Today' : selectedDateKey}
+              </span>
+              <span className="sehaj-day-detail-count">
+                {selectedDayAngs.length} {selectedDayAngs.length === 1 ? 'Ang' : 'Angs'}
+              </span>
+            </div>
             {selectedDayAngs.length === 0 ? (
-              <p className="sehaj-empty-day-text">
-                No Angs completed on this day yet.
-              </p>
+              <p className="sehaj-empty-text">No Angs recorded on this date.</p>
             ) : (
-              <div className="sehaj-chip-wrap">
+              <div className="sehaj-ang-list">
                 {selectedDayAngs.map((ang) => (
                   <button
                     key={`sel-${ang}`}
                     type="button"
                     onClick={() => openAngInReader(ang)}
-                    className="sehaj-ang-chip"
+                    className="sehaj-ang-link"
                   >
                     Ang {ang}
                   </button>
@@ -463,60 +415,59 @@ export const ProgressPage = () => {
               </div>
             )}
           </div>
+
+          {recentLogDates.length > 0 && (
+            <>
+              <div className="sehaj-divider" />
+              <div>
+                <h3 className="sehaj-subsection-title">Recent History</h3>
+                <ul className="sehaj-history-list">
+                  {recentLogDates.map((dateKey) => {
+                    const angs = paathState.dailyLogs[dateKey] || [];
+                    return (
+                      <li key={dateKey} className="sehaj-history-row">
+                        <span className="sehaj-history-date">{dateKey}</span>
+                        <span className="sehaj-history-angs">
+                          {angs.length} {angs.length === 1 ? 'Ang' : 'Angs'} ·{' '}
+                          {angs.slice(0, 6).join(', ')}
+                          {angs.length > 6 ? '…' : ''}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </>
+          )}
         </section>
 
-        {/* Daily History Summary */}
-        {recentLogDates.length > 0 && (
-          <section className="sehaj-card" aria-labelledby="sehaj-history-heading">
-            <h2 id="sehaj-history-heading" className="sehaj-section-heading">
-              Recent Daily History
-            </h2>
-            <div className="sehaj-history-list">
-              {recentLogDates.map((dateKey) => {
-                const angs = paathState.dailyLogs[dateKey] || [];
-                return (
-                  <div key={dateKey} className="sehaj-history-row">
-                    <span className="sehaj-history-date">{dateKey}</span>
-                    <span className="sehaj-history-angs">
-                      {angs.length} {angs.length === 1 ? 'Ang' : 'Angs'} (
-                      {angs.slice(0, 6).join(', ')}
-                      {angs.length > 6 ? '…' : ''})
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        )}
+        {/* Quiet Footer */}
+        <footer className="sehaj-footer">
+          <p className="sehaj-footer-note">
+            <Link to="/simran" className="sehaj-text-link">
+              Waheguru Simran Counter
+            </Link>
+            <span aria-hidden="true"> · </span>
+            <Link to="/faq" className="sehaj-text-link">
+              Guide &amp; FAQ
+            </Link>
+          </p>
 
-        {/* Reset Footer Control */}
-        {stats.hasStarted && (
-          <button
-            type="button"
-            onClick={() => setConfirmOpen(true)}
-            className={`sehaj-reset-btn ${stats.isCompleted ? 'is-complete' : ''}`}
-          >
-            {stats.isCompleted ? <IconRefresh size={16} /> : <IconTrash size={16} />}
-            <span>
-              {stats.isCompleted
-                ? 'Archive Sampooran & Start New Sehaj Paath'
-                : 'Reset Sehaj Paath Progress'}
-            </span>
-          </button>
-        )}
-
-        {/* Calm Cross-Link */}
-        <p className="sehaj-footer-note">
-          Looking for daily remembrance? Open the{' '}
-          <Link to="/simran" className="sehaj-inline-link">
-            Waheguru Simran Counter
-          </Link>{' '}
-          or read the{' '}
-          <Link to="/faq" className="sehaj-inline-link">
-            Gurbani &amp; Sehaj Paath guide
-          </Link>
-          .
-        </p>
+          {stats.hasStarted && (
+            <button
+              type="button"
+              onClick={() => setConfirmOpen(true)}
+              className="sehaj-reset-link"
+            >
+              {stats.isCompleted ? <IconRefresh size={14} /> : <IconTrash size={14} />}
+              <span>
+                {stats.isCompleted
+                  ? 'Archive & start new Sehaj Paath'
+                  : 'Reset progress'}
+              </span>
+            </button>
+          )}
+        </footer>
       </div>
 
       {/* Confirmation Modal */}
@@ -531,25 +482,25 @@ export const ProgressPage = () => {
           <div className="sehaj-modal-card" onClick={(e) => e.stopPropagation()}>
             <h2 id="sehaj-reset-title" className="sehaj-modal-title">
               {stats.isCompleted
-                ? 'Complete & Start New Sehaj Paath?'
-                : 'Reset Sehaj Paath?'}
+                ? 'Start a new Sehaj Paath?'
+                : 'Reset Sehaj Paath progress?'}
             </h2>
             <p className="sehaj-modal-body">
               {stats.isCompleted
-                ? 'Your Sampooran completion will be saved to your completed Paaths count, and a fresh 1,430-Ang tracker will begin.'
-                : 'This clears your completed Angs and daily history for the current Sehaj Paath.'}
+                ? 'Your completed Paath will be saved to your history and a fresh 1,430-Ang tracker will start.'
+                : 'This clears all completed Angs and daily logs for the current Sehaj Paath.'}
             </p>
             <div className="sehaj-modal-actions">
               <button
                 type="button"
-                className="btn btn-secondary"
+                className="btn btn-secondary btn-sm"
                 onClick={() => setConfirmOpen(false)}
               >
                 Cancel
               </button>
               <button
                 type="button"
-                className={`btn ${stats.isCompleted ? 'btn-primary' : 'sehaj-danger-btn'}`}
+                className={`btn btn-sm ${stats.isCompleted ? 'btn-primary' : 'sehaj-danger-btn'}`}
                 onClick={handleConfirmReset}
               >
                 {stats.isCompleted ? 'Start New Paath' : 'Reset Progress'}

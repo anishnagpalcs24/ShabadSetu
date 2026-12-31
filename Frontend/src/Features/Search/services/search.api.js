@@ -47,10 +47,36 @@ async function searchGurbaniNowFallback(query, params = {}, options = {}) {
   };
 }
 
+const MAX_SEARCH_CACHE = 50;
+const searchCache = new Map();
+
+function buildSearchCacheKey(query, params = {}) {
+  const sorted = Object.keys(params)
+    .sort()
+    .map((k) => `${k}=${params[k] ?? ''}`)
+    .join('&');
+  return `${String(query).trim()}::${sorted}`;
+}
+
+function storeSearchCache(key, value) {
+  if (searchCache.size >= MAX_SEARCH_CACHE) {
+    const oldest = searchCache.keys().next().value;
+    searchCache.delete(oldest);
+  }
+  searchCache.set(key, value);
+}
+
 export const searchApi = {
   search: async (query, params = {}, options = {}) => {
+    const cacheKey = buildSearchCacheKey(query, params);
+    if (searchCache.has(cacheKey)) {
+      return searchCache.get(cacheKey);
+    }
+
     try {
-      return await apiClient.get(ENDPOINTS.SEARCH(query), { params, ...options });
+      const res = await apiClient.get(ENDPOINTS.SEARCH(query), { params, ...options });
+      if (res) storeSearchCache(cacheKey, res);
+      return res;
     } catch (err) {
       if (
         err?.name === 'CanceledError' ||
@@ -59,7 +85,9 @@ export const searchApi = {
       ) {
         throw err;
       }
-      return searchGurbaniNowFallback(query, params, options);
+      const fallbackRes = await searchGurbaniNowFallback(query, params, options);
+      if (fallbackRes) storeSearchCache(cacheKey, fallbackRes);
+      return fallbackRes;
     }
   },
 };

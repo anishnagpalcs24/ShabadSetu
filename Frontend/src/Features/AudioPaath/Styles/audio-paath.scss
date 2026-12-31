@@ -366,6 +366,7 @@
   justify-content: center;
   padding: 0.35rem;
   border-radius: 50%;
+  position: relative;
   -webkit-appearance: none;
   appearance: none;
   transition: all var(--transition-fast);
@@ -373,6 +374,23 @@
   &:hover {
     color: #d4a359;
     background-color: rgba(255, 255, 255, 0.08) !important;
+  }
+
+  &.is-active {
+    color: #d4a359 !important;
+    background-color: rgba(212, 163, 89, 0.16) !important;
+
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: 1px;
+      left: 50%;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background-color: #d4a359;
+      transform: translateX(-50%);
+    }
   }
 }
 

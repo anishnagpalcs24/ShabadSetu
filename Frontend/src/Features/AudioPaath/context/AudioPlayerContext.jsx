@@ -23,9 +23,102 @@ export const AudioPlayerProvider = ({ children }) => {
   const [isMuted, setIsMuted] = useState(false);
   const [playbackRate, setPlaybackRateState] = useState(1);
   const [isRepeating, setIsRepeating] = useState(false);
+  const [isShuffled, setIsShuffled] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const [isMiniPlayerVisible, setIsMiniPlayerVisible] = useState(false);
+
+  const playlistRef = useRef(playlist);
+  const isRepeatingRef = useRef(isRepeating);
+  const isShuffledRef = useRef(isShuffled);
+  const playbackRateRef = useRef(playbackRate);
+  const volumeRef = useRef(volume);
+  const isMutedRef = useRef(isMuted);
+  const playHistoryRef = useRef([]);
+
+  useEffect(() => {
+    playlistRef.current = playlist;
+  }, [playlist]);
+
+  useEffect(() => {
+    isRepeatingRef.current = isRepeating;
+    if (audioRef.current) {
+      audioRef.current.loop = isRepeating;
+    }
+  }, [isRepeating]);
+
+  useEffect(() => {
+    isShuffledRef.current = isShuffled;
+  }, [isShuffled]);
+
+  useEffect(() => {
+    playbackRateRef.current = playbackRate;
+  }, [playbackRate]);
+
+  useEffect(() => {
+    volumeRef.current = volume;
+  }, [volume]);
+
+  useEffect(() => {
+    isMutedRef.current = isMuted;
+  }, [isMuted]);
+
+  const loadAndPlayTrack = useCallback(async (track, { recordHistory = true } = {}) => {
+    if (!track || !track.audio_url) {
+      setError('This Bani recording has not been uploaded yet.');
+      return;
+    }
+
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    const prevTrack = currentTrackRef.current;
+    if (recordHistory && prevTrack?.slug && prevTrack.slug !== track.slug) {
+      playHistoryRef.current = [...playHistoryRef.current.slice(-29), prevTrack.slug];
+    }
+
+    try {
+      setError(null);
+      setIsLoading(true);
+      setCurrentTrack(track);
+      setIsMiniPlayerVisible(true);
+      setCurrentTime(0);
+      setDuration(track.duration_seconds || 0);
+
+      audio.src = track.audio_url;
+      audio.loop = isRepeatingRef.current;
+      audio.playbackRate = playbackRateRef.current;
+      audio.volume = isMutedRef.current ? 0 : volumeRef.current;
+      audio.load();
+
+      await audio.play();
+    } catch (err) {
+      setIsLoading(false);
+      if (err?.name !== 'AbortError') {
+        setError('Playback was prevented by browser autoplay policy. Please press play.');
+      }
+    }
+  }, []);
+
+  const pickNextTrack = useCallback(() => {
+    const list = playlistRef.current;
+    if (!list || list.length === 0) return null;
+    if (list.length === 1) return list[0];
+
+    const currentSlug = currentTrackRef.current?.slug;
+    const currentIndex = list.findIndex((t) => t.slug === currentSlug);
+
+    if (isShuffledRef.current) {
+      let nextIdx = Math.floor(Math.random() * list.length);
+      if (nextIdx === currentIndex) {
+        nextIdx = (nextIdx + 1) % list.length;
+      }
+      return list[nextIdx];
+    }
+
+    const nextIndex = currentIndex >= 0 ? (currentIndex + 1) % list.length : 0;
+    return list[nextIndex];
+  }, []);
 
   // Initialize Audio element once
   useEffect(() => {
@@ -80,14 +173,24 @@ export const AudioPlayerProvider = ({ children }) => {
     };
 
     const onEnded = () => {
-      setIsPlaying(false);
-      setCurrentTime(0);
       const t = currentTrackRef.current;
       if (t) {
         trackEvent('audio_completed', {
           bani_slug: t.slug || '',
           bani_name: t.english_name || t.title || '',
         });
+      }
+      if (isRepeatingRef.current) {
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+        return;
+      }
+      const nextTrack = pickNextTrack();
+      if (nextTrack && nextTrack.slug !== t?.slug) {
+        loadAndPlayTrack(nextTrack);
+      } else {
+        setIsPlaying(false);
+        setCurrentTime(0);
       }
     };
 
@@ -125,23 +228,7 @@ export const AudioPlayerProvider = ({ children }) => {
       audio.removeEventListener('ended', onEnded);
       audio.removeEventListener('error', onError);
     };
-  }, []);
-
-  // Handle track repetition
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-
-    const handleLoop = () => {
-      if (isRepeating) {
-        audio.currentTime = 0;
-        audio.play().catch(() => {});
-      }
-    };
-
-    audio.addEventListener('ended', handleLoop);
-    return () => audio.removeEventListener('ended', handleLoop);
-  }, [isRepeating]);
+  }, [loadAndPlayTrack, pickNextTrack]);
 
   /**
    * Play a specific Bani track
@@ -160,11 +247,11 @@ export const AudioPlayerProvider = ({ children }) => {
       setError(null);
 
       // If already playing this track, simply resume
-      if (currentTrack?.slug === track.slug) {
+      if (currentTrackRef.current?.slug === track.slug) {
         if (audio.paused) {
           try {
             await audio.play();
-          } catch (err) {
+          } catch {
             setError('Playback interrupted. Tap play to resume.');
           }
         }
@@ -172,28 +259,9 @@ export const AudioPlayerProvider = ({ children }) => {
         return;
       }
 
-      // Switching to a new track
-      try {
-        setIsLoading(true);
-        setCurrentTrack(track);
-        setIsMiniPlayerVisible(true);
-        setCurrentTime(0);
-        setDuration(track.duration_seconds || 0);
-
-        audio.src = track.audio_url;
-        audio.playbackRate = playbackRate;
-        audio.volume = isMuted ? 0 : volume;
-        audio.load();
-
-        await audio.play();
-      } catch (err) {
-        setIsLoading(false);
-        if (err.name !== 'AbortError') {
-          setError('Playback was prevented by browser autoplay policy. Please press play.');
-        }
-      }
+      await loadAndPlayTrack(track);
     },
-    [currentTrack, playbackRate, isMuted, volume]
+    [loadAndPlayTrack]
   );
 
   const pause = useCallback(() => {
@@ -286,19 +354,36 @@ export const AudioPlayerProvider = ({ children }) => {
     setIsRepeating((prev) => !prev);
   }, []);
 
+  const toggleShuffle = useCallback(() => {
+    setIsShuffled((prev) => !prev);
+  }, []);
+
   const playNext = useCallback(() => {
-    if (!playlist || playlist.length <= 1 || !currentTrack) return;
-    const currentIndex = playlist.findIndex((t) => t.slug === currentTrack.slug);
-    const nextIndex = (currentIndex + 1) % playlist.length;
-    playTrack(playlist[nextIndex]);
-  }, [playlist, currentTrack, playTrack]);
+    if (!playlistRef.current || playlistRef.current.length <= 1 || !currentTrackRef.current) return;
+    const nextTrack = pickNextTrack();
+    if (nextTrack) {
+      loadAndPlayTrack(nextTrack);
+    }
+  }, [loadAndPlayTrack, pickNextTrack]);
 
   const playPrevious = useCallback(() => {
-    if (!playlist || playlist.length <= 1 || !currentTrack) return;
-    const currentIndex = playlist.findIndex((t) => t.slug === currentTrack.slug);
-    const prevIndex = (currentIndex - 1 + playlist.length) % playlist.length;
-    playTrack(playlist[prevIndex]);
-  }, [playlist, currentTrack, playTrack]);
+    const list = playlistRef.current;
+    if (!list || list.length <= 1 || !currentTrackRef.current) return;
+
+    if (isShuffledRef.current && playHistoryRef.current.length > 0) {
+      const prevSlug = playHistoryRef.current[playHistoryRef.current.length - 1];
+      playHistoryRef.current = playHistoryRef.current.slice(0, -1);
+      const historyTrack = list.find((t) => t.slug === prevSlug);
+      if (historyTrack) {
+        loadAndPlayTrack(historyTrack, { recordHistory: false });
+        return;
+      }
+    }
+
+    const currentIndex = list.findIndex((t) => t.slug === currentTrackRef.current?.slug);
+    const prevIndex = (currentIndex - 1 + list.length) % list.length;
+    loadAndPlayTrack(list[prevIndex]);
+  }, [loadAndPlayTrack]);
 
   const value = {
     currentTrack,
@@ -309,6 +394,7 @@ export const AudioPlayerProvider = ({ children }) => {
     isMuted,
     playbackRate,
     isRepeating,
+    isShuffled,
     isLoading,
     error,
     isMiniPlayerVisible,
@@ -323,6 +409,7 @@ export const AudioPlayerProvider = ({ children }) => {
     toggleMute,
     setPlaybackRate,
     toggleRepeat,
+    toggleShuffle,
     playNext,
     playPrevious,
     closeMiniPlayer,

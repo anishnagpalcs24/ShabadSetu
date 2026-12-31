@@ -8,7 +8,6 @@ import { normalizeVerse, getScriptureDisplayConfig, getLanguageAvailability } fr
 import { BANI_SEO_DATA } from '../../../Shared/Utils/seo';
 import {
   HINDI_BANI_BY_ID,
-  VERIFIED_HINDI_BANI_ENTRIES,
   getHindiBaniPath,
   getPrimaryBaniPath,
 } from '../../../Shared/Data/hindiBaniSeo';
@@ -401,19 +400,19 @@ export const BaniReaderPage = ({ baniIdOverride = null, scriptMode = 'default' }
               <p style={{ fontSize: '1.05rem', color: 'var(--color-text-secondary)', marginTop: '0.25rem' }}>
                 {hindiEntry.englishName} · {hindiEntry.author}
               </p>
-              <p
-                style={{
-                  fontSize: '0.88rem',
-                  color: 'var(--color-text-secondary)',
-                  maxWidth: '640px',
-                  margin: '0.6rem auto 0',
-                  lineHeight: 1.55,
-                }}
-              >
-                {hindiEntry.hasVerifiedHindi
-                  ? 'Devanagari transliteration of original Gurbani pronunciation — not a Hindi translation.'
-                  : 'Verified Hindi (Devanagari) transliteration is currently unavailable for this Bani from our scripture source.'}
-              </p>
+              {!hindiEntry.hasVerifiedHindi && (
+                <p
+                  style={{
+                    fontSize: '0.88rem',
+                    color: 'var(--color-text-secondary)',
+                    maxWidth: '640px',
+                    margin: '0.6rem auto 0',
+                    lineHeight: 1.55,
+                  }}
+                >
+                  Verified Hindi (Devanagari) transliteration is currently unavailable for this Bani from our scripture source.
+                </p>
+              )}
               <div style={{ marginTop: '0.65rem', fontSize: '0.88rem' }}>
                 <Link to={getPrimaryBaniPath(hindiEntry)}>
                   Read original Gurmukhi ({hindiEntry.englishName}) →
@@ -678,66 +677,6 @@ export const BaniReaderPage = ({ baniIdOverride = null, scriptMode = 'default' }
                   </div>
                 )}
               </div>
-            )}
-
-            <nav
-              aria-label="Related Gurbani Sections"
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                justifyContent: 'center',
-                gap: '0.75rem',
-                marginTop: 'var(--space-6)',
-                paddingTop: 'var(--space-4)',
-                borderTop: '1px solid var(--color-border)',
-                fontSize: '0.875rem',
-              }}
-            >
-              {isHindiMode && hindiEntry ? (
-                <>
-                  <Link to={getPrimaryBaniPath(hindiEntry)}>
-                    {hindiEntry.englishName} (Gurmukhi)
-                  </Link>
-                  <span aria-hidden="true">·</span>
-                </>
-              ) : hindiEntry?.hasVerifiedHindi ? (
-                <>
-                  <Link to={getHindiBaniPath(hindiEntry)}>
-                    Read in Hindi ({hindiEntry.hindiName})
-                  </Link>
-                  <span aria-hidden="true">·</span>
-                </>
-              ) : null}
-              <Link to="/nitnem">All Daily Nitnem Banis</Link>
-              <span aria-hidden="true">·</span>
-              <Link to="/sundargutka">Sundar Gutka (17 Banis)</Link>
-              <span aria-hidden="true">·</span>
-              <Link to="/audio">Audio Paath</Link>
-              <span aria-hidden="true">·</span>
-              <Link to="/reader">Sri Guru Granth Sahib Ji</Link>
-            </nav>
-
-            {isHindiMode && (
-              <section
-                aria-label="More Banis in Hindi Transliteration"
-                style={{
-                  marginTop: 'var(--space-6)',
-                  paddingTop: 'var(--space-4)',
-                  borderTop: '1px solid var(--color-border)',
-                  textAlign: 'center',
-                }}
-              >
-                <h2 style={{ fontSize: '1.05rem', color: 'var(--color-primary)', marginBottom: '0.75rem' }}>
-                  Other Banis in Hindi (देवनागरी लिप्यंतरण)
-                </h2>
-                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0.5rem 0.9rem', fontSize: '0.86rem' }}>
-                  {VERIFIED_HINDI_BANI_ENTRIES.filter((b) => b.id !== String(id)).map((b) => (
-                    <Link key={b.id} to={getHindiBaniPath(b)}>
-                      {b.englishName} ({b.hindiName})
-                    </Link>
-                  ))}
-                </div>
-              </section>
             )}
           </div>
         )}

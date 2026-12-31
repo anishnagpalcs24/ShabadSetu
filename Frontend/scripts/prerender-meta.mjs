@@ -169,26 +169,12 @@ function buildStaticMainInnerHtml(routePath, meta, hindiVersesMap = new Map()) {
           ? `<p style="margin:1rem 0;color:var(--color-text-secondary);">Verified Hindi (Devanagari) transliteration is currently unavailable for ${escapeHtml(hindiEntry.englishName)} from our scripture source. <a href="${escapeAttr(primaryHref)}">Read ${escapeHtml(hindiEntry.englishName)} in original Gurmukhi</a>.</p>`
           : '';
 
-    const relatedLinks = VERIFIED_HINDI_BANI_ENTRIES.filter((b) => b.id !== String(hindiEntry.id))
-      .map(
-        (b) =>
-          `<li><a href="${escapeAttr(getHindiBaniPath(b))}">${escapeHtml(b.englishName)} in Hindi (${escapeHtml(b.hindiName)})</a></li>`
-      )
-      .join('\n          ');
-
     return `<div class="container" style="padding:2rem 1rem 3rem;max-width:860px;">
         <article class="panel">
           <h1 lang="hi" class="gurbani-hindi-transliteration" style="margin-bottom:0.35rem;text-align:center;">${escapeHtml(hindiEntry.hindiName)}</h1>
           <p style="text-align:center;color:var(--color-text-secondary);margin:0 0 0.5rem;">${escapeHtml(hindiEntry.englishName)} · ${escapeHtml(hindiEntry.author)}</p>
-          <p style="margin:0.65rem 0;color:var(--color-text-secondary);line-height:1.65;text-align:center;">${escapeHtml(hindiEntry.intro)}</p>
-          <p style="text-align:center;margin:0.5rem 0 1rem;"><a href="${escapeAttr(primaryHref)}">Read original Gurmukhi (${escapeHtml(hindiEntry.englishName)})</a> · <a href="/sundargutka">Sundar Gutka (17 Banis)</a> · <a href="/nitnem">Daily Nitnem</a></p>
+          <p style="text-align:center;margin:0.5rem 0 1rem;"><a href="${escapeAttr(primaryHref)}">Read original Gurmukhi (${escapeHtml(hindiEntry.englishName)})</a></p>
           ${verseHtml}
-          <nav aria-label="Other Banis in Hindi" style="margin-top:2rem;padding-top:1rem;border-top:1px solid var(--color-border);">
-            <h2>More Banis in Hindi (देवनागरी लिप्यंतरण)</h2>
-            <ul style="margin:0.75rem 0 0 1.25rem;display:flex;flex-direction:column;gap:0.35rem;">
-              ${relatedLinks}
-            </ul>
-          </nav>
         </article>
       </div>`;
   }

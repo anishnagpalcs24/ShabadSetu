@@ -1,8 +1,10 @@
 import apiClient from '../../../Services/api/client';
 import { ENDPOINTS } from '../../../Services/api/endpoints';
 
-// In-memory cache for ultra-fast (0ms) Bani & Sunder Gutka switching
+// In-memory cache + request deduplication + persistent Cache API (handles large Banis like 2.2MB Sukhmani Sahib)
 const memoryCache = new Map();
+const inFlightRequests = new Map();
+const CACHE_API_NAME = 'shabadsetu-scripture-v1';
 
 // Helper to access sessionStorage safely with error resilience
 const getStorageItem = (key) => {
@@ -18,8 +20,85 @@ const setStorageItem = (key, value) => {
   try {
     sessionStorage.setItem(`shabadsetu_${key}`, JSON.stringify(value));
   } catch {
-    // If quota exceeded or private mode, silently ignore
+    // If quota exceeded (e.g. large Banis) or private mode, Cache API handles persistence
   }
+};
+
+const readCacheApi = async (key) => {
+  if (typeof caches === 'undefined') return null;
+  try {
+    const cache = await caches.open(CACHE_API_NAME);
+    const match = await cache.match(`/__cache/${encodeURIComponent(key)}`);
+    return match ? await match.json() : null;
+  } catch {
+    return null;
+  }
+};
+
+const writeCacheApi = (key, value) => {
+  if (typeof caches === 'undefined') return;
+  caches
+    .open(CACHE_API_NAME)
+    .then((cache) =>
+      cache.put(
+        `/__cache/${encodeURIComponent(key)}`,
+        new Response(JSON.stringify(value), {
+          headers: { 'Content-Type': 'application/json' },
+        })
+      )
+    )
+    .catch(() => {});
+};
+
+const fetchWithCache = async (key, fetcher, { revalidate = false } = {}) => {
+  if (memoryCache.has(key)) {
+    return memoryCache.get(key);
+  }
+
+  const stored = getStorageItem(key);
+  if (stored) {
+    memoryCache.set(key, stored);
+    if (revalidate && !inFlightRequests.has(key)) {
+      const bg = fetcher()
+        .then((fresh) => {
+          if (fresh) {
+            memoryCache.set(key, fresh);
+            setStorageItem(key, fresh);
+            writeCacheApi(key, fresh);
+          }
+          return fresh;
+        })
+        .catch(() => null)
+        .finally(() => inFlightRequests.delete(key));
+      inFlightRequests.set(key, bg);
+    }
+    return stored;
+  }
+
+  if (inFlightRequests.has(key)) {
+    return inFlightRequests.get(key);
+  }
+
+  const promise = (async () => {
+    const diskCached = await readCacheApi(key);
+    if (diskCached) {
+      memoryCache.set(key, diskCached);
+      setStorageItem(key, diskCached);
+      return diskCached;
+    }
+    const res = await fetcher();
+    if (res) {
+      memoryCache.set(key, res);
+      setStorageItem(key, res);
+      writeCacheApi(key, res);
+    }
+    return res;
+  })().finally(() => {
+    inFlightRequests.delete(key);
+  });
+
+  inFlightRequests.set(key, promise);
+  return promise;
 };
 
 export const nitnemApi = {
@@ -35,93 +114,29 @@ export const nitnemApi = {
     return null;
   },
 
-  getSunderGutka: async () => {
-    const key = 'sundergutka_all';
-    if (memoryCache.has(key)) return memoryCache.get(key);
-    const stored = getStorageItem(key);
-    if (stored) {
-      memoryCache.set(key, stored);
-      return stored;
-    }
-    const res = await apiClient.get(ENDPOINTS.NITNEM.SUNDERGUTKA);
-    memoryCache.set(key, res);
-    setStorageItem(key, res);
-    return res;
-  },
+  getSunderGutka: () =>
+    fetchWithCache('sundergutka_all', () => apiClient.get(ENDPOINTS.NITNEM.SUNDERGUTKA)),
 
-  getSunderGutkaById: async (id) => {
-    const key = `sg_${id}`;
-    if (memoryCache.has(key)) return memoryCache.get(key);
-    const stored = getStorageItem(key);
-    if (stored) {
-      memoryCache.set(key, stored);
-      return stored;
-    }
-    const res = await apiClient.get(ENDPOINTS.NITNEM.SUNDERGUTKA_BY_ID(id));
-    memoryCache.set(key, res);
-    setStorageItem(key, res);
-    return res;
-  },
+  getSunderGutkaById: (id) =>
+    fetchWithCache(`sg_${id}`, () => apiClient.get(ENDPOINTS.NITNEM.SUNDERGUTKA_BY_ID(id))),
 
-  getBaniList: async () => {
-    const key = 'bani_list';
-    if (memoryCache.has(key)) return memoryCache.get(key);
-    const stored = getStorageItem(key);
-    if (stored) {
-      memoryCache.set(key, stored);
-      return stored;
-    }
-    const res = await apiClient.get(ENDPOINTS.NITNEM.BANI_LIST);
-    memoryCache.set(key, res);
-    setStorageItem(key, res);
-    return res;
-  },
+  getBaniList: () =>
+    fetchWithCache('bani_list', () => apiClient.get(ENDPOINTS.NITNEM.BANI_LIST)),
 
-  getBaniById: async (id, params = {}) => {
+  getBaniById: (id, params = {}) => {
     const hasParams = Object.keys(params).length > 0;
     const key = hasParams ? `bani_${id}_${JSON.stringify(params)}` : `bani_${id}`;
-
-    // 1. Instant check in memory cache (0ms)
-    if (memoryCache.has(key)) {
-      return memoryCache.get(key);
-    }
-
-    // 2. Instant check in sessionStorage (0ms)
-    const stored = getStorageItem(key);
-    if (stored) {
-      memoryCache.set(key, stored);
-      // Revalidate in background without blocking UI
-      apiClient.get(ENDPOINTS.NITNEM.BANI_BY_ID(id), { params })
-        .then((fresh) => {
-          if (fresh) {
-            memoryCache.set(key, fresh);
-            setStorageItem(key, fresh);
-          }
-        })
-        .catch(() => {});
-      return stored;
-    }
-
-    // 3. Network fetch with dual-layer caching
-    const res = await apiClient.get(ENDPOINTS.NITNEM.BANI_BY_ID(id), { params });
-    memoryCache.set(key, res);
-    setStorageItem(key, res);
-    return res;
+    return fetchWithCache(
+      key,
+      () => apiClient.get(ENDPOINTS.NITNEM.BANI_BY_ID(id), { params }),
+      { revalidate: true }
+    );
   },
 
-  getSunderGutkaBani: async (sgId, baniId) => {
-    const key = `sg_bani_${sgId}_${baniId}`;
-    if (memoryCache.has(key)) return memoryCache.get(key);
-    const stored = getStorageItem(key);
-    if (stored) {
-      memoryCache.set(key, stored);
-      return stored;
-    }
-    const res = await apiClient.get(ENDPOINTS.NITNEM.SUNDERGUTKA_BANI(sgId, baniId));
-    memoryCache.set(key, res);
-    setStorageItem(key, res);
-    return res;
-  },
+  getSunderGutkaBani: (sgId, baniId) =>
+    fetchWithCache(`sg_bani_${sgId}_${baniId}`, () =>
+      apiClient.get(ENDPOINTS.NITNEM.SUNDERGUTKA_BANI(sgId, baniId))
+    ),
 
   // Background prefetch for popular daily Nitnem & Sundar Gutka Banis
   prefetchCoreBanis: () => {
@@ -130,15 +145,10 @@ export const nitnemApi = {
       coreIds.forEach((id, index) => {
         setTimeout(() => {
           const key = `bani_${id}`;
-          if (!memoryCache.has(key) && !getStorageItem(key)) {
-            apiClient.get(ENDPOINTS.NITNEM.BANI_BY_ID(id))
-              .then((res) => {
-                if (res) {
-                  memoryCache.set(key, res);
-                  setStorageItem(key, res);
-                }
-              })
-              .catch(() => {});
+          if (!memoryCache.has(key) && !getStorageItem(key) && !inFlightRequests.has(key)) {
+            fetchWithCache(key, () => apiClient.get(ENDPOINTS.NITNEM.BANI_BY_ID(id))).catch(
+              () => {}
+            );
           }
         }, index * 250);
       });

@@ -26,8 +26,10 @@ const fetchAngFallback = async (page, safeSource) => {
   return { success: true, data };
 };
 
-// Multi-tier cache for instant Ang and Shabad flipping with zero lag
+// Multi-tier cache (memory -> sessionStorage -> Cache API) + request deduplication
 const memoryCache = new Map();
+const inFlightRequests = new Map();
+const CACHE_API_NAME = 'shabadsetu-scripture-v1';
 
 const getStorageItem = (key) => {
   try {
@@ -42,8 +44,44 @@ const setStorageItem = (key, value) => {
   try {
     sessionStorage.setItem(`shabadsetu_${key}`, JSON.stringify(value));
   } catch {
-    // If quota exceeded or private mode, ignore
+    // If quota exceeded or private mode, Cache API handles persistence
   }
+};
+
+const readCacheApi = async (key) => {
+  if (typeof caches === 'undefined') return null;
+  try {
+    const cache = await caches.open(CACHE_API_NAME);
+    const match = await cache.match(`/__cache/${encodeURIComponent(key)}`);
+    return match ? await match.json() : null;
+  } catch {
+    return null;
+  }
+};
+
+const writeCacheApi = (key, value) => {
+  if (typeof caches === 'undefined') return;
+  caches
+    .open(CACHE_API_NAME)
+    .then((cache) =>
+      cache.put(
+        `/__cache/${encodeURIComponent(key)}`,
+        new Response(JSON.stringify(value), {
+          headers: { 'Content-Type': 'application/json' },
+        })
+      )
+    )
+    .catch(() => {});
+};
+
+const remember = (key, value) => {
+  if (memoryCache.size > 200) {
+    const firstKey = memoryCache.keys().next().value;
+    memoryCache.delete(firstKey);
+  }
+  memoryCache.set(key, value);
+  setStorageItem(key, value);
+  writeCacheApi(key, value);
 };
 
 export const gurbaniApi = {
@@ -78,26 +116,38 @@ export const gurbaniApi = {
       return stored;
     }
 
-    // 3. Network Fetch with direct GurbaniNow fallback
-    let res;
-    try {
-      res = await apiClient.get(ENDPOINTS.GURBANI.ANG(page, safeSource));
-    } catch {
-      res = await fetchAngFallback(page, safeSource);
+    // 3. Deduplicated Cache API + Network Fetch with direct GurbaniNow fallback
+    if (inFlightRequests.has(cacheKey)) {
+      return inFlightRequests.get(cacheKey);
     }
 
-    // Limit memory cache size
-    if (memoryCache.size > 200) {
-      const firstKey = memoryCache.keys().next().value;
-      memoryCache.delete(firstKey);
-    }
-    memoryCache.set(cacheKey, res);
-    setStorageItem(cacheKey, res);
+    const promise = (async () => {
+      const diskCached = await readCacheApi(cacheKey);
+      if (diskCached) {
+        memoryCache.set(cacheKey, diskCached);
+        setStorageItem(cacheKey, diskCached);
+        gurbaniApi.prefetchAdjacentAngs(Number(page), safeSource);
+        return diskCached;
+      }
 
-    // Prefetch adjacent Angs in background
-    gurbaniApi.prefetchAdjacentAngs(Number(page), safeSource);
+      let res;
+      try {
+        res = await apiClient.get(ENDPOINTS.GURBANI.ANG(page, safeSource));
+      } catch {
+        res = await fetchAngFallback(page, safeSource);
+      }
 
-    return res;
+      if (res) {
+        remember(cacheKey, res);
+      }
+      gurbaniApi.prefetchAdjacentAngs(Number(page), safeSource);
+      return res;
+    })().finally(() => {
+      inFlightRequests.delete(cacheKey);
+    });
+
+    inFlightRequests.set(cacheKey, promise);
+    return promise;
   },
 
   // Prefetch next and previous Angs in background during idle time
@@ -110,13 +160,16 @@ export const gurbaniApi = {
 
       if (nextPage <= 1430) {
         const nextKey = `ang_${source}_${nextPage}`;
-        if (!memoryCache.has(nextKey) && !getStorageItem(nextKey)) {
-          apiClient.get(ENDPOINTS.GURBANI.ANG(nextPage, source))
-            .then((res) => {
-              if (res) {
-                memoryCache.set(nextKey, res);
-                setStorageItem(nextKey, res);
+        if (!memoryCache.has(nextKey) && !getStorageItem(nextKey) && !inFlightRequests.has(nextKey)) {
+          readCacheApi(nextKey)
+            .then((disk) => {
+              if (disk) {
+                memoryCache.set(nextKey, disk);
+                return;
               }
+              return apiClient.get(ENDPOINTS.GURBANI.ANG(nextPage, source)).then((res) => {
+                if (res) remember(nextKey, res);
+              });
             })
             .catch(() => {});
         }
@@ -124,13 +177,16 @@ export const gurbaniApi = {
 
       if (prevPage >= 1) {
         const prevKey = `ang_${source}_${prevPage}`;
-        if (!memoryCache.has(prevKey) && !getStorageItem(prevKey)) {
-          apiClient.get(ENDPOINTS.GURBANI.ANG(prevPage, source))
-            .then((res) => {
-              if (res) {
-                memoryCache.set(prevKey, res);
-                setStorageItem(prevKey, res);
+        if (!memoryCache.has(prevKey) && !getStorageItem(prevKey) && !inFlightRequests.has(prevKey)) {
+          readCacheApi(prevKey)
+            .then((disk) => {
+              if (disk) {
+                memoryCache.set(prevKey, disk);
+                return;
               }
+              return apiClient.get(ENDPOINTS.GURBANI.ANG(prevPage, source)).then((res) => {
+                if (res) remember(prevKey, res);
+              });
             })
             .catch(() => {});
         }
@@ -146,18 +202,29 @@ export const gurbaniApi = {
 
   getShabad: async (id) => {
     const cacheKey = `shabad_${id}`;
-    if (memoryCache.has(cacheKey)) {
-      return memoryCache.get(cacheKey);
-    }
+    if (memoryCache.has(cacheKey)) return memoryCache.get(cacheKey);
     const stored = getStorageItem(cacheKey);
     if (stored) {
       memoryCache.set(cacheKey, stored);
       return stored;
     }
-    const res = await apiClient.get(ENDPOINTS.GURBANI.SHABAD(id));
-    memoryCache.set(cacheKey, res);
-    setStorageItem(cacheKey, res);
-    return res;
+    if (inFlightRequests.has(cacheKey)) {
+      return inFlightRequests.get(cacheKey);
+    }
+    const promise = (async () => {
+      const diskCached = await readCacheApi(cacheKey);
+      if (diskCached) {
+        memoryCache.set(cacheKey, diskCached);
+        return diskCached;
+      }
+      const res = await apiClient.get(ENDPOINTS.GURBANI.SHABAD(id));
+      if (res) remember(cacheKey, res);
+      return res;
+    })().finally(() => {
+      inFlightRequests.delete(cacheKey);
+    });
+    inFlightRequests.set(cacheKey, promise);
+    return promise;
   },
 
   getLine: async (id) => {

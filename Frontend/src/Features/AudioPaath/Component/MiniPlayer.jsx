@@ -30,12 +30,14 @@ export const MiniPlayer = () => {
     isMuted,
     playbackRate,
     isRepeating,
+    isShuffled,
     togglePlayPause,
     seek,
     setVolume,
     toggleMute,
     setPlaybackRate,
     toggleRepeat,
+    toggleShuffle,
     playNext,
     playPrevious,
     isMiniPlayerVisible,
@@ -137,9 +139,11 @@ export const MiniPlayer = () => {
           <div className="mini-player-buttons-row">
             <button
               type="button"
-              className="mini-player-icon-btn desktop-only"
-              title="Shuffle"
-              aria-label="Shuffle"
+              onClick={toggleShuffle}
+              className={`mini-player-icon-btn desktop-only ${isShuffled ? 'is-active' : ''}`}
+              title={isShuffled ? 'Shuffle on' : 'Shuffle off'}
+              aria-label="Shuffle tracks"
+              aria-pressed={isShuffled}
             >
               <IconShuffle size={16} />
             </button>
@@ -181,6 +185,7 @@ export const MiniPlayer = () => {
               className={`mini-player-icon-btn desktop-only ${isRepeating ? 'is-active' : ''}`}
               title={isRepeating ? 'Repeat on' : 'Repeat off'}
               aria-label="Repeat track"
+              aria-pressed={isRepeating}
             >
               <IconRepeat size={16} />
             </button>
