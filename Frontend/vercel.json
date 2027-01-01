@@ -35,7 +35,14 @@
       ]
     },
     {
-      "source": "/(favicon\\.ico|favicon-.*\\.png|apple-touch-icon\\.png|og-image\\.jpg|logo\\.png|logo-96\\.webp)",
+      "source": "/site.webmanifest",
+      "headers": [
+        { "key": "Content-Type", "value": "application/manifest+json; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=86400" }
+      ]
+    },
+    {
+      "source": "/(favicon\\.ico|favicon-.*\\.png|apple-touch-icon\\.png|android-chrome-.*\\.png|og-image\\.jpg|logo\\.png|logo-96\\.webp)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=2592000, stale-while-revalidate=604800" }
       ]
@@ -67,7 +74,7 @@
       "destination": "https://api.shabadsetu.in/api/:path*"
     },
     {
-      "source": "/((?!api/|sitemap\\.xml$|robots\\.txt$|llms\\.txt$|app-ads\\.txt$|favicon\\.ico$|favicon-.*\\.png$|apple-touch-icon\\.png$|og-image\\.jpg$|logo\\.png$|logo-96\\.webp$|\\.well-known/|assets/).*)",
+      "source": "/((?!api/|sitemap\\.xml$|robots\\.txt$|llms\\.txt$|app-ads\\.txt$|site\\.webmanifest$|favicon\\.ico$|favicon-.*\\.png$|apple-touch-icon\\.png$|android-chrome-.*\\.png$|og-image\\.jpg$|logo\\.png$|logo-96\\.webp$|\\.well-known/|assets/).*)",
       "destination": "/index.html"
     }
   ]

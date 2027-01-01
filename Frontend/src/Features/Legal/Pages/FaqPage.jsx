@@ -19,6 +19,7 @@ export const FaqPage = () => {
     <InfoPageShell
       title="Gurbani, Nitnem & Platform Guide"
       punjabiTitle="ਗੁਰਬਾਣੀ ਅਤੇ ਨਿਤਨੇਮ ਮਾਰਗਦਰਸ਼ਿਕਾ"
+      category="Help & FAQ"
       subtitle="Answers to common questions about ShabadSetu (Shabad Setu), Daily Nitnem, Sundar Gutka, Daily Hukamnama, Gurbani Search, and Audio Paath."
     >
       <AeoSection
@@ -104,28 +105,22 @@ export const FaqPage = () => {
         links={[{ to: '/audio', label: 'Open Audio Paath' }]}
       />
 
-      <section aria-label="Bani Overview Guide" style={{ marginTop: 'var(--space-4)' }}>
-        <h2 style={{ fontSize: '1.3rem', fontWeight: 700, marginBottom: '0.85rem', color: 'var(--color-text)' }}>
-          Daily Nitnem &amp; Sundar Gutka Bani Reference
-        </h2>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
+      <section aria-label="Bani Overview Guide" className="legal-section">
+        <h2 className="legal-heading">Daily Nitnem &amp; Sundar Gutka Bani Reference</h2>
+        <div className="legal-ref-list">
           {Object.entries(BANI_AEO_FACTS).map(([id, fact]) => {
             const seo = BANI_SEO_DATA[id];
             const routeBase = Number(id) <= 7 ? '/nitnem/bani' : '/sundargutka/bani';
             return (
-              <div key={id}>
-                <h3 style={{ fontSize: '1.05rem', fontWeight: 600, margin: '0 0 0.25rem 0' }}>
-                  <Link to={`${routeBase}/${id}`} style={{ color: 'var(--color-primary)', textDecoration: 'none' }}>
+              <div key={id} className="legal-ref-item">
+                <h3 className="legal-subheading">
+                  <Link to={`${routeBase}/${id}`} className="legal-link">
                     {seo?.name || `Bani #${id}`} {seo?.gurmukhi ? `(${seo.gurmukhi})` : ''}
                   </Link>
                 </h3>
-                <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.95rem', lineHeight: 1.65, margin: 0 }}>
-                  {fact.summary}
-                </p>
+                <p className="legal-text">{fact.summary}</p>
                 {fact.structure ? (
-                  <p style={{ color: 'var(--color-muted)', fontSize: '0.84rem', margin: '0.2rem 0 0 0' }}>
-                    Structure: {fact.structure}
-                  </p>
+                  <p className="legal-ref-meta">Structure: {fact.structure}</p>
                 ) : null}
               </div>
             );

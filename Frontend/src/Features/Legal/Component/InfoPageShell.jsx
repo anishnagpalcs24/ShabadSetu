@@ -1,12 +1,27 @@
 import { useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
+import '../Styles/legal.scss';
+
+const CURRENT_YEAR = new Date().getFullYear();
+
+const LEGAL_NAV_ITEMS = [
+  { to: '/about', label: 'About ShabadSetu' },
+  { to: '/privacy', label: 'Privacy Policy' },
+  { to: '/terms', label: 'Terms & Conditions' },
+  { to: '/refund-policy', label: 'Refund & Cancellation' },
+  { to: '/contact', label: 'Contact & Support' },
+  { to: '/faq', label: 'Gurbani Guide & FAQ' },
+];
 
 export const InfoPageShell = ({
   title,
   punjabiTitle,
-  badge = 'ShabadSetu · ਸ਼ਬਦ ਸੇਤੁ',
+  category = 'Policies & Information',
   subtitle,
   lastUpdated = 'December 16, 2026',
+  appliesTo = 'Web & Android',
+  toc = [],
+  showSidebar = true,
   children,
 }) => {
   useEffect(() => {
@@ -16,81 +31,94 @@ export const InfoPageShell = ({
   }, [title]);
 
   return (
-    <div style={{ padding: 'var(--space-8) 0 var(--space-10) 0' }}>
-      <div className="container" style={{ maxWidth: '860px' }}>
-        <header style={{ marginBottom: 'var(--space-10)' }}>
-          <div
-            style={{
-              fontSize: '0.72rem',
-              fontWeight: 700,
-              letterSpacing: '0.1em',
-              textTransform: 'uppercase',
-              color: 'var(--color-text-muted, var(--color-text-secondary))',
-              marginBottom: '0.6rem',
-            }}
-          >
-            {badge}
-          </div>
-          <h1
-            style={{
-              fontFamily: "var(--font-editorial, 'Lora', Georgia, serif)",
-              fontSize: 'clamp(1.85rem, 3.8vw, 2.55rem)',
-              lineHeight: 1.2,
-              marginBottom: 'var(--space-3)',
-              color: 'var(--color-text)',
-            }}
-          >
-            {title}
-          </h1>
-          {punjabiTitle ? (
-            <div
-              className="gurbani-text"
-              lang="pa"
-              style={{
-                fontSize: '1.15rem',
-                color: 'var(--color-accent)',
-                marginBottom: 'var(--space-2)',
-                fontWeight: 600,
-              }}
-            >
-              {punjabiTitle}
+    <div className={`legal-page-root${showSidebar ? '' : ' is-centered'}`}>
+      <div className={`legal-shell${showSidebar ? '' : ' no-sidebar'}`}>
+        {showSidebar ? (
+          <aside className="legal-sidebar" aria-label="About and policies navigation">
+            <p className="legal-sidebar-label">About &amp; Policies</p>
+            <nav className="legal-sidebar-nav">
+              {LEGAL_NAV_ITEMS.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  className={({ isActive }) =>
+                    `legal-sidebar-link${isActive ? ' active' : ''}`
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+            </nav>
+
+            <div className="legal-sidebar-meta">
+              <strong>Need assistance?</strong>
+              <a href="mailto:anishnagpal37@gmail.com">anishnagpal37@gmail.com</a>
             </div>
-          ) : null}
-          {subtitle ? (
-            <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.98rem', lineHeight: 1.65 }}>
-              {subtitle}
-            </p>
-          ) : null}
-          {lastUpdated ? (
-            <p style={{ color: 'var(--color-text-muted, var(--color-text-secondary))', fontSize: '0.82rem', marginTop: '0.5rem' }}>
-              Effective / Last Updated: {lastUpdated}
-            </p>
-          ) : null}
-        </header>
+          </aside>
+        ) : null}
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-8)' }}>
-          {children}
-        </div>
+        <article className="legal-document">
+          <header className="legal-doc-header">
+            <nav className="legal-breadcrumb" aria-label="Breadcrumb">
+              <Link to="/">ShabadSetu</Link>
+              <span className="legal-breadcrumb-sep" aria-hidden="true">/</span>
+              <span>{category}</span>
+            </nav>
 
-        <nav
-          aria-label="Legal and support navigation"
-          style={{
-            marginTop: 'var(--space-8)',
-            paddingTop: 'var(--space-6)',
-            borderTop: '1px solid var(--color-border-subtle)',
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: '0.75rem 1.25rem',
-            fontSize: '0.875rem',
-          }}
-        >
-          <Link to="/" className="footer-nav-link">Home</Link>
-          <Link to="/about" className="footer-nav-link">About ShabadSetu</Link>
-          <Link to="/privacy" className="footer-nav-link">Privacy Policy</Link>
-          <Link to="/terms" className="footer-nav-link">Terms &amp; Conditions</Link>
-          <Link to="/refund-policy" className="footer-nav-link">Refund &amp; Cancellation Policy</Link>
-          <Link to="/contact" className="footer-nav-link">Contact &amp; Support</Link>
-        </nav>
+            <h1 className="legal-doc-title">{title}</h1>
+
+            {punjabiTitle ? (
+              <p className="legal-doc-punjabi" lang="pa">
+                {punjabiTitle}
+              </p>
+            ) : null}
+
+            {subtitle ? <p className="legal-doc-subtitle">{subtitle}</p> : null}
+
+            {lastUpdated || (showSidebar && appliesTo) ? (
+              <div className="legal-meta-row">
+                {lastUpdated ? (
+                  <span>
+                    <strong>Effective / Last Updated:</strong> {lastUpdated}
+                  </span>
+                ) : null}
+                {showSidebar && appliesTo ? (
+                  <span>
+                    <strong>Applies to:</strong> {appliesTo}
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
+          </header>
+
+          {toc.length > 0 ? (
+            <nav className="legal-toc" aria-label="On this page">
+              <p className="legal-toc-title">On this page</p>
+              <ul className="legal-toc-list">
+                {toc.map((item) => (
+                  <li key={item.id}>
+                    <a href={`#${item.id}`}>{item.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ) : null}
+
+          <div className="legal-body">{children}</div>
+
+          {showSidebar ? (
+            <footer className="legal-doc-footer">
+              <span>© {CURRENT_YEAR} ShabadSetu</span>
+              <nav className="legal-doc-footer-links" aria-label="Related policy links">
+                <Link to="/">Home</Link>
+                <Link to="/privacy">Privacy</Link>
+                <Link to="/terms">Terms</Link>
+                <Link to="/refund-policy">Refunds</Link>
+                <Link to="/contact">Contact</Link>
+              </nav>
+            </footer>
+          ) : null}
+        </article>
       </div>
     </div>
   );

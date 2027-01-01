@@ -6,14 +6,16 @@ export const NotFoundPage = () => {
     <InfoPageShell
       title="Page Not Found"
       punjabiTitle="ਪੰਨਾ ਨਹੀਂ ਮਿਲਿਆ"
+      category="404"
       subtitle="The requested ShabadSetu page could not be found."
       lastUpdated=""
+      showSidebar={false}
     >
-      <section className="panel" style={{ textAlign: 'center', padding: 'var(--space-10) var(--space-6)' }}>
-        <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.98rem', marginBottom: '1.5rem' }}>
+      <section className="legal-notfound-box">
+        <p className="legal-text">
           Please return to the sanctuary home, open the Gurbani Reader, or browse Daily Nitnem.
         </p>
-        <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+        <div className="legal-notfound-actions">
           <Link to="/" className="btn btn-primary">Return Home</Link>
           <Link to="/reader" className="btn btn-secondary">Open Gurbani Reader</Link>
           <Link to="/contact" className="btn btn-secondary">Contact Support</Link>
